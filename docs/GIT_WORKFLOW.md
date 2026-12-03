@@ -246,13 +246,6 @@ When working individually, the workflow can be simplified:
 
 This avoids unnecessary branch management while preserving an organized Git history.
 
-## 8. References
-
-- [Conventional Commits](https://www.conventionalcommits.org/)
-- [Semantic Versioning](https://semver.org/)
-- [Git Documentation](https://git-scm.com/doc)
-- [GitHub Pull Requests Documentation](https://docs.github.com/en/pull-requests)
-
 ---
 
 **Document Status:** Active  
