@@ -10,13 +10,13 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Visual Identity
 
-- [ ] App Icon
-- [ ] Color Palette
-- [ ] Typography
-- [ ] Design System
-- [ ] Spacing and Sizing System
-- [ ] Border Radius and Elevation
-- [ ] Light and Dark Theme Guidelines
+- [x] App Icon
+- [x] Color Palette
+- [x] Typography
+- [x] Design System
+- [x] Spacing and Sizing System
+- [x] Border Radius and Elevation
+- [x] Light and Dark Theme Guidelines
 
 ## Components
 
@@ -340,7 +340,8 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Back-End and Data Layer
 
-> In this desktop application, Back-End refers to the internal business logic, data management, persistence, and application services. It does not necessarily mean a separate remote server.
+> In this desktop application, Back-End refers to the internal business logic, data management, persistence, and
+> application services. It does not necessarily mean a separate remote server.
 
 ### Domain Models
 
