@@ -82,66 +82,59 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Main Application
 
-- [ ] Main Dashboard
-- [ ] Home Screen
-- [ ] Navigation Sidebar
-- [ ] Search Screen
-- [ ] Notifications Screen
-
-### Task Management
-
-- [ ] Tasks Screen
-- [ ] Task Details Screen
-- [ ] Add Task Screen
-- [ ] Edit Task Screen
-- [ ] Task Filters
-- [ ] Task Sorting
+- [x] Main Dashboard
+- [x] Home Screen
+- [x] Navigation Sidebar
+- [x] Search Screen
+- [x] Notifications Screen
 
 ### Idea Management
 
-- [ ] Ideas Screen
-- [ ] Idea Details Screen
-- [ ] Add Idea Screen
-- [ ] Edit Idea Screen
+- [x] Ideas Screen
+- [x] Idea Details Screen
+- [x] Add Idea Screen
+- [x] Edit Idea Screen
+- [x] Set Methodology for Task Management
+  - Kanban
+  - Scrum
+  - Timeboxing
+  - GTD
+  - MoSCoW
+  - Eisenhower Matrix
+
+### Task Management
+
+- [x] Tasks Screen
+- [x] Task Details Screen
+- [x] Add Task Screen
+- [x] Edit Task Screen
+- [x] Task Filters
+- [x] Task Sorting
 
 ### Job Management
 
-- [ ] Jobs Screen
-- [ ] Job Details Screen
-- [ ] Add Job Screen
-- [ ] Edit Job Screen
-
-### Company Management
-
-- [ ] Companies Screen
-- [ ] Company Details Screen
-- [ ] Add Company Screen
-- [ ] Edit Company Screen
-
-### Time Management
-
-- [ ] Calendar Screen
-- [ ] Time Tracking Screen
-- [ ] Time Entry Details Screen
+- [x] Jobs Screen
+- [x] Job Details Screen
+- [x] Add Job Screen
+- [x] Edit Job Screen
 
 ### Application Settings
 
-- [ ] Settings Screen
-- [ ] Profile Screen
-- [ ] Appearance Settings
-- [ ] General Settings
-- [ ] Data Management Settings
+- [x] Settings Screen
+- [x] Appearance Settings
+- [x] General Settings
+- [x] Data Management Settings
 
 ### Additional UI States
 
-- [ ] Empty States
-- [ ] Loading States
-- [ ] Error States
-- [ ] Confirmation Dialogs
-- [ ] Context Menus
-- [ ] Responsive Layouts
-- [ ] Light Theme
-- [ ] Dark Theme
+- [x] Empty States
+- [x] Loading States
+- [x] Error States
+- [x] Confirmation Dialogs
+- [x] Context Menus
+- [x] Responsive Layouts
+- [x] Light Theme
+- [x] Dark Theme
 
 ---
 
