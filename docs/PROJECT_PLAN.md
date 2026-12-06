@@ -20,31 +20,31 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Components
 
-- [ ] Search Bar
-- [ ] Ideas List
-- [ ] Jobs List
-- [ ] Task Card
-- [ ] Job Card
-- [ ] Idea Card
-- [ ] Company Card
-- [ ] Buttons
-- [ ] Text Fields
-- [ ] Dialogs
-- [ ] Dropdown Menus
-- [ ] Navigation Sidebar
-- [ ] Navigation Items
-- [ ] Tabs
-- [ ] Cards
-- [ ] Tooltips
-- [ ] Empty States
-- [ ] Loading States
-- [ ] Error States
-- [ ] Confirmation Dialogs
-- [ ] Date and Time Pickers
-- [ ] Priority Indicators
-- [ ] Status Indicators
-- [ ] Filter Controls
-- [ ] Sorting Controls
+- [x] Search Bar
+- [x] Ideas List
+- [x] Jobs List
+- [x] Task Card
+- [x] Job Card
+- [x] Idea Card
+- [x] Company Card
+- [x] Buttons
+- [x] Text Fields
+- [x] Dialogs
+- [x] Dropdown Menus
+- [x] Navigation Sidebar
+- [x] Navigation Items
+- [x] Tabs
+- [x] Cards
+- [x] Tooltips
+- [x] Empty States
+- [x] Loading States
+- [x] Error States
+- [x] Confirmation Dialogs
+- [x] Date and Time Pickers
+- [x] Priority Indicators
+- [x] Status Indicators
+- [x] Filter Controls
+- [x] Sorting Controls
 
 ## Icons
 
