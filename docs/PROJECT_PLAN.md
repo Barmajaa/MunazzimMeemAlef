@@ -95,12 +95,12 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Add Idea Screen
 - [x] Edit Idea Screen
 - [x] Set Methodology for Task Management
-  - Kanban
-  - Scrum
-  - Timeboxing
-  - GTD
-  - MoSCoW
-  - Eisenhower Matrix
+    - Kanban
+    - Scrum
+    - Timeboxing
+    - GTD
+    - MoSCoW
+    - Eisenhower Matrix
 
 ### Task Management
 
@@ -142,14 +142,14 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Project Architecture
 
-- [ ] Define Application Architecture
-- [ ] Define Project Modules
-- [ ] Define Module Responsibilities
-- [ ] Define Layer Responsibilities
-- [ ] Define Dependency Rules
-- [ ] Define Data Flow
-- [ ] Define Error Handling Strategy
-- [ ] Define Logging Strategy
+- [x] Define Application Architecture
+- [x] Define Project Modules
+- [x] Define Module Responsibilities
+- [x] Define Layer Responsibilities
+- [x] Define Dependency Rules
+- [x] Define Data Flow
+- [x] Define Error Handling Strategy
+- [x] Define Logging Strategy
 
 ## Project Setup
 
