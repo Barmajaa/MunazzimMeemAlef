@@ -8,11 +8,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
@@ -54,65 +59,46 @@ private fun HomeScreen(onNavigate: (AppRoute) -> Unit) {
         description = "A calm space to plan your day and keep your ideas moving.",
     )
 
+    DashboardSection(title = "Task summary") {
+        TaskSummaryCards(
+            metrics = listOf(
+                DashboardMetric(AppRoute.Tasks.icon, "Total tasks", "0", "No tasks added yet"),
+                DashboardMetric(Icons.Filled.Schedule, "In progress", "0", "Tasks you start appear here"),
+                DashboardMetric(Icons.Filled.CheckCircle, "Completed", "0", "Completed tasks appear here"),
+                DashboardMetric(Icons.Filled.Warning, "Overdue", "0", "You are all caught up"),
+            ),
+        )
+    }
+
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val compact = maxWidth < AppDimensions.dashboardWideBreakpoint
-        if (compact) {
-            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
-                SummaryCard(
-                    icon = AppRoute.Tasks.icon,
-                    title = "Tasks in progress",
-                    value = "0",
-                    detail = "Nothing active yet",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SummaryCard(
-                    icon = AppRoute.Ideas.icon,
-                    title = "Ideas captured",
-                    value = "0",
-                    detail = "A place for your next big idea",
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SummaryCard(
-                    icon = AppRoute.Calendar.icon,
-                    title = "Upcoming events",
-                    value = "0",
-                    detail = "Your schedule is clear",
-                    modifier = Modifier.fillMaxWidth(),
-                )
+        if (maxWidth < AppDimensions.dashboardWideBreakpoint) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xxl)) {
+                UpcomingTasksSection(onNavigate = onNavigate)
+                RecentActivitiesSection()
             }
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
-                SummaryCard(
-                    icon = AppRoute.Tasks.icon,
-                    title = "Tasks in progress",
-                    value = "0",
-                    detail = "Nothing active yet",
-                    modifier = Modifier.weight(1f),
-                )
-                SummaryCard(
-                    icon = AppRoute.Ideas.icon,
-                    title = "Ideas captured",
-                    value = "0",
-                    detail = "A place for your next big idea",
-                    modifier = Modifier.weight(1f),
-                )
-                SummaryCard(
-                    icon = AppRoute.Calendar.icon,
-                    title = "Upcoming events",
-                    value = "0",
-                    detail = "Your schedule is clear",
-                    modifier = Modifier.weight(1f),
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    UpcomingTasksSection(onNavigate = onNavigate)
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    RecentActivitiesSection()
+                }
             }
         }
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
-        Text(
-            text = "Quick actions",
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
+    DashboardSection(title = "Time summary") {
+        SummaryCard(
+            icon = Icons.Filled.Schedule,
+            title = "Time tracked",
+            value = "0h 00m",
+            detail = "Time entries will be summarized here.",
+            modifier = Modifier.fillMaxWidth(),
         )
+    }
+
+    DashboardSection(title = "Quick actions") {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             if (maxWidth < AppDimensions.actionStackBreakpoint) {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
@@ -126,31 +112,109 @@ private fun HomeScreen(onNavigate: (AppRoute) -> Unit) {
                         label = "Capture an idea",
                         modifier = Modifier.fillMaxWidth(),
                     ) { onNavigate(AppRoute.Ideas) }
+                    QuickAction(
+                        icon = AppRoute.Calendar.icon,
+                        label = "Open calendar",
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { onNavigate(AppRoute.Calendar) }
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
-                    QuickAction(icon = Icons.Filled.Add, label = "Plan a task") {
-                        onNavigate(AppRoute.Tasks)
-                    }
-                    QuickAction(icon = Icons.Filled.Lightbulb, label = "Capture an idea") {
-                        onNavigate(AppRoute.Ideas)
-                    }
+                    QuickAction(
+                        icon = Icons.Filled.Add,
+                        label = "Plan a task",
+                        modifier = Modifier.weight(1f),
+                    ) { onNavigate(AppRoute.Tasks) }
+                    QuickAction(
+                        icon = Icons.Filled.Lightbulb,
+                        label = "Capture an idea",
+                        modifier = Modifier.weight(1f),
+                    ) { onNavigate(AppRoute.Ideas) }
+                    QuickAction(
+                        icon = AppRoute.Calendar.icon,
+                        label = "Open calendar",
+                        modifier = Modifier.weight(1f),
+                    ) { onNavigate(AppRoute.Calendar) }
                 }
             }
         }
     }
+}
 
+private data class DashboardMetric(
+    val icon: ImageVector,
+    val title: String,
+    val value: String,
+    val detail: String,
+)
+
+@Composable
+private fun TaskSummaryCards(metrics: List<DashboardMetric>) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (maxWidth < AppDimensions.dashboardWideBreakpoint) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
+                metrics.forEach { metric ->
+                    SummaryCard(
+                        icon = metric.icon,
+                        title = metric.title,
+                        value = metric.value,
+                        detail = metric.detail,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
+                metrics.forEach { metric ->
+                    SummaryCard(
+                        icon = metric.icon,
+                        title = metric.title,
+                        value = metric.value,
+                        detail = metric.detail,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpcomingTasksSection(onNavigate: (AppRoute) -> Unit) {
+    DashboardSection(title = "Upcoming tasks") {
+        EmptyState(
+            icon = AppRoute.Tasks.icon,
+            title = "No upcoming tasks",
+            description = "Tasks with a due date will appear here.",
+            actionLabel = "Plan a task",
+            onAction = { onNavigate(AppRoute.Tasks) },
+        )
+    }
+}
+
+@Composable
+private fun RecentActivitiesSection() {
+    DashboardSection(title = "Recent activities") {
+        EmptyState(
+            icon = Icons.Filled.History,
+            title = "No recent activity",
+            description = "Your latest task, idea, and opportunity updates will appear here.",
+        )
+    }
+}
+
+@Composable
+private fun DashboardSection(
+    title: String,
+    content: @Composable () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
         Text(
-            text = "Coming up",
+            text = title,
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
         )
-        EmptyState(
-            icon = AppRoute.Calendar.icon,
-            title = "Your day is open",
-            description = "Tasks and events you add will show up here.",
-        )
+        content()
     }
 }
 

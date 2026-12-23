@@ -224,12 +224,12 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Dashboard
 
-- [ ] Implement Dashboard Screen
-- [ ] Display Task Summary
-- [ ] Display Upcoming Tasks
-- [ ] Display Recent Activities
-- [ ] Display Time Summary
-- [ ] Display Quick Actions
+- [x] Implement Dashboard Screen
+- [x] Display Task Summary
+- [x] Display Upcoming Tasks
+- [x] Display Recent Activities
+- [x] Display Time Summary
+- [x] Display Quick Actions
 
 ### Task Management
 
