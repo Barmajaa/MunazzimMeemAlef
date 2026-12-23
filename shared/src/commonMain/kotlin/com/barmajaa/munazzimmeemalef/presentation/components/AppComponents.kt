@@ -19,10 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -145,11 +141,7 @@ internal fun SummaryCard(
     detail: String,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(AppDimensions.cardCornerRadius),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
+    AppCard(modifier = modifier) {
         Column(
             modifier = Modifier.padding(AppSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
@@ -191,49 +183,55 @@ internal fun SummaryCard(
 }
 
 @Composable
-internal fun EmptyState(
+fun EmptyState(
     icon: ImageVector,
     title: String,
     description: String,
+    modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(AppDimensions.cardCornerRadius))
-            .border(
-                AppDimensions.borderWidth,
-                LocalAppColors.current.border,
-                RoundedCornerShape(AppDimensions.cardCornerRadius),
-            )
-            .padding(horizontal = AppSpacing.xl, vertical = AppSpacing.xxl),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
-    ) {
-        Box(
+    AppCard(modifier = modifier) {
+        Column(
             modifier = Modifier
-                .size(AppDimensions.largeIconSize + AppSpacing.lg)
-                .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
-            contentAlignment = Alignment.Center,
+                .fillMaxWidth()
+                .padding(horizontal = AppSpacing.xl, vertical = AppSpacing.xxl),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(AppDimensions.iconSize),
+            Box(
+                modifier = Modifier
+                    .size(AppDimensions.largeIconSize + AppSpacing.lg)
+                    .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(AppDimensions.iconSize),
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
             )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            if (actionLabel != null && onAction != null) {
+                AppButton(
+                    text = actionLabel,
+                    onClick = onAction,
+                    variant = AppButtonVariant.Secondary,
+                )
+            }
         }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
     }
 }
 
@@ -244,18 +242,13 @@ internal fun QuickAction(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Button(
+    AppButton(
+        text = label,
         onClick = onClick,
-        modifier = modifier.heightIn(min = AppDimensions.buttonHeight),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-    ) {
-        Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(AppDimensions.smallIconSize))
-        Spacer(modifier = Modifier.size(AppSpacing.sm))
-        Text(text = label)
-    }
+        modifier = modifier,
+        leadingIcon = icon,
+        variant = AppButtonVariant.Secondary,
+    )
 }
 
 @Composable
@@ -307,7 +300,7 @@ internal fun ThemeModeOption(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AppTooltip(
+fun AppTooltip(
     label: String,
     content: @Composable () -> Unit,
 ) {

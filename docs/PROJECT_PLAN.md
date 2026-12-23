@@ -206,21 +206,21 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Design System and Shared Components
 
-- [ ] Implement Color System
-- [ ] Implement Typography
-- [ ] Implement Spacing System
-- [ ] Implement Buttons
-- [ ] Implement Text Fields
-- [ ] Implement Search Bar
-- [ ] Implement Cards
-- [ ] Implement Dialogs
-- [ ] Implement Dropdown Menus
-- [ ] Implement Tabs
-- [ ] Implement Tooltips
-- [ ] Implement Loading States
-- [ ] Implement Empty States
-- [ ] Implement Error States
-- [ ] Implement Confirmation Dialogs
+- [x] Implement Color System
+- [x] Implement Typography
+- [x] Implement Spacing System
+- [x] Implement Buttons
+- [x] Implement Text Fields
+- [x] Implement Search Bar
+- [x] Implement Cards
+- [x] Implement Dialogs
+- [x] Implement Dropdown Menus
+- [x] Implement Tabs
+- [x] Implement Tooltips
+- [x] Implement Loading States
+- [x] Implement Empty States
+- [x] Implement Error States
+- [x] Implement Confirmation Dialogs
 
 ### Dashboard
 
