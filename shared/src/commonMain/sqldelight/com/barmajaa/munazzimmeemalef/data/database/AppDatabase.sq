@@ -1,0 +1,186 @@
+CREATE TABLE company (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0),
+    name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 200),
+    website TEXT CHECK (website IS NULL OR length(website) <= 2048),
+    industry TEXT CHECK (industry IS NULL OR length(industry) <= 120),
+    notes TEXT CHECK (notes IS NULL OR length(notes) <= 5000),
+    created_at INTEGER NOT NULL CHECK (created_at >= 0),
+    updated_at INTEGER NOT NULL CHECK (updated_at >= created_at)
+);
+
+CREATE TABLE task (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0),
+    title TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 200),
+    description TEXT CHECK (description IS NULL OR length(description) <= 5000),
+    status TEXT NOT NULL DEFAULT 'TODO' CHECK (status IN ('TODO', 'IN_PROGRESS', 'DONE', 'CANCELLED')),
+    priority TEXT NOT NULL DEFAULT 'MEDIUM' CHECK (priority IN ('LOW', 'MEDIUM', 'HIGH', 'URGENT')),
+    category TEXT CHECK (category IS NULL OR length(category) <= 120),
+    company_id TEXT REFERENCES company(id) ON DELETE SET NULL,
+    due_at INTEGER CHECK (due_at IS NULL OR due_at >= 0),
+    created_at INTEGER NOT NULL CHECK (created_at >= 0),
+    updated_at INTEGER NOT NULL CHECK (updated_at >= created_at)
+);
+
+CREATE TABLE idea (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0),
+    title TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 200),
+    description TEXT CHECK (description IS NULL OR length(description) <= 10000),
+    status TEXT NOT NULL DEFAULT 'CAPTURED' CHECK (status IN ('CAPTURED', 'EXPLORING', 'ACTIONABLE', 'ARCHIVED')),
+    category TEXT CHECK (category IS NULL OR length(category) <= 120),
+    created_at INTEGER NOT NULL CHECK (created_at >= 0),
+    updated_at INTEGER NOT NULL CHECK (updated_at >= created_at)
+);
+
+CREATE TABLE job (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0),
+    company_id TEXT REFERENCES company(id) ON DELETE SET NULL,
+    title TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 200),
+    description TEXT CHECK (description IS NULL OR length(description) <= 10000),
+    status TEXT NOT NULL DEFAULT 'SAVED' CHECK (status IN ('SAVED', 'APPLIED', 'INTERVIEWING', 'OFFER', 'REJECTED', 'WITHDRAWN')),
+    location TEXT CHECK (location IS NULL OR length(location) <= 200),
+    posting_url TEXT CHECK (posting_url IS NULL OR length(posting_url) <= 2048),
+    applied_at INTEGER CHECK (applied_at IS NULL OR applied_at >= 0),
+    follow_up_at INTEGER CHECK (follow_up_at IS NULL OR follow_up_at >= 0),
+    created_at INTEGER NOT NULL CHECK (created_at >= 0),
+    updated_at INTEGER NOT NULL CHECK (updated_at >= created_at)
+);
+
+CREATE TABLE time_entry (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0),
+    task_id TEXT NOT NULL REFERENCES task(id) ON DELETE CASCADE,
+    started_at INTEGER NOT NULL CHECK (started_at >= 0),
+    ended_at INTEGER CHECK (ended_at IS NULL OR ended_at >= started_at),
+    note TEXT CHECK (note IS NULL OR length(note) <= 2000),
+    created_at INTEGER NOT NULL CHECK (created_at >= 0)
+);
+
+CREATE TABLE notification (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0),
+    title TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 200),
+    message TEXT NOT NULL CHECK (length(trim(message)) BETWEEN 1 AND 5000),
+    created_at INTEGER NOT NULL CHECK (created_at >= 0),
+    read_at INTEGER CHECK (read_at IS NULL OR read_at >= created_at)
+);
+
+CREATE TABLE app_setting (
+    key TEXT NOT NULL PRIMARY KEY CHECK (length(trim(key)) BETWEEN 1 AND 100),
+    value TEXT NOT NULL CHECK (length(value) <= 5000),
+    updated_at INTEGER NOT NULL CHECK (updated_at >= 0)
+);
+
+CREATE INDEX task_status_due_at ON task(status, due_at);
+CREATE INDEX task_company_id ON task(company_id);
+CREATE INDEX idea_status_updated_at ON idea(status, updated_at);
+CREATE INDEX job_status_updated_at ON job(status, updated_at);
+CREATE INDEX job_company_id ON job(company_id);
+CREATE INDEX time_entry_task_started_at ON time_entry(task_id, started_at);
+CREATE INDEX notification_created_at ON notification(created_at);
+
+selectAllCompanies:
+SELECT * FROM company ORDER BY name COLLATE NOCASE;
+
+selectCompanyById:
+SELECT * FROM company WHERE id = ?;
+
+insertCompany:
+INSERT INTO company(id, name, website, industry, notes, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateCompany:
+UPDATE company SET name = ?, website = ?, industry = ?, notes = ?, updated_at = ? WHERE id = ?;
+
+deleteCompany:
+DELETE FROM company WHERE id = ?;
+
+selectAllTasks:
+SELECT * FROM task ORDER BY created_at DESC;
+
+selectTaskById:
+SELECT * FROM task WHERE id = ?;
+
+insertTask:
+INSERT INTO task(id, title, description, status, priority, category, company_id, due_at, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateTask:
+UPDATE task
+SET title = ?, description = ?, status = ?, priority = ?, category = ?, company_id = ?, due_at = ?, updated_at = ?
+WHERE id = ?;
+
+deleteTask:
+DELETE FROM task WHERE id = ?;
+
+selectAllIdeas:
+SELECT * FROM idea ORDER BY updated_at DESC;
+
+selectIdeaById:
+SELECT * FROM idea WHERE id = ?;
+
+insertIdea:
+INSERT INTO idea(id, title, description, status, category, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+updateIdea:
+UPDATE idea SET title = ?, description = ?, status = ?, category = ?, updated_at = ? WHERE id = ?;
+
+deleteIdea:
+DELETE FROM idea WHERE id = ?;
+
+selectAllJobs:
+SELECT * FROM job ORDER BY updated_at DESC;
+
+selectJobById:
+SELECT * FROM job WHERE id = ?;
+
+insertJob:
+INSERT INTO job(id, company_id, title, description, status, location, posting_url, applied_at, follow_up_at, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateJob:
+UPDATE job
+SET company_id = ?, title = ?, description = ?, status = ?, location = ?, posting_url = ?, applied_at = ?, follow_up_at = ?, updated_at = ?
+WHERE id = ?;
+
+deleteJob:
+DELETE FROM job WHERE id = ?;
+
+selectTimeEntriesForTask:
+SELECT * FROM time_entry WHERE task_id = ? ORDER BY started_at DESC;
+
+insertTimeEntry:
+INSERT INTO time_entry(id, task_id, started_at, ended_at, note, created_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+finishTimeEntry:
+UPDATE time_entry SET ended_at = ? WHERE id = ? AND ended_at IS NULL;
+
+deleteTimeEntry:
+DELETE FROM time_entry WHERE id = ?;
+
+selectAllNotifications:
+SELECT * FROM notification ORDER BY created_at DESC;
+
+selectUnreadNotifications:
+SELECT * FROM notification WHERE read_at IS NULL ORDER BY created_at DESC;
+
+insertNotification:
+INSERT INTO notification(id, title, message, created_at, read_at) VALUES (?, ?, ?, ?, ?);
+
+markNotificationRead:
+UPDATE notification SET read_at = ? WHERE id = ? AND read_at IS NULL;
+
+deleteNotification:
+DELETE FROM notification WHERE id = ?;
+
+selectAllSettings:
+SELECT * FROM app_setting ORDER BY key;
+
+selectSettingByKey:
+SELECT * FROM app_setting WHERE key = ?;
+
+upsertSetting:
+INSERT INTO app_setting(key, value, updated_at) VALUES (?, ?, ?)
+ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at;
+
+deleteSetting:
+DELETE FROM app_setting WHERE key = ?;

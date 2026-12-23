@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.barmajaa.munazzimmeemalef.data.database.DatabaseManager
 import com.barmajaa.munazzimmeemalef.presentation.App
 import com.barmajaa.munazzimmeemalef.resources.Res
 import com.barmajaa.munazzimmeemalef.resources.app_name
@@ -16,8 +17,12 @@ import javax.imageio.ImageIO
 
 fun main() = application {
     val appIcon = remember { loadAppIcon() }
+    val databaseManager = remember { DatabaseManager() }
     Window(
-        onCloseRequest = ::exitApplication,
+        onCloseRequest = {
+            databaseManager.close()
+            exitApplication()
+        },
         icon = appIcon,
         title = stringResource(Res.string.app_name),
     ) {

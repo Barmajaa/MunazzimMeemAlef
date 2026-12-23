@@ -135,26 +135,31 @@ A dedicated Dependency Injection framework will only be introduced when justifie
 
 ## ADR-005: Data Persistence
 
-**Status:** Proposed
+**Status:** Accepted
 
 ### Context
 
-The application requires local data persistence to retain user information between application sessions.
+The application requires reliable local persistence for tasks, ideas, job tracking, and settings. The project uses Kotlin
+Multiplatform and keeps its domain and data contracts in `shared`, while its current runtime target is JVM desktop.
 
 ### Decision
 
-The local database and persistence technology have not yet been selected.
-
-The Data Layer will isolate persistence details from the Domain and Presentation Layers.
+Select a local SQLite database accessed through SQLDelight. Keep SQL schema sources, generated query APIs, domain models,
+repository contracts, and connection lifecycle in `shared`. Use the platform-specific JVM SQLite driver to store data in
+the operating system's application data directory. Keep persistence details behind domain repository interfaces.
 
 ### Alternatives Considered
 
-To be evaluated before implementation.
+- Room, which is currently more Android-oriented than the project's desktop targets.
+- Direct JDBC access, which would couple queries and SQL models to the JVM source set.
+- A key-value store, which does not adequately model relational entities and references.
 
 ### Consequences
 
-- The architecture remains independent of the selected storage technology.
-- Persistence implementation can be changed without redesigning business logic.
+- SQLDelight checks SQL statements at build time and provides generated Kotlin query APIs.
+- SQLite provides a portable, embedded, offline-first database for Windows and Linux desktop builds.
+- The persistence driver is isolated from common domain contracts, allowing another platform driver to be added later.
+- SQLite remains a local single-user store; synchronization and backup are separate future concerns.
 
 ---
 
