@@ -3,8 +3,11 @@ package com.barmajaa.munazzimmeemalef
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
 import com.barmajaa.munazzimmeemalef.data.database.DatabaseManager
 import com.barmajaa.munazzimmeemalef.presentation.App
 import com.barmajaa.munazzimmeemalef.resources.Res
@@ -18,12 +21,15 @@ import javax.imageio.ImageIO
 fun main() = application {
     val appIcon = remember { loadAppIcon() }
     val databaseManager = remember { DatabaseManager() }
+    val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
     Window(
+        state = windowState,
         onCloseRequest = {
             databaseManager.close()
             exitApplication()
         },
         icon = appIcon,
+        resizable = true,
         title = stringResource(Res.string.app_name),
     ) {
         App()

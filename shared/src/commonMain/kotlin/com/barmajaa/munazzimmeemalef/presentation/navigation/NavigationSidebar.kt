@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -101,30 +103,36 @@ internal fun NavigationSidebar(
             }
         }
 
-        if (!isCollapsed) {
-            NavigationGroupLabel(label = "WORKSPACE")
-        }
-        AppRoute.entries.filter { it != AppRoute.Settings }.forEach { route ->
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            if (!isCollapsed) {
+                NavigationGroupLabel(label = "WORKSPACE")
+            }
+            AppRoute.entries.filter { it != AppRoute.Settings }.forEach { route ->
+                NavigationItem(
+                    route = route,
+                    selected = selectedRoute == route,
+                    isCollapsed = isCollapsed,
+                    onClick = { onNavigate(route) },
+                )
+            }
+
+            if (!isCollapsed) {
+                Spacer(modifier = Modifier.height(AppSpacing.lg))
+                NavigationGroupLabel(label = "PREFERENCES")
+            }
             NavigationItem(
-                route = route,
-                selected = selectedRoute == route,
+                route = AppRoute.Settings,
+                selected = selectedRoute == AppRoute.Settings,
                 isCollapsed = isCollapsed,
-                onClick = { onNavigate(route) },
+                onClick = { onNavigate(AppRoute.Settings) },
             )
         }
 
-        if (!isCollapsed) {
-            Spacer(modifier = Modifier.height(AppSpacing.lg))
-            NavigationGroupLabel(label = "PREFERENCES")
-        }
-        NavigationItem(
-            route = AppRoute.Settings,
-            selected = selectedRoute == AppRoute.Settings,
-            isCollapsed = isCollapsed,
-            onClick = { onNavigate(AppRoute.Settings) },
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
         if (!isCollapsed) {
             Row(
                 modifier = Modifier
