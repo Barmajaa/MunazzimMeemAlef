@@ -1,0 +1,240 @@
+package com.barmajaa.munazzimmeemalef.presentation.navigation
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.barmajaa.munazzimmeemalef.presentation.components.AppTooltip
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
+
+@Composable
+internal fun NavigationSidebar(
+    selectedRoute: AppRoute,
+    isCollapsed: Boolean,
+    showCollapseToggle: Boolean,
+    onToggleCollapse: () -> Unit,
+    onNavigate: (AppRoute) -> Unit,
+) {
+    val appColors = LocalAppColors.current
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            .width(if (isCollapsed) AppDimensions.collapsedSidebarWidth else AppDimensions.sidebarWidth)
+            .background(appColors.sidebar)
+            .border(AppDimensions.borderWidth, appColors.border),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = if (isCollapsed) AppSpacing.xs else AppSpacing.md,
+                    vertical = AppSpacing.lg,
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BrandMark(size = if (isCollapsed) AppDimensions.collapsedBrandMarkSize else AppDimensions.brandMarkSize)
+            if (!isCollapsed) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = AppSpacing.md),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
+                ) {
+                    Text(
+                        text = "Munazzim",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = "Personal workspace",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (showCollapseToggle) {
+                val tooltip = if (isCollapsed) "Expand navigation" else "Collapse navigation"
+                AppTooltip(label = tooltip) {
+                    IconButton(
+                        onClick = onToggleCollapse,
+                        modifier = Modifier
+                            .size(
+                                if (isCollapsed) AppDimensions.collapsedControlSize else AppDimensions.controlSize,
+                            )
+                            .semantics { contentDescription = tooltip },
+                    ) {
+                        Icon(
+                            imageVector = if (isCollapsed) Icons.Filled.ChevronLeft else Icons.Filled.ChevronRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+
+        if (!isCollapsed) {
+            NavigationGroupLabel(label = "WORKSPACE")
+        }
+        AppRoute.entries.filter { it != AppRoute.Settings }.forEach { route ->
+            NavigationItem(
+                route = route,
+                selected = selectedRoute == route,
+                isCollapsed = isCollapsed,
+                onClick = { onNavigate(route) },
+            )
+        }
+
+        if (!isCollapsed) {
+            Spacer(modifier = Modifier.height(AppSpacing.lg))
+            NavigationGroupLabel(label = "PREFERENCES")
+        }
+        NavigationItem(
+            route = AppRoute.Settings,
+            selected = selectedRoute == AppRoute.Settings,
+            isCollapsed = isCollapsed,
+            onClick = { onNavigate(AppRoute.Settings) },
+        )
+
+        Spacer(modifier = Modifier.weight(1f))
+        if (!isCollapsed) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(AppSpacing.lg)
+                    .background(
+                        MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                        RoundedCornerShape(AppDimensions.controlCornerRadius),
+                    )
+                    .padding(AppSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BrandMark(size = AppDimensions.largeIconSize)
+                Column(
+                    modifier = Modifier.padding(start = AppSpacing.md),
+                    verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
+                ) {
+                    Text("Your workspace", style = MaterialTheme.typography.labelLarge)
+                    Text(
+                        "Ready when you are",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrandMark(size: androidx.compose.ui.unit.Dp = AppDimensions.brandMarkSize) {
+    androidx.compose.foundation.layout.Box(
+        modifier = Modifier
+            .size(size)
+            .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(AppDimensions.controlCornerRadius)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "م",
+            color = MaterialTheme.colorScheme.onPrimary,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun NavigationGroupLabel(label: String) {
+    Text(
+        text = label,
+        modifier = Modifier.padding(
+            start = AppSpacing.xl,
+            end = AppSpacing.md,
+            bottom = AppSpacing.sm,
+            top = AppSpacing.xs,
+        ),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontWeight = FontWeight.SemiBold,
+    )
+}
+
+@Composable
+private fun NavigationItem(
+    route: AppRoute,
+    selected: Boolean,
+    isCollapsed: Boolean,
+    onClick: () -> Unit,
+) {
+    val selectedColor = MaterialTheme.colorScheme.primaryContainer
+    val itemColor = if (selected) selectedColor else androidx.compose.ui.graphics.Color.Transparent
+    val contentColor = if (selected) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val navigationItem: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = AppSpacing.sm, vertical = AppSpacing.xxs)
+                .height(AppDimensions.buttonHeight)
+                .background(itemColor, RoundedCornerShape(AppDimensions.controlCornerRadius))
+                .selectable(selected = selected, role = Role.Tab, onClick = onClick)
+                .semantics { contentDescription = route.title }
+                .padding(horizontal = if (isCollapsed) 0.dp else AppSpacing.md),
+            horizontalArrangement = if (isCollapsed) Arrangement.Center else Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = route.icon,
+                contentDescription = null,
+                modifier = Modifier.size(AppDimensions.iconSize),
+                tint = contentColor,
+            )
+            if (!isCollapsed) {
+                Text(
+                    text = route.title,
+                    modifier = Modifier.padding(start = AppSpacing.sm),
+                    color = contentColor,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                )
+            }
+        }
+    }
+
+    if (isCollapsed) {
+        AppTooltip(label = route.title, content = navigationItem)
+    } else {
+        navigationItem()
+    }
+}

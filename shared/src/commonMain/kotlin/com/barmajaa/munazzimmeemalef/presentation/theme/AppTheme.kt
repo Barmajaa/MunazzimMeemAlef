@@ -1,0 +1,171 @@
+package com.barmajaa.munazzimmeemalef.presentation.theme
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+enum class AppThemeMode(val label: String) {
+    System("System"),
+    Light("Light"),
+    Dark("Dark"),
+}
+
+data class AppColors(
+    val sidebar: Color,
+    val accent: Color,
+    val border: Color,
+    val divider: Color,
+    val success: Color,
+    val warning: Color,
+    val info: Color,
+)
+
+object AppSpacing {
+    val xxs: Dp = 2.dp
+    val xs: Dp = 4.dp
+    val sm: Dp = 8.dp
+    val md: Dp = 12.dp
+    val lg: Dp = 16.dp
+    val xl: Dp = 24.dp
+    val xxl: Dp = 32.dp
+    val xxxl: Dp = 48.dp
+    val huge: Dp = 64.dp
+}
+
+object AppDimensions {
+    val sidebarWidth: Dp = 240.dp
+    val collapsedSidebarWidth: Dp = 72.dp
+    val sidebarCollapseBreakpoint: Dp = 900.dp
+    val dashboardWideBreakpoint: Dp = 760.dp
+    val settingsWideBreakpoint: Dp = 600.dp
+    val actionStackBreakpoint: Dp = 500.dp
+    val topBarHeight: Dp = 64.dp
+    val minimumButtonHeight: Dp = 40.dp
+    val buttonHeight: Dp = 44.dp
+    val iconSize: Dp = 24.dp
+    val smallIconSize: Dp = 18.dp
+    val largeIconSize: Dp = 32.dp
+    val brandMarkSize: Dp = 40.dp
+    val collapsedBrandMarkSize: Dp = 28.dp
+    val collapsedControlSize: Dp = 32.dp
+    val controlSize: Dp = 40.dp
+    val borderWidth: Dp = 1.dp
+    val cardCornerRadius: Dp = 18.dp
+    val controlCornerRadius: Dp = 12.dp
+}
+
+private val lightAppColors = AppColors(
+    sidebar = Color(0xFFEAF1F4),
+    accent = Color(0xFFD49B55),
+    border = Color(0xFFD7E1E5),
+    divider = Color(0xFFE5ECEF),
+    success = Color(0xFF4D956F),
+    warning = Color(0xFFD49B55),
+    info = Color(0xFF568BB5),
+)
+
+private val darkAppColors = AppColors(
+    sidebar = Color(0xFF202D33),
+    accent = Color(0xFFE5B66F),
+    border = Color(0xFF3A4B53),
+    divider = Color(0xFF2B3B43),
+    success = Color(0xFF75B995),
+    warning = Color(0xFFE5B66F),
+    info = Color(0xFF80B2C3),
+)
+
+val LocalAppColors = staticCompositionLocalOf { lightAppColors }
+
+private fun TextStyle.withAppFont(size: TextUnit, weight: FontWeight): TextStyle = copy(
+    fontFamily = FontFamily.SansSerif,
+    fontSize = size,
+    fontWeight = weight,
+    lineHeight = (size.value * 1.4f).sp,
+)
+
+private val appTypography = Typography().let { defaults ->
+    defaults.copy(
+        displayLarge = defaults.displayLarge.withAppFont(36.sp, FontWeight.Bold),
+        displayMedium = defaults.displayMedium.withAppFont(32.sp, FontWeight.Bold),
+        headlineLarge = defaults.headlineLarge.withAppFont(28.sp, FontWeight.SemiBold),
+        headlineMedium = defaults.headlineMedium.withAppFont(24.sp, FontWeight.SemiBold),
+        headlineSmall = defaults.headlineSmall.withAppFont(20.sp, FontWeight.SemiBold),
+        titleLarge = defaults.titleLarge.withAppFont(18.sp, FontWeight.SemiBold),
+        titleMedium = defaults.titleMedium.withAppFont(16.sp, FontWeight.Medium),
+        titleSmall = defaults.titleSmall.withAppFont(14.sp, FontWeight.Medium),
+        bodyLarge = defaults.bodyLarge.withAppFont(16.sp, FontWeight.Normal),
+        bodyMedium = defaults.bodyMedium.withAppFont(14.sp, FontWeight.Normal),
+        bodySmall = defaults.bodySmall.withAppFont(12.sp, FontWeight.Normal),
+        labelLarge = defaults.labelLarge.withAppFont(14.sp, FontWeight.Medium),
+        labelMedium = defaults.labelMedium.withAppFont(12.sp, FontWeight.Medium),
+        labelSmall = defaults.labelSmall.withAppFont(11.sp, FontWeight.Medium),
+    )
+}
+
+@Composable
+fun MunazzimTheme(
+    themeMode: AppThemeMode,
+    content: @Composable () -> Unit,
+) {
+    val isDarkTheme = when (themeMode) {
+        AppThemeMode.System -> isSystemInDarkTheme()
+        AppThemeMode.Light -> false
+        AppThemeMode.Dark -> true
+    }
+    val colorScheme = if (isDarkTheme) {
+        darkColorScheme(
+            primary = Color(0xFF80B2C3),
+            onPrimary = Color(0xFF172126),
+            primaryContainer = Color(0xFF334D57),
+            onPrimaryContainer = Color(0xFFD7E9EF),
+            secondary = Color(0xFFE5B66F),
+            onSecondary = Color(0xFF302313),
+            background = Color(0xFF172126),
+            onBackground = Color(0xFFF1F5F6),
+            surface = Color(0xFF202D33),
+            onSurface = Color(0xFFF1F5F6),
+            surfaceVariant = Color(0xFF2B3B43),
+            onSurfaceVariant = Color(0xFFB0BEC5),
+            outline = Color(0xFF3A4B53),
+            error = Color(0xFFE07A7A),
+        )
+    } else {
+        lightColorScheme(
+            primary = Color(0xFF5B91A3),
+            onPrimary = Color(0xFF172126),
+            primaryContainer = Color(0xFFDCEAF0),
+            onPrimaryContainer = Color(0xFF263238),
+            secondary = Color(0xFF416F80),
+            onSecondary = Color.White,
+            background = Color(0xFFF4F7F8),
+            onBackground = Color(0xFF263238),
+            surface = Color.White,
+            onSurface = Color(0xFF263238),
+            surfaceVariant = Color(0xFFE8EFF2),
+            onSurfaceVariant = Color(0xFF60747D),
+            outline = Color(0xFFD7E1E5),
+            error = Color(0xFFC75B5B),
+        )
+    }
+
+    CompositionLocalProvider(LocalAppColors provides if (isDarkTheme) darkAppColors else lightAppColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = appTypography,
+            content = content,
+        )
+    }
+}
