@@ -6,13 +6,22 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+kotlin {
+    jvmToolchain(25)
+}
+
 dependencies {
     implementation(project(":shared"))
 
     implementation(compose.desktop.currentOs)
+    implementation(libs.compose.components.resources)
     implementation(libs.kotlinx.coroutinesSwing)
 
     implementation(libs.compose.uiToolingPreview)
+}
+
+tasks.processResources {
+    from(rootProject.file("designs/MunazzimMeemAlef.ico"))
 }
 
 compose.desktop {
@@ -20,9 +29,27 @@ compose.desktop {
         mainClass = "com.barmajaa.munazzimmeemalef.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "com.barmajaa.munazzimmeemalef"
-            packageVersion = "1.0.0"
+            targetFormats(TargetFormat.Msi, TargetFormat.Deb)
+            packageName = "MunazzimMeemAlef"
+            packageVersion = project.version.toString()
+            description = "Munazzim Meem Alef"
+            vendor = "Barmajaa"
+
+            windows {
+                iconFile.set(
+                    rootProject.layout.projectDirectory.file(
+                        "designs/MunazzimMeemAlef.ico",
+                    ),
+                )
+                shortcut = true
+                menu = true
+            }
+
+            linux {
+                packageName = "munazzim-meem-alef"
+                shortcut = true
+                appCategory = "Office"
+            }
         }
     }
 }

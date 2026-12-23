@@ -1,13 +1,45 @@
 package com.barmajaa.munazzimmeemalef
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.barmajaa.munazzimmeemalef.presentation.App
+import com.barmajaa.munazzimmeemalef.resources.Res
+import com.barmajaa.munazzimmeemalef.resources.app_name
+import org.jetbrains.compose.resources.stringResource
+import java.io.ByteArrayInputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import javax.imageio.ImageIO
 
 fun main() = application {
+    val appIcon = remember { loadAppIcon() }
     Window(
         onCloseRequest = ::exitApplication,
-        title = "MunazzimMeemAlef",
+        icon = appIcon,
+        title = stringResource(Res.string.app_name),
     ) {
         App()
     }
+}
+
+private fun loadAppIcon(): BitmapPainter {
+    val iconBytes = checkNotNull(
+        object {}.javaClass.getResourceAsStream("/MunazzimMeemAlef.ico")?.use { it.readBytes() },
+    ) { "MunazzimMeemAlef.ico was not found" }
+    val icon = ByteBuffer.wrap(iconBytes).order(ByteOrder.LITTLE_ENDIAN)
+    require(iconBytes.size >= 22 && icon.getShort(0) == 0.toShort() && icon.getShort(2) == 1.toShort())
+    require(icon.getShort(4).toInt() > 0) { "MunazzimMeemAlef.ico contains no images" }
+
+    val imageSize = icon.getInt(14)
+    val imageOffset = icon.getInt(18)
+    require(imageSize > 0 && imageOffset >= 22 && imageOffset + imageSize <= iconBytes.size) {
+        "MunazzimMeemAlef.ico contains an invalid image entry"
+    }
+    val image = checkNotNull(
+        ImageIO.read(ByteArrayInputStream(iconBytes, imageOffset, imageSize)),
+    ) { "MunazzimMeemAlef.ico does not contain a supported image" }
+    return BitmapPainter(image.toComposeImageBitmap())
 }

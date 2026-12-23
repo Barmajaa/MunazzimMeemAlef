@@ -153,17 +153,17 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Project Setup
 
-- [ ] Configure Kotlin Multiplatform
-- [ ] Configure Compose Multiplatform
-- [ ] Configure Material 3
-- [ ] Configure Windows Desktop Target
-- [ ] Configure Linux Desktop Target
-- [ ] Configure Gradle
-- [ ] Organize Source Code Packages
-- [ ] Configure Application Entry Points
-- [ ] Configure Application Name and Metadata
-- [ ] Configure Application Icons
-- [ ] Configure Resource Management
+- [x] Configure Kotlin Multiplatform
+- [x] Configure Compose Multiplatform
+- [x] Configure Material 3
+- [x] Configure Windows Desktop Target
+- [x] Configure Linux Desktop Target
+- [x] Configure Gradle
+- [x] Organize Source Code Packages
+- [x] Configure Application Entry Points
+- [x] Configure Application Name and Metadata
+- [x] Configure Application Icons
+- [x] Configure Resource Management
 
 ## Navigation and Application Structure
 

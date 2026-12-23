@@ -23,3 +23,8 @@ kotlin {
         }
     }
 }
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "com.barmajaa.munazzimmeemalef.resources"
+}

@@ -6,3 +6,8 @@ plugins {
     alias(libs.plugins.kotlinJvm) apply false
     alias(libs.plugins.kotlinMultiplatform) apply false
 }
+
+allprojects {
+    group = "com.barmajaa.munazzimmeemalef"
+    version = providers.gradleProperty("appVersion").get()
+}

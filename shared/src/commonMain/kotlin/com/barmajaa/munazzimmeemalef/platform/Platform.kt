@@ -1,4 +1,4 @@
-package com.barmajaa.munazzimmeemalef
+package com.barmajaa.munazzimmeemalef.platform
 
 interface Platform {
     val name: String

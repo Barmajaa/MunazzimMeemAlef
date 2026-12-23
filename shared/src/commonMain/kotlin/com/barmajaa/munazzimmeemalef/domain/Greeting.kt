@@ -1,4 +1,6 @@
-package com.barmajaa.munazzimmeemalef
+package com.barmajaa.munazzimmeemalef.domain
+
+import com.barmajaa.munazzimmeemalef.platform.getPlatform
 
 class Greeting {
     private val platform = getPlatform()

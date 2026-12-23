@@ -1,4 +1,4 @@
-package com.barmajaa.munazzimmeemalef
+package com.barmajaa.munazzimmeemalef.platform
 
 class JVMPlatform : Platform {
     override val name: String = "Java ${System.getProperty("java.version")}"

@@ -4,6 +4,7 @@
 **/build/
 xcuserdata
 !src/**/build/
+!buildSrc/src/main/kotlin/com/barmajaa/build/
 local.properties
 .idea
 .DS_Store

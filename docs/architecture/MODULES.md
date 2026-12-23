@@ -77,12 +77,13 @@ shared/
     └── commonMain/
         └── kotlin/
             └── com/barmajaa/munazzimmeemalef/
-                ├── presentation/
+                ├── data/
                 ├── domain/
-                └── data/
+                ├── platform/
+                └── presentation/
 ```
 
-Platform-specific implementations should be placed in the appropriate Kotlin Multiplatform source sets when required.
+Shared presentation and domain code lives in `commonMain`. Platform contracts are placed in the `platform` package, with JVM implementations in `shared/src/jvmMain/kotlin/com/barmajaa/munazzimmeemalef/platform/`.
 
 ## 6. Module Expansion
 
