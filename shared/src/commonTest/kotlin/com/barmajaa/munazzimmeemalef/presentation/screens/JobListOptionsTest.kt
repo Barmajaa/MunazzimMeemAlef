@@ -71,10 +71,11 @@ class JobListOptionsTest {
 
     @Test
     fun hijriDatesParseAndRejectInvalidCalendarDates() {
-        assertEquals(0L, parseJobDate("١٣٨٩-١٠-٢٢ هـ"))
+        assertEquals(0L, parseJobDate("٢٢-١٠-١٣٨٩ هـ"))
+        assertEquals(0L, parseJobDate("22-10-1389"))
         assertEquals(0L, parseJobDate("1389-10-22"))
-        assertNull(parseJobDate("1446-02-31"))
-        assertNull(parseJobDate("1446-13-01"))
-        assertNull(parseJobDate("1446-2-03"))
+        assertNull(parseJobDate("31-02-1446"))
+        assertNull(parseJobDate("01-13-1446"))
+        assertNull(parseJobDate("03-2-1446"))
     }
 }

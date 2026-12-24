@@ -38,6 +38,7 @@ import com.barmajaa.munazzimmeemalef.domain.model.Idea
 import com.barmajaa.munazzimmeemalef.domain.model.IdeaStatus
 import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
+import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButtonVariant
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
@@ -447,13 +448,15 @@ private fun IdeaCard(
                         IdeaBadge(text = it, background = MaterialTheme.colorScheme.surfaceVariant)
                     }
                 }
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                Text(
-                    text = "آخر تحديث: ${formatTaskDate(idea.updatedAt)}",
+                HijriDateText(
+                    timestamp = idea.updatedAt,
+                    modifier = Modifier.fillMaxWidth(),
+                    prefix = "آخر تحديث:",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 Row {
                     AppIconButton(
                         icon = Icons.Filled.Edit,
@@ -525,10 +528,18 @@ private fun IdeaDetailsScreen(
                     }
                 }
                 IdeaDetailRow(label = "تاريخ الإضافة") {
-                    Text(text = formatTaskDate(idea.createdAt), style = MaterialTheme.typography.bodyLarge)
+                    HijriDateText(
+                        timestamp = idea.createdAt,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                 }
                 IdeaDetailRow(label = "آخر تحديث") {
-                    Text(text = formatTaskDate(idea.updatedAt), style = MaterialTheme.typography.bodyLarge)
+                    HijriDateText(
+                        timestamp = idea.updatedAt,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                     AppButton(

@@ -10,7 +10,7 @@ The roadmap is subject to change based on project requirements, priorities, tech
 
 **Current Stage:** [Planning / Development / Testing / Released]
 
-**Last Updated:** [YYYY-MM-DD]
+**Last Updated:** [Hijri year-month-day]
 
 ## Development Phases
 
@@ -90,7 +90,7 @@ Features being considered for future development.
 
 | Milestone        | Version   | Completion Date |
 |------------------|-----------|-----------------|
-| [Milestone name] | [Version] | [YYYY-MM-DD]    |
+| [Milestone name] | [Version] | [Hijri year-month-day] |
 
 ## Notes
 

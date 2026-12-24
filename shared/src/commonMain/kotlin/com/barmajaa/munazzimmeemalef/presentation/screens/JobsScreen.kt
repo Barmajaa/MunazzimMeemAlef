@@ -40,6 +40,8 @@ import com.barmajaa.munazzimmeemalef.domain.model.JobStatus
 import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
+import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateField
+import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButtonVariant
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
@@ -485,8 +487,10 @@ private fun JobCard(
                     job.location?.let { JobBadge(text = it) }
                 }
                 job.followUpAt?.let {
-                    Text(
-                        text = "المتابعة: ${formatTaskDate(it)}",
+                    HijriDateText(
+                        timestamp = it,
+                        modifier = Modifier.fillMaxWidth(),
+                        prefix = "المتابعة:",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -571,22 +575,36 @@ private fun JobDetailsScreen(
                     }
                 }
                 JobDetailRow(label = "تاريخ التقديم") {
-                    Text(
-                        text = job.appliedAt?.let(::formatTaskDate) ?: "لم يُسجّل بعد",
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    job.appliedAt?.let { appliedAt ->
+                        HijriDateText(
+                            timestamp = appliedAt,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    } ?: Text("لم يُسجّل بعد", style = MaterialTheme.typography.bodyLarge)
                 }
                 JobDetailRow(label = "موعد المتابعة") {
-                    Text(
-                        text = job.followUpAt?.let(::formatTaskDate) ?: "لم يُحدّد موعد متابعة",
+                    job.followUpAt?.let { followUpAt ->
+                        HijriDateText(
+                            timestamp = followUpAt,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    } ?: Text("لم يُحدّد موعد متابعة", style = MaterialTheme.typography.bodyLarge)
+                }
+                JobDetailRow(label = "تاريخ الإضافة") {
+                    HijriDateText(
+                        timestamp = job.createdAt,
+                        modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
-                JobDetailRow(label = "تاريخ الإضافة") {
-                    Text(text = formatTaskDate(job.createdAt), style = MaterialTheme.typography.bodyLarge)
-                }
                 JobDetailRow(label = "آخر تحديث") {
-                    Text(text = formatTaskDate(job.updatedAt), style = MaterialTheme.typography.bodyLarge)
+                    HijriDateText(
+                        timestamp = job.updatedAt,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                     AppButton(
@@ -630,8 +648,8 @@ private fun JobFormDialog(
     var status by remember(job?.id) { mutableStateOf(job?.status ?: JobStatus.SAVED) }
     var location by remember(job?.id) { mutableStateOf(job?.location.orEmpty()) }
     var postingUrl by remember(job?.id) { mutableStateOf(job?.postingUrl.orEmpty()) }
-    var appliedDate by remember(job?.id) { mutableStateOf(job?.appliedAt?.let(::formatTaskDate).orEmpty()) }
-    var followUpDate by remember(job?.id) { mutableStateOf(job?.followUpAt?.let(::formatTaskDate).orEmpty()) }
+    var appliedAt by remember(job?.id) { mutableStateOf(job?.appliedAt) }
+    var followUpAt by remember(job?.id) { mutableStateOf(job?.followUpAt) }
     var validationError by remember(job?.id) { mutableStateOf<String?>(null) }
 
     AlertDialog(
@@ -689,21 +707,21 @@ private fun JobFormDialog(
                     placeholder = "https://",
                     enabled = !saving,
                 )
-                AppTextField(
-                    value = appliedDate,
-                    onValueChange = { appliedDate = it; validationError = null },
+                HijriDateField(
+                    timestamp = appliedAt,
                     label = "تاريخ التقديم",
-                    placeholder = "١٤٤٧-٠٦-٠٥ هـ",
-                    supportingText = "أدخل التاريخ الهجري بصيغة سنة-شهر-يوم (هـ)، أو اتركه فارغًا إن لم تتقدم بعد.",
+                    placeholder = "اختر التاريخ الهجري",
+                    supportingText = "اختر التاريخ الهجري أو اتركه فارغًا إن لم تتقدم بعد.",
                     enabled = !saving,
+                    onDateChange = { appliedAt = it; validationError = null },
                 )
-                AppTextField(
-                    value = followUpDate,
-                    onValueChange = { followUpDate = it; validationError = null },
+                HijriDateField(
+                    timestamp = followUpAt,
                     label = "موعد المتابعة",
-                    placeholder = "١٤٤٧-٠٦-٠٥ هـ",
-                    supportingText = "موعد هجري اختياري للتواصل أو متابعة الطلب.",
+                    placeholder = "اختر التاريخ الهجري",
+                    supportingText = "موعد اختياري هجري للتواصل أو متابعة الطلب.",
                     enabled = !saving,
+                    onDateChange = { followUpAt = it; validationError = null },
                 )
                 validationError?.let {
                     Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -714,8 +732,9 @@ private fun JobFormDialog(
             TextButton(
                 enabled = !saving,
                 onClick = {
-                    val appliedAt = appliedDate.takeIf(String::isNotBlank)?.let(::parseJobDate)
-                    val followUpAt = followUpDate.takeIf(String::isNotBlank)?.let(::parseJobDate)
+                    val followUpBeforeApplication = followUpAt?.let { followUp ->
+                        appliedAt?.let { applied -> followUp < applied }
+                    } == true
                     validationError = when {
                         title.isBlank() -> "يرجى إدخال المسمى الوظيفي."
                         title.trim().length > 200 -> "يجب ألا يتجاوز المسمى الوظيفي ٢٠٠ حرف."
@@ -723,9 +742,7 @@ private fun JobFormDialog(
                         description.length > 10000 -> "يجب ألا يتجاوز الوصف ١٠٠٠٠ حرف."
                         location.trim().length > 200 -> "يجب ألا يتجاوز الموقع ٢٠٠ حرف."
                         postingUrl.trim().length > 2048 -> "رابط الإعلان طويل جدًا."
-                        appliedDate.isNotBlank() && appliedAt == null -> "أدخل تاريخ التقديم بصيغة هجرية صحيحة: سنة-شهر-يوم."
-                        followUpDate.isNotBlank() && followUpAt == null -> "أدخل موعد المتابعة بصيغة هجرية صحيحة: سنة-شهر-يوم."
-                        appliedAt != null && followUpAt != null && followUpAt < appliedAt -> {
+                        followUpBeforeApplication -> {
                             "يجب أن يكون موعد المتابعة في تاريخ التقديم أو بعده."
                         }
 

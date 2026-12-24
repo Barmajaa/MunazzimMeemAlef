@@ -14,17 +14,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,7 +40,8 @@ import com.barmajaa.munazzimmeemalef.domain.model.TaskPriority
 import com.barmajaa.munazzimmeemalef.domain.model.TaskStatus
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
-import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDatePickerDialog
+import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateField
+import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButtonVariant
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
@@ -486,16 +483,18 @@ private fun TaskCard(
                         TaskBadge(text = it, background = MaterialTheme.colorScheme.surfaceVariant)
                     }
                 }
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                 task.dueAt?.let { dueAt ->
                     val overdue = dueAt / 86_400_000L < currentTimeMillis() / 86_400_000L && task.status != TaskStatus.DONE
-                    Text(
-                        text = "موعد الاستحقاق: ${formatTaskDate(dueAt)}",
+                    HijriDateText(
+                        timestamp = dueAt,
+                        modifier = Modifier.fillMaxWidth(),
+                        prefix = "موعد الاستحقاق:",
                         style = MaterialTheme.typography.labelMedium,
                         color = if (overdue) appColors.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+            Column(horizontalAlignment = Alignment.End) {
                 Row {
                     AppIconButton(
                         icon = Icons.Filled.Edit,
@@ -568,13 +567,20 @@ private fun TaskDetailsScreen(
                     }
                 }
                 TaskDetailRow(label = "موعد الاستحقاق") {
-                    Text(
-                        text = task.dueAt?.let(::formatTaskDate) ?: "من دون موعد استحقاق",
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    task.dueAt?.let { dueAt ->
+                        HijriDateText(
+                            timestamp = dueAt,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    } ?: Text("من دون موعد استحقاق", style = MaterialTheme.typography.bodyLarge)
                 }
                 TaskDetailRow(label = "تاريخ الإنشاء") {
-                    Text(text = formatTaskDate(task.createdAt), style = MaterialTheme.typography.bodyLarge)
+                    HijriDateText(
+                        timestamp = task.createdAt,
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                     AppButton(text = "تعديل المهمة", onClick = onEdit, leadingIcon = Icons.Filled.Edit)
@@ -613,7 +619,6 @@ private fun TaskFormDialog(
     var category by remember(task?.id) { mutableStateOf(task?.category.orEmpty()) }
     var dueAt by remember(task?.id) { mutableStateOf(task?.dueAt) }
     var validationError by remember(task?.id) { mutableStateOf<String?>(null) }
-    var datePickerVisible by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -674,25 +679,13 @@ private fun TaskFormDialog(
                     placeholder = "أنشئ تصنيفًا أو عدّله",
                     singleLine = true,
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
-                ) {
-                    OutlinedButton(onClick = { datePickerVisible = true }) {
-                        Icon(imageVector = Icons.Filled.CalendarMonth, contentDescription = null)
-                        Text(
-                            text = dueAt?.let { formatTaskDate(it) } ?: "اختيار موعد الاستحقاق",
-                            modifier = Modifier.padding(start = AppSpacing.sm),
-                        )
-                    }
-                    if (dueAt != null) {
-                        TextButton(onClick = { dueAt = null }) {
-                            Icon(imageVector = Icons.Filled.Close, contentDescription = null)
-                            Text(text = "مسح", modifier = Modifier.padding(start = AppSpacing.xs))
-                        }
-                    }
-                }
+                HijriDateField(
+                    timestamp = dueAt,
+                    label = "موعد الاستحقاق",
+                    placeholder = "اختر التاريخ الهجري",
+                    enabled = !saving,
+                    onDateChange = { dueAt = it; validationError = null },
+                )
                 validationError?.let {
                     Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
@@ -724,16 +717,6 @@ private fun TaskFormDialog(
         },
     )
 
-    if (datePickerVisible) {
-        HijriDatePickerDialog(
-            initialSelectedDateMillis = dueAt,
-            onDismiss = { datePickerVisible = false },
-            onDateSelected = { selectedDate ->
-                dueAt = selectedDate
-                datePickerVisible = false
-            },
-        )
-    }
 }
 
 private fun TaskStatus.label(): String = when (this) {

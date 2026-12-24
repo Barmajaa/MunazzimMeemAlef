@@ -84,6 +84,6 @@ class TaskListOptionsTest {
 
     @Test
     fun taskDatesFormatAsHijriCalendarDates() {
-        assertEquals("١٣٨٩-١٠-٢٢ هـ", formatTaskDate(0))
+        assertEquals("\u2066٢٢-١٠-١٣٨٩ هـ\u2069", formatTaskDate(0))
     }
 }

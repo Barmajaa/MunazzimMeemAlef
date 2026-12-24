@@ -54,6 +54,7 @@ internal fun AppScreen(
             AppRoute.Tasks -> TasksScreen(repository = taskRepository)
             AppRoute.Ideas -> IdeasScreen(repository = ideaRepository)
             AppRoute.Jobs -> JobsScreen(repository = jobRepository, companyRepository = companyRepository)
+            AppRoute.Calendar -> HijriCalendarScreen(taskRepository = taskRepository, jobRepository = jobRepository)
             AppRoute.Settings -> SettingsScreen(
                 themeMode = themeMode,
                 onThemeModeChanged = onThemeModeChanged,

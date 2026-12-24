@@ -35,7 +35,7 @@ Changes that have been made but are not yet included in a released version.
 
 ---
 
-## [1.0.0] - YYYY-MM-DD
+## [1.0.0] - [Hijri year-month-day]
 
 ### Added
 
@@ -55,7 +55,7 @@ Changes that have been made but are not yet included in a released version.
 
 ---
 
-## [0.1.0] - YYYY-MM-DD
+## [0.1.0] - [Hijri year-month-day]
 
 ### Added
 
