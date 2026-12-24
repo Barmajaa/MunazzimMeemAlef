@@ -9,6 +9,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.barmajaa.munazzimmeemalef.data.database.DatabaseManager
+import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightIdeaRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
 import com.barmajaa.munazzimmeemalef.presentation.App
 import com.barmajaa.munazzimmeemalef.resources.Res
@@ -17,24 +18,29 @@ import org.jetbrains.compose.resources.stringResource
 import java.io.ByteArrayInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.Locale
 import javax.imageio.ImageIO
 
-fun main() = application {
-    val appIcon = remember { loadAppIcon() }
-    val databaseManager = remember { DatabaseManager() }
-    val taskRepository = remember { SqlDelightTaskRepository(databaseManager.database) }
-    val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
-    Window(
-        state = windowState,
-        onCloseRequest = {
-            databaseManager.close()
-            exitApplication()
-        },
-        icon = appIcon,
-        resizable = true,
-        title = stringResource(Res.string.app_name),
-    ) {
-        App(taskRepository = taskRepository)
+fun main() {
+    Locale.setDefault(Locale.forLanguageTag("ar"))
+    application {
+        val appIcon = remember { loadAppIcon() }
+        val databaseManager = remember { DatabaseManager() }
+        val taskRepository = remember { SqlDelightTaskRepository(databaseManager.database) }
+        val ideaRepository = remember { SqlDelightIdeaRepository(databaseManager.database) }
+        val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
+        Window(
+            state = windowState,
+            onCloseRequest = {
+                databaseManager.close()
+                exitApplication()
+            },
+            icon = appIcon,
+            resizable = true,
+            title = stringResource(Res.string.app_name),
+        ) {
+            App(taskRepository = taskRepository, ideaRepository = ideaRepository)
+        }
     }
 }
 

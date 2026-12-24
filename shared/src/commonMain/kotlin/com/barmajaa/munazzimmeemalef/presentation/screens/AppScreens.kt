@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
@@ -34,6 +35,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppThemeMode
 internal fun AppScreen(
     route: AppRoute,
     taskRepository: TaskRepository,
+    ideaRepository: IdeaRepository,
     themeMode: AppThemeMode,
     onThemeModeChanged: (AppThemeMode) -> Unit,
     onNavigate: (AppRoute) -> Unit,
@@ -46,6 +48,7 @@ internal fun AppScreen(
         when (route) {
             AppRoute.Home -> HomeScreen(onNavigate = onNavigate)
             AppRoute.Tasks -> TasksScreen(repository = taskRepository)
+            AppRoute.Ideas -> IdeasScreen(repository = ideaRepository)
             AppRoute.Settings -> SettingsScreen(
                 themeMode = themeMode,
                 onThemeModeChanged = onThemeModeChanged,

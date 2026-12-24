@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTopBar
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
@@ -29,7 +30,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppThemeMode
 import com.barmajaa.munazzimmeemalef.presentation.theme.MunazzimTheme
 
 @Composable
-fun App(taskRepository: TaskRepository) {
+fun App(taskRepository: TaskRepository, ideaRepository: IdeaRepository) {
     var selectedRoute by remember { mutableStateOf(AppRoute.Home) }
     var themeMode by remember { mutableStateOf(AppThemeMode.System) }
     var isSidebarCollapsed by remember { mutableStateOf(false) }
@@ -79,6 +80,7 @@ fun App(taskRepository: TaskRepository) {
                         AppScreen(
                             route = selectedRoute,
                             taskRepository = taskRepository,
+                            ideaRepository = ideaRepository,
                             themeMode = themeMode,
                             onThemeModeChanged = { themeMode = it },
                             onNavigate = { selectedRoute = it },

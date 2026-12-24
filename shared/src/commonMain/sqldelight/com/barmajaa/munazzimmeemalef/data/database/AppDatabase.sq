@@ -128,10 +128,22 @@ deleteTask:
 DELETE FROM task WHERE id = ?;
 
 selectAllIdeas:
-SELECT * FROM idea ORDER BY updated_at DESC;
+SELECT id, title, description, status, category, created_at AS createdAt, updated_at AS updatedAt
+FROM idea ORDER BY updated_at DESC;
 
 selectIdeaById:
-SELECT * FROM idea WHERE id = ?;
+SELECT id, title, description, status, category, created_at AS createdAt, updated_at AS updatedAt
+FROM idea WHERE id = ?;
+
+upsertIdea:
+INSERT INTO idea(id, title, description, status, category, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(id) DO UPDATE SET
+    title = excluded.title,
+    description = excluded.description,
+    status = excluded.status,
+    category = excluded.category,
+    updated_at = excluded.updated_at;
 
 insertIdea:
 INSERT INTO idea(id, title, description, status, category, created_at, updated_at)

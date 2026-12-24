@@ -250,16 +250,16 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Idea Management
 
-- [ ] Implement Ideas Screen
-- [ ] Implement Ideas List
-- [ ] Implement Idea Card
-- [ ] Implement Idea Details Screen
-- [ ] Implement Add Idea Form
-- [ ] Implement Edit Idea Form
-- [ ] Implement Idea Deletion
-- [ ] Implement Idea Search
-- [ ] Implement Idea Categories
-- [ ] Implement Idea Status Management
+- [x] Implement Ideas Screen
+- [x] Implement Ideas List
+- [x] Implement Idea Card
+- [x] Implement Idea Details Screen
+- [x] Implement Add Idea Form
+- [x] Implement Edit Idea Form
+- [x] Implement Idea Deletion
+- [x] Implement Idea Search
+- [x] Implement Idea Categories
+- [x] Implement Idea Status Management
 
 ### Job Management
 
@@ -353,7 +353,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [ ] Implement Database Initialization
 - [ ] Implement Database Connection Management
 - [ ] Implement Task Data Access
-- [ ] Implement Idea Data Access
+- [x] Implement Idea Data Access
 - [ ] Implement Job Data Access
 - [ ] Implement Company Data Access
 - [ ] Implement Time Entry Data Access

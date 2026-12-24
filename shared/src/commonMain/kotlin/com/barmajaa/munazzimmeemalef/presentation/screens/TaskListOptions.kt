@@ -62,22 +62,7 @@ internal fun formatTaskDate(timestamp: Long): String {
     val month = monthPrime + if (monthPrime < 10) 3 else -9
     year += if (month <= 2) 1 else 0
 
-    val date = "${day.toString().padStart(2, '0')}/${month.toString().padStart(2, '0')}/${year.toString().padStart(4, '0')}"
-    return date.map { digit ->
-        when (digit) {
-            '0' -> '٠'
-            '1' -> '١'
-            '2' -> '٢'
-            '3' -> '٣'
-            '4' -> '٤'
-            '5' -> '٥'
-            '6' -> '٦'
-            '7' -> '٧'
-            '8' -> '٨'
-            '9' -> '٩'
-            else -> digit
-        }
-    }.joinToString("")
+    return "${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
 }
 
 private const val MILLIS_PER_DAY = 86_400_000L
