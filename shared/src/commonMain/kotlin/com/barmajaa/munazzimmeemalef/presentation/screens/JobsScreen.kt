@@ -693,16 +693,16 @@ private fun JobFormDialog(
                     value = appliedDate,
                     onValueChange = { appliedDate = it; validationError = null },
                     label = "تاريخ التقديم",
-                    placeholder = "YYYY-MM-DD",
-                    supportingText = "اتركه فارغًا إن لم تتقدم بعد.",
+                    placeholder = "١٤٤٧-٠٦-٠٥ هـ",
+                    supportingText = "أدخل التاريخ الهجري بصيغة سنة-شهر-يوم (هـ)، أو اتركه فارغًا إن لم تتقدم بعد.",
                     enabled = !saving,
                 )
                 AppTextField(
                     value = followUpDate,
                     onValueChange = { followUpDate = it; validationError = null },
                     label = "موعد المتابعة",
-                    placeholder = "YYYY-MM-DD",
-                    supportingText = "موعد اختياري للتواصل أو متابعة الطلب.",
+                    placeholder = "١٤٤٧-٠٦-٠٥ هـ",
+                    supportingText = "موعد هجري اختياري للتواصل أو متابعة الطلب.",
                     enabled = !saving,
                 )
                 validationError?.let {
@@ -723,8 +723,8 @@ private fun JobFormDialog(
                         description.length > 10000 -> "يجب ألا يتجاوز الوصف ١٠٠٠٠ حرف."
                         location.trim().length > 200 -> "يجب ألا يتجاوز الموقع ٢٠٠ حرف."
                         postingUrl.trim().length > 2048 -> "رابط الإعلان طويل جدًا."
-                        appliedDate.isNotBlank() && appliedAt == null -> "أدخل تاريخ التقديم بصيغة YYYY-MM-DD صحيحة."
-                        followUpDate.isNotBlank() && followUpAt == null -> "أدخل موعد المتابعة بصيغة YYYY-MM-DD صحيحة."
+                        appliedDate.isNotBlank() && appliedAt == null -> "أدخل تاريخ التقديم بصيغة هجرية صحيحة: سنة-شهر-يوم."
+                        followUpDate.isNotBlank() && followUpAt == null -> "أدخل موعد المتابعة بصيغة هجرية صحيحة: سنة-شهر-يوم."
                         appliedAt != null && followUpAt != null && followUpAt < appliedAt -> {
                             "يجب أن يكون موعد المتابعة في تاريخ التقديم أو بعده."
                         }

@@ -3,6 +3,7 @@ package com.barmajaa.munazzimmeemalef.presentation.screens
 import com.barmajaa.munazzimmeemalef.domain.model.Task
 import com.barmajaa.munazzimmeemalef.domain.model.TaskPriority
 import com.barmajaa.munazzimmeemalef.domain.model.TaskStatus
+import com.barmajaa.munazzimmeemalef.presentation.calendar.formatHijriDate
 
 internal enum class TaskSortOrder(val label: String) {
     DueDate("موعد الاستحقاق"),
@@ -46,25 +47,4 @@ internal fun filterAndSortTasks(
     }
 }
 
-internal fun formatTaskDate(timestamp: Long): String {
-    val daysSinceEpoch = timestamp / MILLIS_PER_DAY + DAYS_TO_UNIX_EPOCH
-    val era = if (daysSinceEpoch >= 0) {
-        daysSinceEpoch / DAYS_PER_ERA
-    } else {
-        (daysSinceEpoch - (DAYS_PER_ERA - 1)) / DAYS_PER_ERA
-    }
-    val dayOfEra = daysSinceEpoch - era * DAYS_PER_ERA
-    val yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36524 - dayOfEra / 146096) / 365
-    var year = yearOfEra + era * 400
-    val dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
-    val monthPrime = (5 * dayOfYear + 2) / 153
-    val day = dayOfYear - (153 * monthPrime + 2) / 5 + 1
-    val month = monthPrime + if (monthPrime < 10) 3 else -9
-    year += if (month <= 2) 1 else 0
-
-    return "${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
-}
-
-private const val MILLIS_PER_DAY = 86_400_000L
-private const val DAYS_TO_UNIX_EPOCH = 719_468L
-private const val DAYS_PER_ERA = 146_097L
+internal fun formatTaskDate(timestamp: Long): String = formatHijriDate(timestamp)

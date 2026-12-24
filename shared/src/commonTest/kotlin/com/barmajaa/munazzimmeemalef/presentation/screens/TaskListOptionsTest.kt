@@ -83,8 +83,7 @@ class TaskListOptionsTest {
     }
 
     @Test
-    fun taskDatesFormatAsIsoCalendarDates() {
-        assertEquals("1970-01-01", formatTaskDate(0))
-        assertEquals("2000-02-29", formatTaskDate(951_782_400_000))
+    fun taskDatesFormatAsHijriCalendarDates() {
+        assertEquals("١٣٨٩-١٠-٢٢ هـ", formatTaskDate(0))
     }
 }

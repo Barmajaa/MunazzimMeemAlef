@@ -70,11 +70,11 @@ class JobListOptionsTest {
     }
 
     @Test
-    fun isoDatesParseAndRejectInvalidCalendarDates() {
-        assertEquals(0L, parseJobDate("1970-01-01"))
-        assertEquals(951_782_400_000L, parseJobDate("2000-02-29"))
-        assertNull(parseJobDate("1900-02-29"))
-        assertNull(parseJobDate("2025-02-30"))
-        assertNull(parseJobDate("2025-2-03"))
+    fun hijriDatesParseAndRejectInvalidCalendarDates() {
+        assertEquals(0L, parseJobDate("١٣٨٩-١٠-٢٢ هـ"))
+        assertEquals(0L, parseJobDate("1389-10-22"))
+        assertNull(parseJobDate("1446-02-31"))
+        assertNull(parseJobDate("1446-13-01"))
+        assertNull(parseJobDate("1446-2-03"))
     }
 }

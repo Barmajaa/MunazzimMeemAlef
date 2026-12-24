@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CalendarMonth
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -23,16 +22,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,6 +44,7 @@ import com.barmajaa.munazzimmeemalef.domain.model.TaskPriority
 import com.barmajaa.munazzimmeemalef.domain.model.TaskStatus
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
+import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDatePickerDialog
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButtonVariant
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
@@ -602,7 +598,6 @@ private fun TaskDetailRow(label: String, content: @Composable () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TaskFormDialog(
     task: Task?,
@@ -619,7 +614,6 @@ private fun TaskFormDialog(
     var dueAt by remember(task?.id) { mutableStateOf(task?.dueAt) }
     var validationError by remember(task?.id) { mutableStateOf<String?>(null) }
     var datePickerVisible by remember { mutableStateOf(false) }
-    val datePickerState = rememberDatePickerState(initialSelectedDateMillis = dueAt)
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -731,33 +725,14 @@ private fun TaskFormDialog(
     )
 
     if (datePickerVisible) {
-        DatePickerDialog(
-            onDismissRequest = { datePickerVisible = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        dueAt = datePickerState.selectedDateMillis
-                        datePickerVisible = false
-                    },
-                ) {
-                    Icon(imageVector = Icons.Filled.Check, contentDescription = null)
-                    Text(text = "تأكيد التاريخ", modifier = Modifier.padding(start = AppSpacing.xs))
-                }
+        HijriDatePickerDialog(
+            initialSelectedDateMillis = dueAt,
+            onDismiss = { datePickerVisible = false },
+            onDateSelected = { selectedDate ->
+                dueAt = selectedDate
+                datePickerVisible = false
             },
-            dismissButton = {
-                TextButton(onClick = { datePickerVisible = false }) {
-                    Text("إلغاء")
-                }
-            },
-        ) {
-            DatePicker(
-                state = datePickerState,
-                title = { Text("اختيار التاريخ") },
-                headline = {
-                    Text(datePickerState.selectedDateMillis?.let(::formatTaskDate) ?: "لم يُحدّد تاريخ بعد")
-                },
-            )
-        }
+        )
     }
 }
 

@@ -263,31 +263,31 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Job Management
 
-- [ ] Implement Jobs Screen
-- [ ] Implement Jobs List
-- [ ] Implement Job Card
-- [ ] Implement Job Details Screen
-- [ ] Implement Add Job Form
-- [ ] Implement Edit Job Form
-- [ ] Implement Job Deletion
-- [ ] Implement Job Search
-- [ ] Implement Job Filtering
-- [ ] Implement Job Status Management
-- [ ] Implement Application Tracking
+- [x] Implement Jobs Screen
+- [x] Implement Jobs List
+- [x] Implement Job Card
+- [x] Implement Job Details Screen
+- [x] Implement Add Job Form
+- [x] Implement Edit Job Form
+- [x] Implement Job Deletion
+- [x] Implement Job Search
+- [x] Implement Job Filtering
+- [x] Implement Job Status Management
+- [x] Implement Application Tracking
 
 ### Company Management
 
-- [ ] Implement Companies Screen
-- [ ] Implement Companies List
-- [ ] Implement Company Card
-- [ ] Implement Company Details Screen
-- [ ] Implement Add Company Form
-- [ ] Implement Edit Company Form
-- [ ] Implement Company Deletion
-- [ ] Implement Company Search
-- [ ] Implement Company Information Management
-- [ ] Associate Jobs with Companies
-- [ ] Associate Tasks with Companies
+- [x] Implement Companies Screen
+- [x] Implement Companies List
+- [x] Implement Company Card
+- [x] Implement Company Details Screen
+- [x] Implement Add Company Form
+- [x] Implement Edit Company Form
+- [x] Implement Company Deletion
+- [x] Implement Company Search
+- [x] Implement Company Information Management
+- [x] Associate Jobs with Companies
+- [x] Associate Tasks with Companies
 
 ### Time Management
 
