@@ -44,6 +44,8 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppColors
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppThemeMode
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 
 @Composable
 internal fun AppTopBar(
@@ -52,6 +54,8 @@ internal fun AppTopBar(
     onToggleTheme: () -> Unit,
 ) {
     val appColors = LocalAppColors.current
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
+    val routeTitle = route.displayTitle(isEnglish)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -62,24 +66,32 @@ internal fun AppTopBar(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = route.title,
+                text = routeTitle,
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "منظّم ميم ألف  /  ${route.title}",
+                text = if (isEnglish) "Munazzim Meem Alef  /  $routeTitle" else "منظّم ميم ألف  /  $routeTitle",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        AppTooltip(label = if (isDarkTheme) "التبديل إلى المظهر الفاتح" else "التبديل إلى المظهر الداكن") {
+        AppTooltip(
+            label = when {
+                isEnglish && isDarkTheme -> "Switch to light theme"
+                isEnglish -> "Switch to dark theme"
+                isDarkTheme -> "التبديل إلى المظهر الفاتح"
+                else -> "التبديل إلى المظهر الداكن"
+            },
+        ) {
             IconButton(
                 onClick = onToggleTheme,
                 modifier = Modifier.semantics {
-                    contentDescription = if (isDarkTheme) {
-                        "التبديل إلى المظهر الفاتح"
-                    } else {
-                        "التبديل إلى المظهر الداكن"
+                    contentDescription = when {
+                        isEnglish && isDarkTheme -> "Switch to light theme"
+                        isEnglish -> "Switch to dark theme"
+                        isDarkTheme -> "التبديل إلى المظهر الفاتح"
+                        else -> "التبديل إلى المظهر الداكن"
                     }
                 },
             ) {
@@ -259,6 +271,12 @@ internal fun ThemeModeOption(
     modifier: Modifier = Modifier,
 ) {
     val appColors: AppColors = LocalAppColors.current
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
+    val modeLabel = when (mode) {
+        AppThemeMode.System -> if (isEnglish) "System" else mode.label
+        AppThemeMode.Light -> if (isEnglish) "Light" else mode.label
+        AppThemeMode.Dark -> if (isEnglish) "Dark" else mode.label
+    }
     Column(
         modifier = modifier
             .background(
@@ -272,7 +290,9 @@ internal fun ThemeModeOption(
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(AppSpacing.lg)
-            .semantics { contentDescription = "المظهر ${mode.label}" },
+            .semantics {
+                contentDescription = if (isEnglish) "Theme $modeLabel" else "المظهر $modeLabel"
+            },
         verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
     ) {
         Icon(
@@ -286,12 +306,17 @@ internal fun ThemeModeOption(
             modifier = Modifier.size(AppDimensions.smallIconSize),
         )
         Text(
-            text = mode.label,
+            text = modeLabel,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Medium,
         )
         Text(
-            text = if (selected) "محدد" else "اختر المظهر",
+            text = when {
+                isEnglish && selected -> "Selected"
+                isEnglish -> "Choose theme"
+                selected -> "محدد"
+                else -> "اختر المظهر"
+            },
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

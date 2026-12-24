@@ -23,14 +23,15 @@ import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.NotificationRepository
+import com.barmajaa.munazzimmeemalef.domain.repository.ApplicationDataRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.components.QuickAction
 import com.barmajaa.munazzimmeemalef.presentation.components.SummaryCard
-import com.barmajaa.munazzimmeemalef.presentation.components.ThemeModeOption
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppThemeMode
@@ -44,8 +45,15 @@ internal fun AppScreen(
     companyRepository: CompanyRepository,
     timeEntryRepository: TimeEntryRepository,
     notificationRepository: NotificationRepository,
+    applicationDataRepository: ApplicationDataRepository,
+    settings: Map<String, String>,
+    settingsLoaded: Boolean,
+    settingsError: Boolean,
     themeMode: AppThemeMode,
-    onThemeModeChanged: (AppThemeMode) -> Unit,
+    language: AppLanguage,
+    isSidebarCollapsed: Boolean,
+    onSettingChanged: (String, String) -> Unit,
+    onSettingsRestored: suspend () -> Unit,
     onNavigate: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -73,8 +81,15 @@ internal fun AppScreen(
             )
             AppRoute.Notifications -> NotificationsScreen(repository = notificationRepository)
             AppRoute.Settings -> SettingsScreen(
+                applicationDataRepository = applicationDataRepository,
+                settings = settings,
+                settingsLoaded = settingsLoaded,
+                settingsError = settingsError,
                 themeMode = themeMode,
-                onThemeModeChanged = onThemeModeChanged,
+                language = language,
+                isSidebarCollapsed = isSidebarCollapsed,
+                onSettingChanged = onSettingChanged,
+                onSettingsRestored = onSettingsRestored,
             )
         }
     }
@@ -243,57 +258,5 @@ private fun DashboardSection(
             fontWeight = FontWeight.SemiBold,
         )
         content()
-    }
-}
-
-@Composable
-private fun SettingsScreen(
-    themeMode: AppThemeMode,
-    onThemeModeChanged: (AppThemeMode) -> Unit,
-) {
-    PageHeader(
-        title = "الإعدادات",
-        description = "خصّص مساحة العمل بما يناسبك.",
-    )
-
-    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
-        Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-            Text(
-                text = "المظهر",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = "اختر مظهر التطبيق على هذا الجهاز.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            val compact = maxWidth < AppDimensions.settingsWideBreakpoint
-            if (compact) {
-                Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                    AppThemeMode.entries.forEach { mode ->
-                        ThemeModeOption(
-                            mode = mode,
-                            selected = themeMode == mode,
-                            onClick = { onThemeModeChanged(mode) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                    AppThemeMode.entries.forEach { mode ->
-                        ThemeModeOption(
-                            mode = mode,
-                            selected = themeMode == mode,
-                            onClick = { onThemeModeChanged(mode) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
-            }
-        }
     }
 }

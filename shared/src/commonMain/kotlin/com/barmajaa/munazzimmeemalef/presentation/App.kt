@@ -13,15 +13,21 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.barmajaa.munazzimmeemalef.domain.model.AppSetting
+import com.barmajaa.munazzimmeemalef.domain.model.AppSettingKey
+import com.barmajaa.munazzimmeemalef.domain.repository.ApplicationDataRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.NotificationRepository
+import com.barmajaa.munazzimmeemalef.domain.repository.SettingsRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTopBar
@@ -29,9 +35,13 @@ import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import com.barmajaa.munazzimmeemalef.presentation.navigation.NavigationSidebar
 import com.barmajaa.munazzimmeemalef.presentation.screens.AppScreen
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppThemeMode
 import com.barmajaa.munazzimmeemalef.presentation.theme.MunazzimTheme
+import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
+import com.barmajaa.munazzimmeemalef.platform.setPlatformLocale
+import kotlinx.coroutines.launch
 
 @Composable
 fun App(
@@ -41,10 +51,19 @@ fun App(
     companyRepository: CompanyRepository,
     timeEntryRepository: TimeEntryRepository,
     notificationRepository: NotificationRepository,
+    settingsRepository: SettingsRepository,
+    applicationDataRepository: ApplicationDataRepository,
 ) {
     var selectedRoute by remember { mutableStateOf(AppRoute.Home) }
-    var themeMode by remember { mutableStateOf(AppThemeMode.System) }
+    var settings by remember { mutableStateOf(emptyMap<String, String>()) }
+    var settingsLoaded by remember { mutableStateOf(false) }
+    var settingsLoadFailed by remember { mutableStateOf(false) }
+    var settingsSaveFailed by remember { mutableStateOf(false) }
     var isSidebarCollapsed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val themeMode = AppThemeMode.entries.firstOrNull { it.name == settings[AppSettingKey.ThemeMode] }
+        ?: AppThemeMode.System
+    val language = AppLanguage.fromCode(settings[AppSettingKey.Language])
     val isSystemDarkTheme = isSystemInDarkTheme()
     val isDarkTheme = when (themeMode) {
         AppThemeMode.System -> isSystemDarkTheme
@@ -52,7 +71,44 @@ fun App(
         AppThemeMode.Dark -> true
     }
 
-    MunazzimTheme(themeMode = themeMode) {
+    LaunchedEffect(settingsRepository) {
+        try {
+            settings = settingsRepository.getAll().associate { it.key to it.value }
+            selectedRoute = AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty())
+            isSidebarCollapsed = settings[AppSettingKey.SidebarCollapsed].toBoolean()
+        } catch (exception: Exception) {
+            settingsLoadFailed = true
+        } finally {
+            settingsLoaded = true
+        }
+    }
+
+    LaunchedEffect(language) {
+        setPlatformLocale(language.localeTag)
+    }
+
+    fun updateSetting(key: String, value: String) {
+        settings = settings + (key to value)
+        if (key == AppSettingKey.SidebarCollapsed) isSidebarCollapsed = value.toBoolean()
+        scope.launch {
+            try {
+                settingsRepository.save(AppSetting(key, value, currentTimeMillis()))
+                settingsSaveFailed = false
+            } catch (exception: Exception) {
+                settingsSaveFailed = true
+            }
+        }
+    }
+
+    suspend fun reloadSettings() {
+        settings = settingsRepository.getAll().associate { it.key to it.value }
+        selectedRoute = AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty())
+        isSidebarCollapsed = settings[AppSettingKey.SidebarCollapsed].toBoolean()
+        settingsLoadFailed = false
+        settingsSaveFailed = false
+    }
+
+    MunazzimTheme(themeMode = themeMode, language = language) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
@@ -65,7 +121,9 @@ fun App(
                         selectedRoute = selectedRoute,
                         isCollapsed = isSidebarCollapsed || isCompactWindow,
                         showCollapseToggle = !isCompactWindow,
-                        onToggleCollapse = { isSidebarCollapsed = !isSidebarCollapsed },
+                        onToggleCollapse = {
+                            updateSetting(AppSettingKey.SidebarCollapsed, (!isSidebarCollapsed).toString())
+                        },
                         onNavigate = { selectedRoute = it },
                     )
                     Column(
@@ -77,11 +135,14 @@ fun App(
                             route = selectedRoute,
                             isDarkTheme = isDarkTheme,
                             onToggleTheme = {
-                                themeMode = if (isDarkTheme) {
-                                    AppThemeMode.Light
-                                } else {
-                                    AppThemeMode.Dark
-                                }
+                                updateSetting(
+                                    AppSettingKey.ThemeMode,
+                                    if (isDarkTheme) {
+                                        AppThemeMode.Light.name
+                                    } else {
+                                        AppThemeMode.Dark.name
+                                    },
+                                )
                             },
                         )
                         BoxWithConstraints(
@@ -97,8 +158,15 @@ fun App(
                                 companyRepository = companyRepository,
                                 timeEntryRepository = timeEntryRepository,
                                 notificationRepository = notificationRepository,
+                                applicationDataRepository = applicationDataRepository,
+                                settings = settings,
+                                settingsLoaded = settingsLoaded,
+                                settingsError = settingsLoadFailed || settingsSaveFailed,
                                 themeMode = themeMode,
-                                onThemeModeChanged = { themeMode = it },
+                                language = language,
+                                isSidebarCollapsed = isSidebarCollapsed,
+                                onSettingChanged = ::updateSetting,
+                                onSettingsRestored = ::reloadSettings,
                                 onNavigate = { selectedRoute = it },
                                 modifier = Modifier
                                     .fillMaxWidth()

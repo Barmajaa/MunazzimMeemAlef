@@ -37,6 +37,16 @@ enum class AppThemeMode(val label: String) {
     Dark("داكن"),
 }
 
+enum class AppLanguage(val localeTag: String) {
+    Arabic("ar"),
+    English("en"),
+    ;
+
+    companion object {
+        fun fromCode(code: String?): AppLanguage = entries.firstOrNull { it.localeTag == code } ?: Arabic
+    }
+}
+
 data class AppColors(
     val primary: Color,
     val onPrimary: Color,
@@ -185,6 +195,7 @@ private val darkAppColors = AppColors(
 )
 
 val LocalAppColors = staticCompositionLocalOf { lightAppColors }
+val LocalAppLanguage = staticCompositionLocalOf { AppLanguage.Arabic }
 
 private fun TextStyle.withAppFont(
     size: TextUnit,
@@ -236,6 +247,7 @@ private fun appTypography(): Typography {
 @Composable
 fun MunazzimTheme(
     themeMode: AppThemeMode,
+    language: AppLanguage = AppLanguage.Arabic,
     content: @Composable () -> Unit,
 ) {
     val isDarkTheme = when (themeMode) {
@@ -290,8 +302,13 @@ fun MunazzimTheme(
     }
 
     CompositionLocalProvider(
-        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalLayoutDirection provides if (language == AppLanguage.Arabic) {
+            LayoutDirection.Rtl
+        } else {
+            LayoutDirection.Ltr
+        },
         LocalAppColors provides if (isDarkTheme) darkAppColors else lightAppColors,
+        LocalAppLanguage provides language,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

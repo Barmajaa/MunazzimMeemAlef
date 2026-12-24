@@ -314,13 +314,13 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Application Settings
 
-- [ ] Implement Settings Screen
-- [ ] Implement General Settings
-- [ ] Implement Appearance Settings
-- [ ] Implement Theme Switching
-- [ ] Implement Language Settings
-- [ ] Implement Data Management Settings
-- [ ] Implement Application Preferences
+- [x] Implement Settings Screen
+- [x] Implement General Settings
+- [x] Implement Appearance Settings
+- [x] Implement Theme Switching
+- [x] Implement Language Settings
+- [x] Implement Data Management Settings
+- [x] Implement Application Preferences
 
 ### Data Presentation and User Experience
 
@@ -358,11 +358,11 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [ ] Implement Company Data Access
 - [ ] Implement Time Entry Data Access
 - [ ] Implement Notification Data Access
-- [ ] Implement Settings Persistence
+- [x] Implement Settings Persistence
 - [ ] Implement Database Transactions
 - [ ] Implement Database Migrations
-- [ ] Implement Data Backup
-- [ ] Implement Data Restoration
+- [x] Implement Data Backup
+- [x] Implement Data Restoration
 
 ### Repositories
 
@@ -372,7 +372,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [ ] Create Company Repository
 - [ ] Create Time Entry Repository
 - [ ] Create Notification Repository
-- [ ] Create Settings Repository
+- [x] Create Settings Repository
 - [ ] Implement CRUD Operations
 - [ ] Implement Search Operations
 - [ ] Implement Filtering Operations

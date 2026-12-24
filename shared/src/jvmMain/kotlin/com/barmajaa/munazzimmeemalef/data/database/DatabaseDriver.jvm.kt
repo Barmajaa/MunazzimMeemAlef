@@ -9,11 +9,11 @@ private const val DATABASE_DIRECTORY_NAME = "MunazzimMeemAlef"
 private const val DATABASE_FILE_NAME = "munazzim.db"
 
 actual fun createDatabaseDriver(): SqlDriver {
-    val directory = getDatabaseDirectory()
+    val databaseFile = applicationDatabaseFile()
+    val directory = databaseFile.parentFile
     check(directory.isDirectory || directory.mkdirs()) {
         "Could not create database directory: ${directory.absolutePath}"
     }
-    val databaseFile = File(directory, DATABASE_FILE_NAME)
     val databaseUrl = "jdbc:sqlite:${databaseFile.absolutePath.replace(File.separatorChar, '/')}"
     val properties = Properties().apply {
         setProperty("foreign_keys", "true")
@@ -25,7 +25,7 @@ actual fun createDatabaseDriver(): SqlDriver {
     )
 }
 
-private fun getDatabaseDirectory(): File {
+internal fun applicationDatabaseFile(): File {
     val userHome = System.getProperty("user.home")
     val dataDirectory = when {
         System.getProperty("os.name").startsWith("Windows", ignoreCase = true) -> {
@@ -42,5 +42,5 @@ private fun getDatabaseDirectory(): File {
                 ?: File(userHome, ".local/share")
         }
     }
-    return File(dataDirectory, DATABASE_DIRECTORY_NAME)
+    return File(File(dataDirectory, DATABASE_DIRECTORY_NAME), DATABASE_FILE_NAME)
 }

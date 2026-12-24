@@ -35,7 +35,9 @@ import androidx.compose.ui.unit.dp
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTooltip
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 
 @Composable
 internal fun NavigationSidebar(
@@ -46,6 +48,7 @@ internal fun NavigationSidebar(
     onNavigate: (AppRoute) -> Unit,
 ) {
     val appColors = LocalAppColors.current
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     Column(
         modifier = Modifier
             .fillMaxHeight()
@@ -71,19 +74,24 @@ internal fun NavigationSidebar(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
                 ) {
                     Text(
-                        text = "منظّم",
+                        text = if (isEnglish) "Munazzim" else "منظّم",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "مساحة عمل شخصية",
+                        text = if (isEnglish) "Personal workspace" else "مساحة عمل شخصية",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             if (showCollapseToggle) {
-                val tooltip = if (isCollapsed) "توسيع قائمة التنقل" else "طيّ قائمة التنقل"
+                val tooltip = when {
+                    isEnglish && isCollapsed -> "Expand navigation"
+                    isEnglish -> "Collapse navigation"
+                    isCollapsed -> "توسيع قائمة التنقل"
+                    else -> "طيّ قائمة التنقل"
+                }
                 AppTooltip(label = tooltip) {
                     IconButton(
                         onClick = onToggleCollapse,
@@ -110,25 +118,27 @@ internal fun NavigationSidebar(
                 .verticalScroll(rememberScrollState()),
         ) {
             if (!isCollapsed) {
-                NavigationGroupLabel(label = "مساحة العمل")
+                NavigationGroupLabel(label = if (isEnglish) "Workspace" else "مساحة العمل")
             }
             AppRoute.entries.filter { it != AppRoute.Settings }.forEach { route ->
                 NavigationItem(
                     route = route,
                     selected = selectedRoute == route,
                     isCollapsed = isCollapsed,
+                    isEnglish = isEnglish,
                     onClick = { onNavigate(route) },
                 )
             }
 
             if (!isCollapsed) {
                 Spacer(modifier = Modifier.height(AppSpacing.lg))
-                NavigationGroupLabel(label = "التفضيلات")
+                NavigationGroupLabel(label = if (isEnglish) "Preferences" else "التفضيلات")
             }
             NavigationItem(
                 route = AppRoute.Settings,
                 selected = selectedRoute == AppRoute.Settings,
                 isCollapsed = isCollapsed,
+                isEnglish = isEnglish,
                 onClick = { onNavigate(AppRoute.Settings) },
             )
         }
@@ -150,9 +160,12 @@ internal fun NavigationSidebar(
                     modifier = Modifier.padding(start = AppSpacing.md),
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
                 ) {
-                    Text("مساحة عملك", style = MaterialTheme.typography.labelLarge)
                     Text(
-                        "جاهزة عندما تكون مستعدًا",
+                        if (isEnglish) "Your workspace" else "مساحة عملك",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    Text(
+                        if (isEnglish) "Ready when you are" else "جاهزة عندما تكون مستعدًا",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -200,8 +213,10 @@ private fun NavigationItem(
     route: AppRoute,
     selected: Boolean,
     isCollapsed: Boolean,
+    isEnglish: Boolean,
     onClick: () -> Unit,
 ) {
+    val title = route.displayTitle(isEnglish)
     val selectedColor = MaterialTheme.colorScheme.primaryContainer
     val itemColor = if (selected) selectedColor else androidx.compose.ui.graphics.Color.Transparent
     val contentColor = if (selected) {
@@ -217,7 +232,7 @@ private fun NavigationItem(
                 .height(AppDimensions.buttonHeight)
                 .background(itemColor, RoundedCornerShape(AppDimensions.controlCornerRadius))
                 .selectable(selected = selected, role = Role.Tab, onClick = onClick)
-                .semantics { contentDescription = route.title }
+                .semantics { contentDescription = title }
                 .padding(horizontal = if (isCollapsed) 0.dp else AppSpacing.md),
             horizontalArrangement = if (isCollapsed) Arrangement.Center else Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
@@ -230,7 +245,7 @@ private fun NavigationItem(
             )
             if (!isCollapsed) {
                 Text(
-                    text = route.title,
+                    text = title,
                     modifier = Modifier.padding(start = AppSpacing.sm),
                     color = contentColor,
                     style = MaterialTheme.typography.labelLarge,
@@ -241,7 +256,7 @@ private fun NavigationItem(
     }
 
     if (isCollapsed) {
-        AppTooltip(label = route.title, content = navigationItem)
+        AppTooltip(label = title, content = navigationItem)
     } else {
         navigationItem()
     }
