@@ -232,16 +232,24 @@ deleteTimeEntry:
 DELETE FROM time_entry WHERE id = ?;
 
 selectAllNotifications:
-SELECT * FROM notification ORDER BY created_at DESC;
+SELECT id, title, message, created_at AS createdAt, read_at AS readAt
+FROM notification ORDER BY created_at DESC;
 
 selectUnreadNotifications:
-SELECT * FROM notification WHERE read_at IS NULL ORDER BY created_at DESC;
+SELECT id, title, message, created_at AS createdAt, read_at AS readAt
+FROM notification WHERE read_at IS NULL ORDER BY created_at DESC;
 
-insertNotification:
-INSERT INTO notification(id, title, message, created_at, read_at) VALUES (?, ?, ?, ?, ?);
+upsertNotification:
+INSERT INTO notification(id, title, message, created_at, read_at) VALUES (?, ?, ?, ?, ?)
+ON CONFLICT(id) DO UPDATE SET
+    title = excluded.title,
+    message = excluded.message,
+    created_at = excluded.created_at,
+    read_at = excluded.read_at;
 
 markNotificationRead:
-UPDATE notification SET read_at = ? WHERE id = ? AND read_at IS NULL;
+UPDATE notification SET read_at = ? WHERE id = ? AND read_at IS NULL
+RETURNING id;
 
 deleteNotification:
 DELETE FROM notification WHERE id = ?;

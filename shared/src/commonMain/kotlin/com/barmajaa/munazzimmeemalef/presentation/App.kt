@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
+import com.barmajaa.munazzimmeemalef.domain.repository.NotificationRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTopBar
@@ -39,6 +40,7 @@ fun App(
     jobRepository: JobRepository,
     companyRepository: CompanyRepository,
     timeEntryRepository: TimeEntryRepository,
+    notificationRepository: NotificationRepository,
 ) {
     var selectedRoute by remember { mutableStateOf(AppRoute.Home) }
     var themeMode by remember { mutableStateOf(AppThemeMode.System) }
@@ -94,6 +96,7 @@ fun App(
                                 jobRepository = jobRepository,
                                 companyRepository = companyRepository,
                                 timeEntryRepository = timeEntryRepository,
+                                notificationRepository = notificationRepository,
                                 themeMode = themeMode,
                                 onThemeModeChanged = { themeMode = it },
                                 onNavigate = { selectedRoute = it },

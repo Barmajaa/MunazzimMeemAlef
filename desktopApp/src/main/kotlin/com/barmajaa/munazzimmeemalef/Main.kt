@@ -12,6 +12,7 @@ import com.barmajaa.munazzimmeemalef.data.database.DatabaseManager
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightCompanyRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightIdeaRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightJobRepository
+import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightNotificationRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.App
@@ -33,6 +34,7 @@ fun main() {
         val taskRepository = remember { SqlDelightTaskRepository(databaseManager.database) }
         val ideaRepository = remember { SqlDelightIdeaRepository(databaseManager.database) }
         val jobRepository = remember { SqlDelightJobRepository(databaseManager.database) }
+        val notificationRepository = remember { SqlDelightNotificationRepository(databaseManager.database) }
         val timeEntryRepository = remember { SqlDelightTimeEntryRepository(databaseManager.database) }
         val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
         Window(
@@ -51,6 +53,7 @@ fun main() {
                 jobRepository = jobRepository,
                 companyRepository = companyRepository,
                 timeEntryRepository = timeEntryRepository,
+                notificationRepository = notificationRepository,
             )
         }
     }

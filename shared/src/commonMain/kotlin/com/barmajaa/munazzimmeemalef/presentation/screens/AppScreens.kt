@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
+import com.barmajaa.munazzimmeemalef.domain.repository.NotificationRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
@@ -42,6 +43,7 @@ internal fun AppScreen(
     jobRepository: JobRepository,
     companyRepository: CompanyRepository,
     timeEntryRepository: TimeEntryRepository,
+    notificationRepository: NotificationRepository,
     themeMode: AppThemeMode,
     onThemeModeChanged: (AppThemeMode) -> Unit,
     onNavigate: (AppRoute) -> Unit,
@@ -53,6 +55,13 @@ internal fun AppScreen(
     ) {
         when (route) {
             AppRoute.Home -> HomeScreen(onNavigate = onNavigate)
+            AppRoute.Search -> GlobalSearchScreen(
+                taskRepository = taskRepository,
+                ideaRepository = ideaRepository,
+                jobRepository = jobRepository,
+                companyRepository = companyRepository,
+                onNavigate = onNavigate,
+            )
             AppRoute.Tasks -> TasksScreen(repository = taskRepository)
             AppRoute.Ideas -> IdeasScreen(repository = ideaRepository)
             AppRoute.Jobs -> JobsScreen(repository = jobRepository, companyRepository = companyRepository)
@@ -62,11 +71,11 @@ internal fun AppScreen(
                 taskRepository = taskRepository,
                 onNavigateToTasks = { onNavigate(AppRoute.Tasks) },
             )
+            AppRoute.Notifications -> NotificationsScreen(repository = notificationRepository)
             AppRoute.Settings -> SettingsScreen(
                 themeMode = themeMode,
                 onThemeModeChanged = onThemeModeChanged,
             )
-            else -> DestinationScreen(route = route)
         }
     }
 }
@@ -235,33 +244,6 @@ private fun DashboardSection(
         )
         content()
     }
-}
-
-@Composable
-private fun DestinationScreen(route: AppRoute) {
-    PageHeader(
-        title = route.title,
-        description = route.description,
-    )
-    EmptyState(
-        icon = route.icon,
-        title = when (route) {
-            AppRoute.Tasks -> "لا توجد مهام بعد"
-            AppRoute.Ideas -> "ابدأ تدوين أفكارك هنا"
-            AppRoute.Jobs -> "لم تُضف أي فرص مهنية بعد"
-            AppRoute.Calendar -> "لا توجد مواعيد في التقويم"
-            AppRoute.Notifications -> "لا توجد إشعارات جديدة"
-            else -> "لا يوجد شيء هنا بعد"
-        },
-        description = when (route) {
-            AppRoute.Tasks -> "أضف مهامك لتنظيمها ومتابعة إنجازها من هنا."
-            AppRoute.Ideas -> "دوّن أفكارك وما يلهمك لتعود إليه لاحقًا."
-            AppRoute.Jobs -> "نظّم بحثك عن عمل بإضافة الفرص المهنية إلى هذه المساحة."
-            AppRoute.Calendar -> "ستظهر هنا مهامك ومواعيدك المخططة."
-            AppRoute.Notifications -> "ستظهر هنا التذكيرات والتحديثات عند توفرها."
-            else -> route.description
-        },
-    )
 }
 
 @Composable
