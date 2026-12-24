@@ -9,7 +9,9 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.barmajaa.munazzimmeemalef.data.database.DatabaseManager
+import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightCompanyRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightIdeaRepository
+import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightJobRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
 import com.barmajaa.munazzimmeemalef.presentation.App
 import com.barmajaa.munazzimmeemalef.resources.Res
@@ -26,8 +28,10 @@ fun main() {
     application {
         val appIcon = remember { loadAppIcon() }
         val databaseManager = remember { DatabaseManager() }
+        val companyRepository = remember { SqlDelightCompanyRepository(databaseManager.database) }
         val taskRepository = remember { SqlDelightTaskRepository(databaseManager.database) }
         val ideaRepository = remember { SqlDelightIdeaRepository(databaseManager.database) }
+        val jobRepository = remember { SqlDelightJobRepository(databaseManager.database) }
         val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
         Window(
             state = windowState,
@@ -39,7 +43,12 @@ fun main() {
             resizable = true,
             title = stringResource(Res.string.app_name),
         ) {
-            App(taskRepository = taskRepository, ideaRepository = ideaRepository)
+            App(
+                taskRepository = taskRepository,
+                ideaRepository = ideaRepository,
+                jobRepository = jobRepository,
+                companyRepository = companyRepository,
+            )
         }
     }
 }

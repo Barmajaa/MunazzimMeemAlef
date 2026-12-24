@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
+import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
+import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
@@ -36,6 +38,8 @@ internal fun AppScreen(
     route: AppRoute,
     taskRepository: TaskRepository,
     ideaRepository: IdeaRepository,
+    jobRepository: JobRepository,
+    companyRepository: CompanyRepository,
     themeMode: AppThemeMode,
     onThemeModeChanged: (AppThemeMode) -> Unit,
     onNavigate: (AppRoute) -> Unit,
@@ -49,6 +53,7 @@ internal fun AppScreen(
             AppRoute.Home -> HomeScreen(onNavigate = onNavigate)
             AppRoute.Tasks -> TasksScreen(repository = taskRepository)
             AppRoute.Ideas -> IdeasScreen(repository = ideaRepository)
+            AppRoute.Jobs -> JobsScreen(repository = jobRepository, companyRepository = companyRepository)
             AppRoute.Settings -> SettingsScreen(
                 themeMode = themeMode,
                 onThemeModeChanged = onThemeModeChanged,

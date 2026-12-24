@@ -77,10 +77,22 @@ CREATE INDEX time_entry_task_started_at ON time_entry(task_id, started_at);
 CREATE INDEX notification_created_at ON notification(created_at);
 
 selectAllCompanies:
-SELECT * FROM company ORDER BY name COLLATE NOCASE;
+SELECT id, name, website, industry, notes, created_at AS createdAt, updated_at AS updatedAt
+FROM company ORDER BY name COLLATE NOCASE;
 
 selectCompanyById:
-SELECT * FROM company WHERE id = ?;
+SELECT id, name, website, industry, notes, created_at AS createdAt, updated_at AS updatedAt
+FROM company WHERE id = ?;
+
+upsertCompany:
+INSERT INTO company(id, name, website, industry, notes, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(id) DO UPDATE SET
+    name = excluded.name,
+    website = excluded.website,
+    industry = excluded.industry,
+    notes = excluded.notes,
+    updated_at = excluded.updated_at;
 
 insertCompany:
 INSERT INTO company(id, name, website, industry, notes, created_at, updated_at)
@@ -156,10 +168,30 @@ deleteIdea:
 DELETE FROM idea WHERE id = ?;
 
 selectAllJobs:
-SELECT * FROM job ORDER BY updated_at DESC;
+SELECT id, company_id AS companyId, title, description, status, location, posting_url AS postingUrl,
+       applied_at AS appliedAt, follow_up_at AS followUpAt,
+       created_at AS createdAt, updated_at AS updatedAt
+FROM job ORDER BY updated_at DESC;
 
 selectJobById:
-SELECT * FROM job WHERE id = ?;
+SELECT id, company_id AS companyId, title, description, status, location, posting_url AS postingUrl,
+       applied_at AS appliedAt, follow_up_at AS followUpAt,
+       created_at AS createdAt, updated_at AS updatedAt
+FROM job WHERE id = ?;
+
+upsertJob:
+INSERT INTO job(id, company_id, title, description, status, location, posting_url, applied_at, follow_up_at, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(id) DO UPDATE SET
+    company_id = excluded.company_id,
+    title = excluded.title,
+    description = excluded.description,
+    status = excluded.status,
+    location = excluded.location,
+    posting_url = excluded.posting_url,
+    applied_at = excluded.applied_at,
+    follow_up_at = excluded.follow_up_at,
+    updated_at = excluded.updated_at;
 
 insertJob:
 INSERT INTO job(id, company_id, title, description, status, location, posting_url, applied_at, follow_up_at, created_at, updated_at)

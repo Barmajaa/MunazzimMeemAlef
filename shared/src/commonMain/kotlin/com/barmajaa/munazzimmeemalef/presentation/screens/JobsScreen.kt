@@ -1,0 +1,751 @@
+package com.barmajaa.munazzimmeemalef.presentation.screens
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.barmajaa.munazzimmeemalef.domain.model.Company
+import com.barmajaa.munazzimmeemalef.domain.model.Job
+import com.barmajaa.munazzimmeemalef.domain.model.JobStatus
+import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
+import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
+import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
+import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
+import com.barmajaa.munazzimmeemalef.presentation.components.AppButtonVariant
+import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
+import com.barmajaa.munazzimmeemalef.presentation.components.AppConfirmationDialog
+import com.barmajaa.munazzimmeemalef.presentation.components.AppDropdownMenu
+import com.barmajaa.munazzimmeemalef.presentation.components.AppErrorState
+import com.barmajaa.munazzimmeemalef.presentation.components.AppIconButton
+import com.barmajaa.munazzimmeemalef.presentation.components.AppLoadingState
+import com.barmajaa.munazzimmeemalef.presentation.components.AppSearchBar
+import com.barmajaa.munazzimmeemalef.presentation.components.AppTextField
+import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
+import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
+import kotlinx.coroutines.launch
+import kotlin.random.Random
+
+@Composable
+internal fun JobsScreen(
+    repository: JobRepository,
+    companyRepository: CompanyRepository,
+) {
+    var jobs by remember { mutableStateOf(emptyList<Job>()) }
+    var companies by remember { mutableStateOf(emptyList<Company>()) }
+    var isLoading by remember { mutableStateOf(true) }
+    var isSaving by remember { mutableStateOf(false) }
+    var loadError by remember { mutableStateOf<String?>(null) }
+    var operationError by remember { mutableStateOf<String?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedStatus by remember { mutableStateOf<JobStatus?>(null) }
+    var selectedCompanyId by remember { mutableStateOf<String?>(null) }
+    var sortOrder by remember { mutableStateOf(JobSortOrder.RecentlyUpdated) }
+    var selectedJobId by remember { mutableStateOf<String?>(null) }
+    var formVisible by remember { mutableStateOf(false) }
+    var jobBeingEdited by remember { mutableStateOf<Job?>(null) }
+    var jobToDelete by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun refreshJobs() {
+        scope.launch {
+            isLoading = true
+            loadError = null
+            try {
+                jobs = repository.getAll()
+                companies = companyRepository.getAll()
+            } catch (exception: Exception) {
+                loadError = "تعذّر تحميل الفرص المهنية. يُرجى المحاولة مجددًا."
+            } finally {
+                isLoading = false
+            }
+        }
+    }
+
+    fun saveJob(job: Job, companyName: String, onSuccess: () -> Unit = {}) {
+        scope.launch {
+            isSaving = true
+            operationError = null
+            try {
+                val normalizedCompanyName = companyName.trim()
+                val company = if (normalizedCompanyName.isBlank()) {
+                    null
+                } else {
+                    companyRepository.getAll().firstOrNull {
+                        it.name.equals(normalizedCompanyName, ignoreCase = true)
+                    } ?: run {
+                        val now = currentTimeMillis()
+                        val newCompany = Company(
+                            id = "company-$now-${Random.nextInt()}",
+                            name = normalizedCompanyName,
+                            createdAt = now,
+                            updatedAt = now,
+                        )
+                        companyRepository.save(newCompany)
+                        newCompany
+                    }
+                }
+                repository.save(job.copy(companyId = company?.id))
+                jobs = repository.getAll()
+                companies = companyRepository.getAll()
+                onSuccess()
+            } catch (exception: Exception) {
+                operationError = "تعذّر حفظ الفرصة المهنية. يُرجى المحاولة مجددًا."
+            } finally {
+                isSaving = false
+            }
+        }
+    }
+
+    fun deleteJob(job: Job) {
+        scope.launch {
+            isSaving = true
+            operationError = null
+            try {
+                repository.delete(job.id)
+                jobs = repository.getAll()
+                if (selectedJobId == job.id) selectedJobId = null
+                jobToDelete = null
+                if (selectedCompanyId != null && jobs.none { it.companyId == selectedCompanyId }) {
+                    selectedCompanyId = null
+                }
+            } catch (exception: Exception) {
+                operationError = "تعذّر حذف الفرصة المهنية. يُرجى المحاولة مجددًا."
+            } finally {
+                isSaving = false
+            }
+        }
+    }
+
+    fun updateJobStatus(job: Job, status: JobStatus) {
+        scope.launch {
+            isSaving = true
+            operationError = null
+            try {
+                val now = currentTimeMillis()
+                repository.save(
+                    job.copy(
+                        status = status,
+                        appliedAt = job.appliedAt ?: if (status == JobStatus.SAVED) null else now,
+                        updatedAt = maxOf(now, job.updatedAt),
+                    ),
+                )
+                jobs = repository.getAll()
+            } catch (exception: Exception) {
+                operationError = "تعذّر تحديث حالة الطلب. يُرجى المحاولة مجددًا."
+            } finally {
+                isSaving = false
+            }
+        }
+    }
+
+    LaunchedEffect(repository, companyRepository) {
+        refreshJobs()
+    }
+
+    val companyNames = remember(companies) { companies.associate { it.id to it.name } }
+    val visibleJobs = remember(jobs, companyNames, searchQuery, selectedStatus, selectedCompanyId, sortOrder) {
+        filterAndSortJobs(
+            jobs = jobs,
+            companyNames = companyNames,
+            query = searchQuery,
+            status = selectedStatus,
+            companyId = selectedCompanyId,
+            sortOrder = sortOrder,
+        )
+    }
+    val selectedJob = jobs.firstOrNull { it.id == selectedJobId }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.xl),
+    ) {
+        if (selectedJob == null) {
+            JobsListHeader(onAddJob = {
+                jobBeingEdited = null
+                formVisible = true
+            })
+
+            operationError?.let {
+                Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+
+            if (isLoading) {
+                AppLoadingState(message = "جارٍ تحميل الفرص المهنية…")
+            } else if (loadError != null && jobs.isEmpty()) {
+                AppErrorState(
+                    title = "تعذّر عرض الفرص المهنية",
+                    description = loadError.orEmpty(),
+                    actionLabel = "إعادة المحاولة",
+                    onAction = ::refreshJobs,
+                )
+            } else {
+                AppSearchBar(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    onSearch = { searchQuery = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = "ابحث عن وظيفة أو شركة أو موقع",
+                )
+                JobFilterControls(
+                    companies = companies,
+                    selectedStatus = selectedStatus,
+                    selectedCompanyId = selectedCompanyId,
+                    sortOrder = sortOrder,
+                    onStatusSelected = { selectedStatus = it },
+                    onCompanySelected = { selectedCompanyId = it },
+                    onSortOrderSelected = { sortOrder = it },
+                )
+
+                if (loadError != null) {
+                    Text(text = loadError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                }
+
+                if (visibleJobs.isEmpty()) {
+                    EmptyState(
+                        icon = com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute.Jobs.icon,
+                        title = if (jobs.isEmpty()) "لا توجد فرص مهنية بعد" else "لا توجد فرص مطابقة",
+                        description = if (jobs.isEmpty()) {
+                            "أضف فرصة مهنية لتتابع تفاصيلها وحالة طلبك ومواعيد المتابعة."
+                        } else {
+                            "غيّر كلمات البحث أو عوامل التصفية للعثور على فرصة مناسبة."
+                        },
+                        actionLabel = if (jobs.isEmpty()) "إضافة فرصة مهنية" else null,
+                        onAction = if (jobs.isEmpty()) {
+                            {
+                                jobBeingEdited = null
+                                formVisible = true
+                            }
+                        } else {
+                            null
+                        },
+                    )
+                } else {
+                    Text(
+                        text = "${visibleJobs.size} من ${jobs.size} فرص مهنية",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    visibleJobs.forEach { job ->
+                        JobCard(
+                            job = job,
+                            companyName = job.companyId?.let(companyNames::get),
+                            enabled = !isSaving,
+                            onOpen = { selectedJobId = job.id },
+                            onEdit = {
+                                jobBeingEdited = job
+                                formVisible = true
+                            },
+                            onDelete = { jobToDelete = job },
+                        )
+                    }
+                }
+            }
+        } else {
+            JobDetailsScreen(
+                job = selectedJob,
+                companyName = selectedJob.companyId?.let(companyNames::get),
+                enabled = !isSaving,
+                onBack = { selectedJobId = null },
+                onEdit = {
+                    jobBeingEdited = selectedJob
+                    formVisible = true
+                },
+                onDelete = { jobToDelete = selectedJob },
+                onStatusSelected = { status -> updateJobStatus(selectedJob, status) },
+            )
+            operationError?.let {
+                Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+
+    if (formVisible) {
+        JobFormDialog(
+            job = jobBeingEdited,
+            companyName = jobBeingEdited?.companyId?.let(companyNames::get).orEmpty(),
+            saving = isSaving,
+            onDismiss = {
+                formVisible = false
+                jobBeingEdited = null
+            },
+            onSave = { title, company, description, status, location, postingUrl, appliedAt, followUpAt ->
+                val now = currentTimeMillis()
+                val existing = jobBeingEdited
+                val job = Job(
+                    id = existing?.id ?: "job-$now-${Random.nextInt()}",
+                    title = title.trim(),
+                    description = description.trim().takeIf(String::isNotEmpty),
+                    status = status,
+                    location = location.trim().takeIf(String::isNotEmpty),
+                    postingUrl = postingUrl.trim().takeIf(String::isNotEmpty),
+                    appliedAt = appliedAt ?: if (status == JobStatus.SAVED) null else now,
+                    followUpAt = followUpAt,
+                    createdAt = existing?.createdAt ?: now,
+                    updatedAt = maxOf(now, existing?.updatedAt ?: now),
+                )
+                saveJob(job, company) {
+                    formVisible = false
+                    jobBeingEdited = null
+                    if (existing != null) selectedJobId = existing.id
+                }
+            },
+        )
+    }
+
+    AppConfirmationDialog(
+        visible = jobToDelete != null,
+        title = "هل تريد حذف الفرصة المهنية؟",
+        message = jobToDelete?.let { "سيُحذف «${it.title}» نهائيًا." }.orEmpty(),
+        confirmText = "حذف",
+        dismissText = "الاحتفاظ بالفرصة",
+        destructive = true,
+        onConfirm = { jobToDelete?.let(::deleteJob) },
+        onDismissRequest = { jobToDelete = null },
+    )
+}
+
+@Composable
+private fun JobsListHeader(onAddJob: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AppSpacing.lg),
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+            PageHeader(
+                title = "فرصك المهنية",
+                description = "نظّم بحثك عن عمل وتابع طلبات التقديم خطوة بخطوة.",
+            )
+        }
+        AppButton(text = "إضافة فرصة", onClick = onAddJob, leadingIcon = Icons.Filled.Add)
+    }
+}
+
+@Composable
+private fun JobFilterControls(
+    companies: List<Company>,
+    selectedStatus: JobStatus?,
+    selectedCompanyId: String?,
+    sortOrder: JobSortOrder,
+    onStatusSelected: (JobStatus?) -> Unit,
+    onCompanySelected: (String?) -> Unit,
+    onSortOrderSelected: (JobSortOrder) -> Unit,
+) {
+    val statusOptions = listOf<JobStatus?>(null) + JobStatus.entries
+    val companyOptions = listOf<Company?>(null) + companies
+
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (maxWidth < AppDimensions.dashboardWideBreakpoint) {
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+                    JobFilterDropdown(
+                        items = statusOptions,
+                        selectedItem = selectedStatus,
+                        itemLabel = { it?.label() ?: ALL_JOB_STATUSES },
+                        onItemSelected = onStatusSelected,
+                        modifier = Modifier.weight(1f),
+                    )
+                    JobFilterDropdown(
+                        items = companyOptions,
+                        selectedItem = companyOptions.firstOrNull { it?.id == selectedCompanyId },
+                        itemLabel = { it?.name ?: ALL_JOB_COMPANIES },
+                        onItemSelected = { onCompanySelected(it?.id) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                JobFilterDropdown(
+                    items = JobSortOrder.entries,
+                    selectedItem = sortOrder,
+                    itemLabel = { it.label },
+                    onItemSelected = onSortOrderSelected,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+                JobFilterDropdown(
+                    items = statusOptions,
+                    selectedItem = selectedStatus,
+                    itemLabel = { it?.label() ?: ALL_JOB_STATUSES },
+                    onItemSelected = onStatusSelected,
+                    modifier = Modifier.weight(1f),
+                )
+                JobFilterDropdown(
+                    items = companyOptions,
+                    selectedItem = companyOptions.firstOrNull { it?.id == selectedCompanyId },
+                    itemLabel = { it?.name ?: ALL_JOB_COMPANIES },
+                    onItemSelected = { onCompanySelected(it?.id) },
+                    modifier = Modifier.weight(1f),
+                )
+                JobFilterDropdown(
+                    items = JobSortOrder.entries,
+                    selectedItem = sortOrder,
+                    itemLabel = { it.label },
+                    onItemSelected = onSortOrderSelected,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T> JobFilterDropdown(
+    items: List<T>,
+    selectedItem: T?,
+    itemLabel: (T) -> String,
+    onItemSelected: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AppDropdownMenu(
+        items = items,
+        selectedItem = selectedItem,
+        itemLabel = itemLabel,
+        onItemSelected = onItemSelected,
+        modifier = modifier,
+        placeholder = itemLabel(selectedItem ?: items.first()),
+    )
+}
+
+@Composable
+private fun JobCard(
+    job: Job,
+    companyName: String?,
+    enabled: Boolean,
+    onOpen: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val appColors = LocalAppColors.current
+    Card(
+        onClick = onOpen,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, appColors.border),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(AppSpacing.lg),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
+            ) {
+                Text(text = job.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = companyName ?: "شركة غير محددة",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                job.description?.takeIf(String::isNotBlank)?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
+                    JobBadge(text = job.status.label())
+                    job.location?.let { JobBadge(text = it) }
+                }
+                job.followUpAt?.let {
+                    Text(
+                        text = "المتابعة: ${formatTaskDate(it)}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                AppIconButton(
+                    icon = Icons.Filled.Edit,
+                    contentDescription = "تعديل الفرصة: ${job.title}",
+                    onClick = onEdit,
+                    enabled = enabled,
+                )
+                AppIconButton(
+                    icon = Icons.Filled.Delete,
+                    contentDescription = "حذف الفرصة: ${job.title}",
+                    onClick = onDelete,
+                    enabled = enabled,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun JobBadge(text: String) {
+    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(50)) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+    }
+}
+
+@Composable
+private fun JobDetailsScreen(
+    job: Job,
+    companyName: String?,
+    enabled: Boolean,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    onStatusSelected: (JobStatus) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
+        AppButton(
+            text = "العودة إلى الفرص المهنية",
+            onClick = onBack,
+            leadingIcon = Icons.AutoMirrored.Filled.ArrowBack,
+            variant = AppButtonVariant.Text,
+        )
+        PageHeader(title = job.title, description = "تفاصيل الفرصة المهنية ومتابعة طلب التقديم")
+        AppCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(AppSpacing.xl),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
+            ) {
+                job.description?.takeIf(String::isNotBlank)?.let {
+                    Text(text = it, style = MaterialTheme.typography.bodyLarge)
+                }
+                JobDetailRow(label = "الشركة") {
+                    Text(text = companyName ?: "غير محددة", style = MaterialTheme.typography.bodyLarge)
+                }
+                JobDetailRow(label = "حالة الطلب") {
+                    AppDropdownMenu(
+                        items = JobStatus.entries,
+                        selectedItem = job.status,
+                        itemLabel = { it.label() },
+                        onItemSelected = onStatusSelected,
+                        enabled = enabled,
+                    )
+                }
+                job.location?.let { location ->
+                    JobDetailRow(label = "الموقع") {
+                        Text(text = location, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                job.postingUrl?.let { url ->
+                    JobDetailRow(label = "رابط الإعلان") {
+                        Text(text = url, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+                JobDetailRow(label = "تاريخ التقديم") {
+                    Text(
+                        text = job.appliedAt?.let(::formatTaskDate) ?: "لم يُسجّل بعد",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                JobDetailRow(label = "موعد المتابعة") {
+                    Text(
+                        text = job.followUpAt?.let(::formatTaskDate) ?: "لم يُحدّد موعد متابعة",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                JobDetailRow(label = "تاريخ الإضافة") {
+                    Text(text = formatTaskDate(job.createdAt), style = MaterialTheme.typography.bodyLarge)
+                }
+                JobDetailRow(label = "آخر تحديث") {
+                    Text(text = formatTaskDate(job.updatedAt), style = MaterialTheme.typography.bodyLarge)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+                    AppButton(
+                        text = "تعديل الفرصة",
+                        onClick = onEdit,
+                        leadingIcon = Icons.Filled.Edit,
+                        enabled = enabled,
+                    )
+                    AppButton(
+                        text = "حذف الفرصة",
+                        onClick = onDelete,
+                        leadingIcon = Icons.Filled.Delete,
+                        variant = AppButtonVariant.Outlined,
+                        enabled = enabled,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun JobDetailRow(label: String, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+        Text(text = label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        content()
+    }
+}
+
+@Composable
+private fun JobFormDialog(
+    job: Job?,
+    companyName: String,
+    saving: Boolean,
+    onDismiss: () -> Unit,
+    onSave: (String, String, String, JobStatus, String, String, Long?, Long?) -> Unit,
+) {
+    var title by remember(job?.id) { mutableStateOf(job?.title.orEmpty()) }
+    var company by remember(job?.id) { mutableStateOf(companyName) }
+    var description by remember(job?.id) { mutableStateOf(job?.description.orEmpty()) }
+    var status by remember(job?.id) { mutableStateOf(job?.status ?: JobStatus.SAVED) }
+    var location by remember(job?.id) { mutableStateOf(job?.location.orEmpty()) }
+    var postingUrl by remember(job?.id) { mutableStateOf(job?.postingUrl.orEmpty()) }
+    var appliedDate by remember(job?.id) { mutableStateOf(job?.appliedAt?.let(::formatTaskDate).orEmpty()) }
+    var followUpDate by remember(job?.id) { mutableStateOf(job?.followUpAt?.let(::formatTaskDate).orEmpty()) }
+    var validationError by remember(job?.id) { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = { Text(if (job == null) "إضافة فرصة مهنية" else "تعديل الفرصة المهنية") },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
+            ) {
+                AppTextField(
+                    value = title,
+                    onValueChange = { title = it; validationError = null },
+                    label = "المسمى الوظيفي",
+                    placeholder = "مثال: مصمم منتجات",
+                    enabled = !saving,
+                )
+                AppTextField(
+                    value = company,
+                    onValueChange = { company = it; validationError = null },
+                    label = "الشركة",
+                    placeholder = "أدخل اسم الشركة",
+                    supportingText = "ستُضاف الشركة تلقائيًا إذا لم تكن مسجلة من قبل.",
+                    enabled = !saving,
+                )
+                AppTextField(
+                    value = description,
+                    onValueChange = { description = it; validationError = null },
+                    label = "الوصف",
+                    placeholder = "تفاصيل الدور ومتطلباته",
+                    singleLine = false,
+                    enabled = !saving,
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+                    Text(text = "حالة الطلب", style = MaterialTheme.typography.labelLarge)
+                    AppDropdownMenu(
+                        items = JobStatus.entries,
+                        selectedItem = status,
+                        itemLabel = { it.label() },
+                        onItemSelected = { status = it },
+                        enabled = !saving,
+                    )
+                }
+                AppTextField(
+                    value = location,
+                    onValueChange = { location = it; validationError = null },
+                    label = "الموقع",
+                    placeholder = "مدينة أو عمل عن بُعد",
+                    enabled = !saving,
+                )
+                AppTextField(
+                    value = postingUrl,
+                    onValueChange = { postingUrl = it; validationError = null },
+                    label = "رابط الإعلان",
+                    placeholder = "https://",
+                    enabled = !saving,
+                )
+                AppTextField(
+                    value = appliedDate,
+                    onValueChange = { appliedDate = it; validationError = null },
+                    label = "تاريخ التقديم",
+                    placeholder = "YYYY-MM-DD",
+                    supportingText = "اتركه فارغًا إن لم تتقدم بعد.",
+                    enabled = !saving,
+                )
+                AppTextField(
+                    value = followUpDate,
+                    onValueChange = { followUpDate = it; validationError = null },
+                    label = "موعد المتابعة",
+                    placeholder = "YYYY-MM-DD",
+                    supportingText = "موعد اختياري للتواصل أو متابعة الطلب.",
+                    enabled = !saving,
+                )
+                validationError?.let {
+                    Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !saving,
+                onClick = {
+                    val appliedAt = appliedDate.takeIf(String::isNotBlank)?.let(::parseJobDate)
+                    val followUpAt = followUpDate.takeIf(String::isNotBlank)?.let(::parseJobDate)
+                    validationError = when {
+                        title.isBlank() -> "يرجى إدخال المسمى الوظيفي."
+                        title.trim().length > 200 -> "يجب ألا يتجاوز المسمى الوظيفي ٢٠٠ حرف."
+                        company.trim().length > 200 -> "يجب ألا يتجاوز اسم الشركة ٢٠٠ حرف."
+                        description.length > 10000 -> "يجب ألا يتجاوز الوصف ١٠٠٠٠ حرف."
+                        location.trim().length > 200 -> "يجب ألا يتجاوز الموقع ٢٠٠ حرف."
+                        postingUrl.trim().length > 2048 -> "رابط الإعلان طويل جدًا."
+                        appliedDate.isNotBlank() && appliedAt == null -> "أدخل تاريخ التقديم بصيغة YYYY-MM-DD صحيحة."
+                        followUpDate.isNotBlank() && followUpAt == null -> "أدخل موعد المتابعة بصيغة YYYY-MM-DD صحيحة."
+                        appliedAt != null && followUpAt != null && followUpAt < appliedAt -> {
+                            "يجب أن يكون موعد المتابعة في تاريخ التقديم أو بعده."
+                        }
+
+                        else -> null
+                    }
+                    if (validationError == null) {
+                        onSave(title, company, description, status, location, postingUrl, appliedAt, followUpAt)
+                    }
+                },
+            ) {
+                Text(if (saving) "جارٍ الحفظ…" else "حفظ الفرصة")
+            }
+        },
+        dismissButton = {
+            TextButton(enabled = !saving, onClick = onDismiss) {
+                Text("إلغاء")
+            }
+        },
+    )
+}
+
+private const val ALL_JOB_STATUSES = "جميع الحالات"
+private const val ALL_JOB_COMPANIES = "جميع الشركات"

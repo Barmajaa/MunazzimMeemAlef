@@ -25,6 +25,16 @@ class DomainModelValidationTest {
     }
 
     @Test
+    fun jobRequiresNonBlankTitleAndChronologicalTimestamps() {
+        assertFailsWith<IllegalArgumentException> {
+            Job(id = "job-1", title = "  ", createdAt = 1, updatedAt = 1)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            Job(id = "job-1", title = "Designer", createdAt = 2, updatedAt = 1)
+        }
+    }
+
+    @Test
     fun timeEntryCannotEndBeforeItStarts() {
         assertFailsWith<IllegalArgumentException> {
             TimeEntry(id = "entry-1", taskId = "task-1", startedAt = 10, endedAt = 9, createdAt = 10)
