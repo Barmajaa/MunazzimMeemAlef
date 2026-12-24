@@ -60,8 +60,10 @@ outside the model layer.
 Use the generated SQLDelight query APIs from the data layer; do not execute SQL from Compose UI, presentation, or domain
 code. The `.sq` schema file contains named select, insert, update, delete, and upsert statements for the entity types.
 Repository interfaces use suspending functions so persistence can be called asynchronously; implementations must move
-blocking JDBC work off the UI thread. Repository implementations and use cases are part of the later core-development
-phase.
+blocking JDBC work off the UI thread. The task repository is implemented in
+`shared/src/commonMain/kotlin/com/barmajaa/munazzimmeemalef/data/repository/SqlDelightTaskRepository.kt`; it maps
+generated SQLDelight rows to domain tasks and performs database work on `Dispatchers.IO`. Implementations for the
+remaining repository contracts and application use cases are part of later development.
 
 Repository interfaces are defined for tasks, ideas, jobs, companies, time entries, notifications, and settings. The
 contracts express entity-level operations without leaking SQLite, generated row types, or driver details.

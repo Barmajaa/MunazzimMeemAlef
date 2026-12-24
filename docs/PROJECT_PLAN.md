@@ -233,20 +233,20 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Task Management
 
-- [ ] Implement Tasks Screen
-- [ ] Implement Task List
-- [ ] Implement Task Card
-- [ ] Implement Task Details Screen
-- [ ] Implement Add Task Form
-- [ ] Implement Edit Task Form
-- [ ] Implement Task Deletion Confirmation
-- [ ] Implement Task Search
-- [ ] Implement Task Filtering
-- [ ] Implement Task Sorting
-- [ ] Implement Task Priority Selection
-- [ ] Implement Task Status Selection
-- [ ] Implement Task Due Date Selection
-- [ ] Implement Task Categories
+- [x] Implement Tasks Screen
+- [x] Implement Task List
+- [x] Implement Task Card
+- [x] Implement Task Details Screen
+- [x] Implement Add Task Form
+- [x] Implement Edit Task Form
+- [x] Implement Task Deletion Confirmation
+- [x] Implement Task Search
+- [x] Implement Task Filtering
+- [x] Implement Task Sorting
+- [x] Implement Task Priority Selection
+- [x] Implement Task Status Selection
+- [x] Implement Task Due Date Selection
+- [x] Implement Task Categories
 
 ### Idea Management
 
@@ -421,17 +421,17 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [ ] Test Input Validation
 - [ ] Test Business Logic
 - [ ] Test Use Cases
-- [ ] Test Repository Implementations
-- [ ] Test Search and Filtering
-- [ ] Test Sorting Logic
+- [x] Test Repository Implementations
+- [x] Test Search and Filtering
+- [x] Test Sorting Logic
 - [ ] Test Time Tracking Logic
 
 ## Integration Testing
 
 - [ ] Test Database Initialization
-- [ ] Test Database Operations
-- [ ] Test Repository Integration
-- [ ] Test Data Persistence
+- [x] Test Database Operations
+- [x] Test Repository Integration
+- [x] Test Data Persistence
 - [ ] Test Database Migrations
 - [ ] Test Data Backup and Restoration
 

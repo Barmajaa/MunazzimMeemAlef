@@ -9,6 +9,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.barmajaa.munazzimmeemalef.data.database.DatabaseManager
+import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
 import com.barmajaa.munazzimmeemalef.presentation.App
 import com.barmajaa.munazzimmeemalef.resources.Res
 import com.barmajaa.munazzimmeemalef.resources.app_name
@@ -21,6 +22,7 @@ import javax.imageio.ImageIO
 fun main() = application {
     val appIcon = remember { loadAppIcon() }
     val databaseManager = remember { DatabaseManager() }
+    val taskRepository = remember { SqlDelightTaskRepository(databaseManager.database) }
     val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
     Window(
         state = windowState,
@@ -32,7 +34,7 @@ fun main() = application {
         resizable = true,
         title = stringResource(Res.string.app_name),
     ) {
-        App()
+        App(taskRepository = taskRepository)
     }
 }
 
