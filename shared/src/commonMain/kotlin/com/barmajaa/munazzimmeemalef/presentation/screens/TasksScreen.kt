@@ -92,7 +92,7 @@ internal fun TasksScreen(repository: TaskRepository) {
             try {
                 tasks = repository.getAll()
             } catch (exception: Exception) {
-                loadError = exception.message ?: "Tasks could not be loaded."
+                loadError = "تعذّر تحميل المهام. يُرجى المحاولة مجددًا."
             } finally {
                 isLoading = false
             }
@@ -108,7 +108,7 @@ internal fun TasksScreen(repository: TaskRepository) {
                 tasks = repository.getAll()
                 onSuccess()
             } catch (exception: Exception) {
-                operationError = exception.message ?: "The task could not be saved."
+                operationError = "تعذّر حفظ المهمة. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false
             }
@@ -125,7 +125,7 @@ internal fun TasksScreen(repository: TaskRepository) {
                 if (selectedTaskId == task.id) selectedTaskId = null
                 taskToDelete = null
             } catch (exception: Exception) {
-                operationError = exception.message ?: "The task could not be deleted."
+                operationError = "تعذّر حذف المهمة. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false
             }
@@ -168,12 +168,12 @@ internal fun TasksScreen(repository: TaskRepository) {
             }
 
             if (isLoading) {
-                AppLoadingState(message = "Loading tasks…")
+                AppLoadingState(message = "جارٍ تحميل المهام…")
             } else if (loadError != null && tasks.isEmpty()) {
                 AppErrorState(
-                    title = "Tasks are unavailable",
+                    title = "تعذّر عرض المهام",
                     description = loadError.orEmpty(),
-                    actionLabel = "Try again",
+                    actionLabel = "إعادة المحاولة",
                     onAction = ::refreshTasks,
                 )
             } else {
@@ -182,7 +182,7 @@ internal fun TasksScreen(repository: TaskRepository) {
                     onQueryChange = { searchQuery = it },
                     onSearch = { searchQuery = it },
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = "Search tasks, descriptions, or categories",
+                    placeholder = "ابحث في المهام أو أوصافها أو تصنيفاتها",
                 )
                 TaskFilterControls(
                     categories = categories,
@@ -203,13 +203,13 @@ internal fun TasksScreen(repository: TaskRepository) {
                 if (visibleTasks.isEmpty()) {
                     EmptyState(
                         icon = com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute.Tasks.icon,
-                        title = if (tasks.isEmpty()) "No tasks yet" else "No matching tasks",
+                        title = if (tasks.isEmpty()) "لا توجد مهام بعد" else "لا توجد مهام مطابقة",
                         description = if (tasks.isEmpty()) {
-                            "Add a task to plan your work and keep track of what matters."
+                            "أضف مهمة لتنظيم عملك ومتابعة ما يهمك."
                         } else {
-                            "Try changing your search or filters to find a task."
+                            "غيّر كلمات البحث أو عوامل التصفية للعثور على مهمة."
                         },
-                        actionLabel = if (tasks.isEmpty()) "Add a task" else null,
+                        actionLabel = if (tasks.isEmpty()) "إضافة مهمة" else null,
                         onAction = if (tasks.isEmpty()) {
                             {
                                 taskBeingEdited = null
@@ -221,7 +221,7 @@ internal fun TasksScreen(repository: TaskRepository) {
                     )
                 } else {
                     Text(
-                        text = "${visibleTasks.size} ${if (visibleTasks.size == 1) "task" else "tasks"}",
+                        text = formatTaskCount(visibleTasks.size),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -301,10 +301,10 @@ internal fun TasksScreen(repository: TaskRepository) {
 
     AppConfirmationDialog(
         visible = taskToDelete != null,
-        title = "Delete task?",
-        message = taskToDelete?.let { "\"${it.title}\" will be permanently deleted." }.orEmpty(),
-        confirmText = "Delete",
-        dismissText = "Keep task",
+        title = "هل تريد حذف المهمة؟",
+        message = taskToDelete?.let { "سيُحذف «${it.title}» نهائيًا." }.orEmpty(),
+        confirmText = "حذف",
+        dismissText = "الاحتفاظ بالمهمة",
         destructive = true,
         onConfirm = { taskToDelete?.let(::deleteTask) },
         onDismissRequest = { taskToDelete = null },
@@ -320,11 +320,11 @@ private fun TaskListHeader(onAddTask: () -> Unit) {
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
             PageHeader(
-                title = "Your tasks",
-                description = "Plan, prioritize, and keep your work moving forward.",
+                title = "مهامك",
+                description = "خطّط لمهامك ورتّب أولوياتك وتابع سير عملك.",
             )
         }
-        AppButton(text = "Add task", onClick = onAddTask, leadingIcon = Icons.Filled.Add)
+        AppButton(text = "إضافة مهمة", onClick = onAddTask, leadingIcon = Icons.Filled.Add)
     }
 }
 
@@ -379,7 +379,7 @@ private fun TaskFilterControls(
                         selectedItem = sortOrder,
                         itemLabel = { it.label },
                         onItemSelected = onSortOrderSelected,
-                        placeholder = "Sort tasks",
+                        placeholder = "ترتيب المهام",
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -415,7 +415,7 @@ private fun TaskFilterControls(
                     selectedItem = sortOrder,
                     itemLabel = { it.label },
                     onItemSelected = onSortOrderSelected,
-                    placeholder = "Sort tasks",
+                    placeholder = "ترتيب المهام",
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -495,7 +495,7 @@ private fun TaskCard(
                 task.dueAt?.let { dueAt ->
                     val overdue = dueAt / 86_400_000L < currentTimeMillis() / 86_400_000L && task.status != TaskStatus.DONE
                     Text(
-                        text = "Due ${formatTaskDate(dueAt)}",
+                        text = "موعد الاستحقاق: ${formatTaskDate(dueAt)}",
                         style = MaterialTheme.typography.labelMedium,
                         color = if (overdue) appColors.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -503,13 +503,13 @@ private fun TaskCard(
                 Row {
                     AppIconButton(
                         icon = Icons.Filled.Edit,
-                        contentDescription = "Edit ${task.title}",
+                        contentDescription = "تعديل المهمة: ${task.title}",
                         onClick = onEdit,
                         enabled = enabled,
                     )
                     AppIconButton(
                         icon = Icons.Filled.Delete,
-                        contentDescription = "Delete ${task.title}",
+                        contentDescription = "حذف المهمة: ${task.title}",
                         onClick = onDelete,
                         enabled = enabled,
                     )
@@ -541,12 +541,12 @@ private fun TaskDetailsScreen(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
         AppButton(
-            text = "Back to tasks",
+            text = "العودة إلى المهام",
             onClick = onBack,
             leadingIcon = Icons.AutoMirrored.Filled.ArrowBack,
             variant = AppButtonVariant.Text,
         )
-        PageHeader(title = task.title, description = "Task details and progress")
+        PageHeader(title = task.title, description = "تفاصيل المهمة ومستوى إنجازها")
         AppCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(AppSpacing.xl),
@@ -555,7 +555,7 @@ private fun TaskDetailsScreen(
                 task.description?.takeIf(String::isNotBlank)?.let {
                     Text(text = it, style = MaterialTheme.typography.bodyLarge)
                 }
-                TaskDetailRow(label = "Status") {
+                TaskDetailRow(label = "الحالة") {
                     AppDropdownMenu(
                         items = TaskStatus.entries,
                         selectedItem = task.status,
@@ -563,27 +563,27 @@ private fun TaskDetailsScreen(
                         onItemSelected = onStatusSelected,
                     )
                 }
-                TaskDetailRow(label = "Priority") {
+                TaskDetailRow(label = "الأولوية") {
                     Text(text = task.priority.label(), style = MaterialTheme.typography.bodyLarge)
                 }
                 task.category?.let { category ->
-                    TaskDetailRow(label = "Category") {
+                    TaskDetailRow(label = "التصنيف") {
                         Text(text = category, style = MaterialTheme.typography.bodyLarge)
                     }
                 }
-                TaskDetailRow(label = "Due date") {
+                TaskDetailRow(label = "موعد الاستحقاق") {
                     Text(
-                        text = task.dueAt?.let(::formatTaskDate) ?: "No due date",
+                        text = task.dueAt?.let(::formatTaskDate) ?: "من دون موعد استحقاق",
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
-                TaskDetailRow(label = "Created") {
+                TaskDetailRow(label = "تاريخ الإنشاء") {
                     Text(text = formatTaskDate(task.createdAt), style = MaterialTheme.typography.bodyLarge)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                    AppButton(text = "Edit task", onClick = onEdit, leadingIcon = Icons.Filled.Edit)
+                    AppButton(text = "تعديل المهمة", onClick = onEdit, leadingIcon = Icons.Filled.Edit)
                     AppButton(
-                        text = "Delete task",
+                        text = "حذف المهمة",
                         onClick = onDelete,
                         leadingIcon = Icons.Filled.Delete,
                         variant = AppButtonVariant.Outlined,
@@ -623,7 +623,7 @@ private fun TaskFormDialog(
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
-        title = { Text(if (task == null) "Add task" else "Edit task") },
+        title = { Text(if (task == null) "إضافة مهمة" else "تعديل المهمة") },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
@@ -632,19 +632,19 @@ private fun TaskFormDialog(
                 AppTextField(
                     value = title,
                     onValueChange = { title = it; validationError = null },
-                    label = "Title",
-                    placeholder = "What needs to be done?",
+                    label = "العنوان",
+                    placeholder = "ما المهمة التي تريد إنجازها؟",
                     singleLine = true,
                 )
                 AppTextField(
                     value = description,
                     onValueChange = { description = it; validationError = null },
-                    label = "Description",
-                    placeholder = "Add useful details",
+                    label = "الوصف",
+                    placeholder = "أضف تفاصيل مفيدة",
                     singleLine = false,
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                    Text(text = "Status", style = MaterialTheme.typography.labelLarge)
+                    Text(text = "الحالة", style = MaterialTheme.typography.labelLarge)
                     AppDropdownMenu(
                         items = TaskStatus.entries,
                         selectedItem = status,
@@ -653,7 +653,7 @@ private fun TaskFormDialog(
                     )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                    Text(text = "Priority", style = MaterialTheme.typography.labelLarge)
+                    Text(text = "الأولوية", style = MaterialTheme.typography.labelLarge)
                     AppDropdownMenu(
                         items = TaskPriority.entries,
                         selectedItem = priority,
@@ -663,21 +663,21 @@ private fun TaskFormDialog(
                 }
                 if (categories.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
-                        Text(text = "Choose an existing category", style = MaterialTheme.typography.labelLarge)
+                        Text(text = "اختر تصنيفًا موجودًا", style = MaterialTheme.typography.labelLarge)
                         AppDropdownMenu(
                             items = categories,
                             selectedItem = category.takeIf { it in categories },
                             itemLabel = { it },
                             onItemSelected = { category = it },
-                            placeholder = "Select a category",
+                            placeholder = "اختر تصنيفًا",
                         )
                     }
                 }
                 AppTextField(
                     value = category,
                     onValueChange = { category = it; validationError = null },
-                    label = "Category",
-                    placeholder = "Create or edit a category",
+                    label = "التصنيف",
+                    placeholder = "أنشئ تصنيفًا أو عدّله",
                     singleLine = true,
                 )
                 Row(
@@ -688,14 +688,14 @@ private fun TaskFormDialog(
                     OutlinedButton(onClick = { datePickerVisible = true }) {
                         Icon(imageVector = Icons.Filled.CalendarMonth, contentDescription = null)
                         Text(
-                            text = dueAt?.let { formatTaskDate(it) } ?: "Choose due date",
+                            text = dueAt?.let { formatTaskDate(it) } ?: "اختيار موعد الاستحقاق",
                             modifier = Modifier.padding(start = AppSpacing.sm),
                         )
                     }
                     if (dueAt != null) {
                         TextButton(onClick = { dueAt = null }) {
                             Icon(imageVector = Icons.Filled.Close, contentDescription = null)
-                            Text(text = "Clear", modifier = Modifier.padding(start = AppSpacing.xs))
+                            Text(text = "مسح", modifier = Modifier.padding(start = AppSpacing.xs))
                         }
                     }
                 }
@@ -709,10 +709,10 @@ private fun TaskFormDialog(
                 enabled = !saving,
                 onClick = {
                     validationError = when {
-                        title.isBlank() -> "Enter a task title."
-                        title.trim().length > 200 -> "Task titles must be 200 characters or fewer."
-                        description.length > 5000 -> "Descriptions must be 5,000 characters or fewer."
-                        category.trim().length > 120 -> "Categories must be 120 characters or fewer."
+                        title.isBlank() -> "يرجى إدخال عنوان للمهمة."
+                        title.trim().length > 200 -> "يجب ألا يتجاوز عنوان المهمة ٢٠٠ حرف."
+                        description.length > 5000 -> "يجب ألا يتجاوز الوصف ٥٠٠٠ حرف."
+                        category.trim().length > 120 -> "يجب ألا يتجاوز التصنيف ١٢٠ حرفًا."
                         else -> null
                     }
                     if (validationError == null) {
@@ -720,12 +720,12 @@ private fun TaskFormDialog(
                     }
                 },
             ) {
-                Text(if (saving) "Saving…" else "Save task")
+                Text(if (saving) "جارٍ الحفظ…" else "حفظ المهمة")
             }
         },
         dismissButton = {
             TextButton(enabled = !saving, onClick = onDismiss) {
-                Text("Cancel")
+                Text("إلغاء")
             }
         },
     )
@@ -741,26 +741,48 @@ private fun TaskFormDialog(
                     },
                 ) {
                     Icon(imageVector = Icons.Filled.Check, contentDescription = null)
-                    Text(text = "Set date", modifier = Modifier.padding(start = AppSpacing.xs))
+                    Text(text = "تأكيد التاريخ", modifier = Modifier.padding(start = AppSpacing.xs))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { datePickerVisible = false }) {
-                    Text("Cancel")
+                    Text("إلغاء")
                 }
             },
         ) {
-            DatePicker(state = datePickerState)
+            DatePicker(
+                state = datePickerState,
+                title = { Text("اختيار التاريخ") },
+                headline = {
+                    Text(datePickerState.selectedDateMillis?.let(::formatTaskDate) ?: "لم يُحدّد تاريخ بعد")
+                },
+            )
         }
     }
 }
 
-private fun TaskStatus.label(): String = name.toReadableLabel()
+private fun TaskStatus.label(): String = when (this) {
+    TaskStatus.TODO -> "لم تبدأ"
+    TaskStatus.IN_PROGRESS -> "قيد التنفيذ"
+    TaskStatus.DONE -> "مكتملة"
+    TaskStatus.CANCELLED -> "ملغاة"
+}
 
-private fun TaskPriority.label(): String = name.toReadableLabel()
+private fun TaskPriority.label(): String = when (this) {
+    TaskPriority.LOW -> "منخفضة"
+    TaskPriority.MEDIUM -> "متوسطة"
+    TaskPriority.HIGH -> "عالية"
+    TaskPriority.URGENT -> "عاجلة"
+}
 
-private fun String.toReadableLabel(): String = lowercase().replace('_', ' ').replaceFirstChar(Char::uppercase)
+private fun formatTaskCount(count: Int): String = when (count) {
+    0 -> "لا توجد مهام"
+    1 -> "مهمة واحدة"
+    2 -> "مهمتان"
+    in 3..10 -> "$count مهام"
+    else -> "$count مهمة"
+}
 
-private const val ALL_STATUSES = "All statuses"
-private const val ALL_PRIORITIES = "All priorities"
-private const val ALL_CATEGORIES = "All categories"
+private const val ALL_STATUSES = "جميع الحالات"
+private const val ALL_PRIORITIES = "جميع مستويات الأولوية"
+private const val ALL_CATEGORIES = "جميع التصنيفات"

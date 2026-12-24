@@ -16,13 +16,13 @@ enum class AppRoute(
     val icon: ImageVector,
     val description: String,
 ) {
-    Home("home", "Home", Icons.Filled.Home, "Your personal overview"),
-    Tasks("tasks", "Tasks", Icons.Filled.TaskAlt, "Plan and track your tasks"),
-    Ideas("ideas", "Ideas", Icons.Filled.Lightbulb, "Capture ideas and inspiration"),
-    Jobs("jobs", "Jobs", Icons.Filled.Work, "Organize your job search"),
-    Calendar("calendar", "Calendar", Icons.Filled.CalendarMonth, "See what is coming up"),
-    Notifications("notifications", "Notifications", Icons.Filled.Notifications, "Updates and reminders"),
-    Settings("settings", "Settings", Icons.Filled.Settings, "Personalize your workspace");
+    Home("home", "الرئيسية", Icons.Filled.Home, "نظرة عامة على مهامك ومساحتك الشخصية"),
+    Tasks("tasks", "المهام", Icons.Filled.TaskAlt, "خطّط لمهامك وتابع إنجازها"),
+    Ideas("ideas", "الأفكار", Icons.Filled.Lightbulb, "دوّن أفكارك وإلهامك"),
+    Jobs("jobs", "الفرص المهنية", Icons.Filled.Work, "نظّم بحثك عن فرص العمل"),
+    Calendar("calendar", "التقويم", Icons.Filled.CalendarMonth, "اطّلع على مواعيدك القادمة"),
+    Notifications("notifications", "الإشعارات", Icons.Filled.Notifications, "التحديثات والتذكيرات"),
+    Settings("settings", "الإعدادات", Icons.Filled.Settings, "خصّص مساحة عملك");
 
     companion object {
         fun fromPath(path: String): AppRoute =

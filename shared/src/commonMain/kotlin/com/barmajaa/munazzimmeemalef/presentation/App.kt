@@ -48,6 +48,13 @@ fun App(taskRepository: TaskRepository) {
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.background),
             ) {
+                NavigationSidebar(
+                    selectedRoute = selectedRoute,
+                    isCollapsed = isSidebarCollapsed || isCompactWindow,
+                    showCollapseToggle = !isCompactWindow,
+                    onToggleCollapse = { isSidebarCollapsed = !isSidebarCollapsed },
+                    onNavigate = { selectedRoute = it },
+                )
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -88,13 +95,6 @@ fun App(taskRepository: TaskRepository) {
                         )
                     }
                 }
-                NavigationSidebar(
-                    selectedRoute = selectedRoute,
-                    isCollapsed = isSidebarCollapsed || isCompactWindow,
-                    showCollapseToggle = !isCompactWindow,
-                    onToggleCollapse = { isSidebarCollapsed = !isSidebarCollapsed },
-                    onNavigate = { selectedRoute = it },
-                )
             }
         }
     }

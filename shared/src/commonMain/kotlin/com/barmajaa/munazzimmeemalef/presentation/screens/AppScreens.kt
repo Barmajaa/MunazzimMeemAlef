@@ -58,17 +58,17 @@ internal fun AppScreen(
 @Composable
 private fun HomeScreen(onNavigate: (AppRoute) -> Unit) {
     PageHeader(
-        title = "Good morning",
-        description = "A calm space to plan your day and keep your ideas moving.",
+        title = "مرحبًا بك",
+        description = "مساحة هادئة لتنظيم يومك ومتابعة أفكارك.",
     )
 
-    DashboardSection(title = "Task summary") {
+    DashboardSection(title = "ملخص المهام") {
         TaskSummaryCards(
             metrics = listOf(
-                DashboardMetric(AppRoute.Tasks.icon, "Total tasks", "0", "No tasks added yet"),
-                DashboardMetric(Icons.Filled.Schedule, "In progress", "0", "Tasks you start appear here"),
-                DashboardMetric(Icons.Filled.CheckCircle, "Completed", "0", "Completed tasks appear here"),
-                DashboardMetric(Icons.Filled.Warning, "Overdue", "0", "You are all caught up"),
+                DashboardMetric(AppRoute.Tasks.icon, "إجمالي المهام", "٠", "لم تُضف أي مهام بعد"),
+                DashboardMetric(Icons.Filled.Schedule, "قيد التنفيذ", "٠", "ستظهر هنا المهام التي بدأت العمل عليها"),
+                DashboardMetric(Icons.Filled.CheckCircle, "مكتملة", "٠", "ستظهر هنا المهام المنجزة"),
+                DashboardMetric(Icons.Filled.Warning, "متأخرة", "٠", "لا توجد مهام متأخرة"),
             ),
         )
     }
@@ -91,33 +91,33 @@ private fun HomeScreen(onNavigate: (AppRoute) -> Unit) {
         }
     }
 
-    DashboardSection(title = "Time summary") {
+    DashboardSection(title = "ملخص الوقت") {
         SummaryCard(
             icon = Icons.Filled.Schedule,
-            title = "Time tracked",
-            value = "0h 00m",
-            detail = "Time entries will be summarized here.",
+            title = "الوقت المسجّل",
+            value = "٠ ساعة و٠٠ دقيقة",
+            detail = "سيظهر هنا ملخص الوقت الذي سجلته.",
             modifier = Modifier.fillMaxWidth(),
         )
     }
 
-    DashboardSection(title = "Quick actions") {
+    DashboardSection(title = "إجراءات سريعة") {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             if (maxWidth < AppDimensions.actionStackBreakpoint) {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
                     QuickAction(
                         icon = Icons.Filled.Add,
-                        label = "Plan a task",
+                        label = "إضافة مهمة",
                         modifier = Modifier.fillMaxWidth(),
                     ) { onNavigate(AppRoute.Tasks) }
                     QuickAction(
                         icon = Icons.Filled.Lightbulb,
-                        label = "Capture an idea",
+                        label = "تدوين فكرة",
                         modifier = Modifier.fillMaxWidth(),
                     ) { onNavigate(AppRoute.Ideas) }
                     QuickAction(
                         icon = AppRoute.Calendar.icon,
-                        label = "Open calendar",
+                        label = "فتح التقويم",
                         modifier = Modifier.fillMaxWidth(),
                     ) { onNavigate(AppRoute.Calendar) }
                 }
@@ -125,17 +125,17 @@ private fun HomeScreen(onNavigate: (AppRoute) -> Unit) {
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
                     QuickAction(
                         icon = Icons.Filled.Add,
-                        label = "Plan a task",
+                        label = "إضافة مهمة",
                         modifier = Modifier.weight(1f),
                     ) { onNavigate(AppRoute.Tasks) }
                     QuickAction(
                         icon = Icons.Filled.Lightbulb,
-                        label = "Capture an idea",
+                        label = "تدوين فكرة",
                         modifier = Modifier.weight(1f),
                     ) { onNavigate(AppRoute.Ideas) }
                     QuickAction(
                         icon = AppRoute.Calendar.icon,
-                        label = "Open calendar",
+                        label = "فتح التقويم",
                         modifier = Modifier.weight(1f),
                     ) { onNavigate(AppRoute.Calendar) }
                 }
@@ -184,12 +184,12 @@ private fun TaskSummaryCards(metrics: List<DashboardMetric>) {
 
 @Composable
 private fun UpcomingTasksSection(onNavigate: (AppRoute) -> Unit) {
-    DashboardSection(title = "Upcoming tasks") {
+    DashboardSection(title = "المهام القادمة") {
         EmptyState(
             icon = AppRoute.Tasks.icon,
-            title = "No upcoming tasks",
-            description = "Tasks with a due date will appear here.",
-            actionLabel = "Plan a task",
+            title = "لا توجد مهام قادمة",
+            description = "ستظهر هنا المهام المحدد لها موعد استحقاق.",
+            actionLabel = "إضافة مهمة",
             onAction = { onNavigate(AppRoute.Tasks) },
         )
     }
@@ -197,11 +197,11 @@ private fun UpcomingTasksSection(onNavigate: (AppRoute) -> Unit) {
 
 @Composable
 private fun RecentActivitiesSection() {
-    DashboardSection(title = "Recent activities") {
+    DashboardSection(title = "النشاطات الأخيرة") {
         EmptyState(
             icon = Icons.Filled.History,
-            title = "No recent activity",
-            description = "Your latest task, idea, and opportunity updates will appear here.",
+            title = "لا توجد نشاطات حديثة",
+            description = "ستظهر هنا آخر التحديثات على مهامك وأفكارك وفرصك المهنية.",
         )
     }
 }
@@ -230,19 +230,19 @@ private fun DestinationScreen(route: AppRoute) {
     EmptyState(
         icon = route.icon,
         title = when (route) {
-            AppRoute.Tasks -> "No tasks yet"
-            AppRoute.Ideas -> "Your ideas start here"
-            AppRoute.Jobs -> "No opportunities added"
-            AppRoute.Calendar -> "Nothing on your calendar"
-            AppRoute.Notifications -> "You are all caught up"
-            else -> "Nothing here yet"
+            AppRoute.Tasks -> "لا توجد مهام بعد"
+            AppRoute.Ideas -> "ابدأ تدوين أفكارك هنا"
+            AppRoute.Jobs -> "لم تُضف أي فرص مهنية بعد"
+            AppRoute.Calendar -> "لا توجد مواعيد في التقويم"
+            AppRoute.Notifications -> "لا توجد إشعارات جديدة"
+            else -> "لا يوجد شيء هنا بعد"
         },
         description = when (route) {
-            AppRoute.Tasks -> "When you add tasks, you will be able to organize and track them here."
-            AppRoute.Ideas -> "Save thoughts and inspiration here so you can return to them later."
-            AppRoute.Jobs -> "Keep your job search organized by adding opportunities to this space."
-            AppRoute.Calendar -> "Your planned tasks and events will appear here."
-            AppRoute.Notifications -> "Reminders and updates will appear here when they are available."
+            AppRoute.Tasks -> "أضف مهامك لتنظيمها ومتابعة إنجازها من هنا."
+            AppRoute.Ideas -> "دوّن أفكارك وما يلهمك لتعود إليه لاحقًا."
+            AppRoute.Jobs -> "نظّم بحثك عن عمل بإضافة الفرص المهنية إلى هذه المساحة."
+            AppRoute.Calendar -> "ستظهر هنا مهامك ومواعيدك المخططة."
+            AppRoute.Notifications -> "ستظهر هنا التذكيرات والتحديثات عند توفرها."
             else -> route.description
         },
     )
@@ -254,19 +254,19 @@ private fun SettingsScreen(
     onThemeModeChanged: (AppThemeMode) -> Unit,
 ) {
     PageHeader(
-        title = "Settings",
-        description = "Make your workspace feel right for you.",
+        title = "الإعدادات",
+        description = "خصّص مساحة العمل بما يناسبك.",
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.lg)) {
         Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
             Text(
-                text = "Appearance",
+                text = "المظهر",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "Choose how Munazzim looks on this device.",
+                text = "اختر مظهر التطبيق على هذا الجهاز.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -87,7 +87,7 @@ fun AppConfirmationDialog(
     confirmText: String,
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
-    dismissText: String = "Cancel",
+    dismissText: String = "إلغاء",
     destructive: Boolean = false,
 ) {
     if (!visible) return
@@ -110,7 +110,7 @@ fun <T> AppDropdownMenu(
     itemLabel: (T) -> String,
     onItemSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Choose an option",
+    placeholder: String = "اختر خيارًا",
     enabled: Boolean = true,
 ) {
     var expanded by remember { mutableStateOf(false) }

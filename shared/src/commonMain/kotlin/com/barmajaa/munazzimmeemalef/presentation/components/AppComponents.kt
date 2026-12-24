@@ -67,19 +67,19 @@ internal fun AppTopBar(
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "Munazzim Meem Alef  /  ${route.title}",
+                text = "منظّم ميم ألف  /  ${route.title}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        AppTooltip(label = if (isDarkTheme) "Switch to light theme" else "Switch to dark theme") {
+        AppTooltip(label = if (isDarkTheme) "التبديل إلى المظهر الفاتح" else "التبديل إلى المظهر الداكن") {
             IconButton(
                 onClick = onToggleTheme,
                 modifier = Modifier.semantics {
                     contentDescription = if (isDarkTheme) {
-                        "Switch to light theme"
+                        "التبديل إلى المظهر الفاتح"
                     } else {
-                        "Switch to dark theme"
+                        "التبديل إلى المظهر الداكن"
                     }
                 },
             ) {
@@ -272,7 +272,7 @@ internal fun ThemeModeOption(
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(AppSpacing.lg)
-            .semantics { contentDescription = "${mode.label} theme" },
+            .semantics { contentDescription = "المظهر ${mode.label}" },
         verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
     ) {
         Icon(
@@ -291,7 +291,7 @@ internal fun ThemeModeOption(
             fontWeight = FontWeight.Medium,
         )
         Text(
-            text = if (selected) "Selected" else "Choose theme",
+            text = if (selected) "محدد" else "اختر المظهر",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -71,19 +71,19 @@ internal fun NavigationSidebar(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
                 ) {
                     Text(
-                        text = "Munazzim",
+                        text = "منظّم",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = "Personal workspace",
+                        text = "مساحة عمل شخصية",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             if (showCollapseToggle) {
-                val tooltip = if (isCollapsed) "Expand navigation" else "Collapse navigation"
+                val tooltip = if (isCollapsed) "توسيع قائمة التنقل" else "طيّ قائمة التنقل"
                 AppTooltip(label = tooltip) {
                     IconButton(
                         onClick = onToggleCollapse,
@@ -110,7 +110,7 @@ internal fun NavigationSidebar(
                 .verticalScroll(rememberScrollState()),
         ) {
             if (!isCollapsed) {
-                NavigationGroupLabel(label = "WORKSPACE")
+                NavigationGroupLabel(label = "مساحة العمل")
             }
             AppRoute.entries.filter { it != AppRoute.Settings }.forEach { route ->
                 NavigationItem(
@@ -123,7 +123,7 @@ internal fun NavigationSidebar(
 
             if (!isCollapsed) {
                 Spacer(modifier = Modifier.height(AppSpacing.lg))
-                NavigationGroupLabel(label = "PREFERENCES")
+                NavigationGroupLabel(label = "التفضيلات")
             }
             NavigationItem(
                 route = AppRoute.Settings,
@@ -150,9 +150,9 @@ internal fun NavigationSidebar(
                     modifier = Modifier.padding(start = AppSpacing.md),
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
                 ) {
-                    Text("Your workspace", style = MaterialTheme.typography.labelLarge)
+                    Text("مساحة عملك", style = MaterialTheme.typography.labelLarge)
                     Text(
-                        "Ready when you are",
+                        "جاهزة عندما تكون مستعدًا",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

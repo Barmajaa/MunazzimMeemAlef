@@ -9,18 +9,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.barmajaa.munazzimmeemalef.resources.Res
+import com.barmajaa.munazzimmeemalef.resources.thmanyah_sans_Regular
+import com.barmajaa.munazzimmeemalef.resources.thmanyahsans_Medium
+import com.barmajaa.munazzimmeemalef.resources.thmanyahseriftext_Regular
+import org.jetbrains.compose.resources.Font
 
 enum class AppThemeMode(val label: String) {
-    System("System"),
-    Light("Light"),
-    Dark("Dark"),
+    System("حسب النظام"),
+    Light("فاتح"),
+    Dark("داكن"),
 }
 
 data class AppColors(
@@ -172,30 +179,44 @@ private val darkAppColors = AppColors(
 
 val LocalAppColors = staticCompositionLocalOf { lightAppColors }
 
-private fun TextStyle.withAppFont(size: TextUnit, weight: FontWeight): TextStyle = copy(
-    fontFamily = FontFamily.SansSerif,
+private fun TextStyle.withAppFont(
+    size: TextUnit,
+    weight: FontWeight,
+    fontFamily: FontFamily,
+): TextStyle = copy(
+    fontFamily = fontFamily,
     fontSize = size,
     fontWeight = weight,
     lineHeight = (size.value * 1.4f).sp,
 )
 
-private val appTypography = Typography().let { defaults ->
-    defaults.copy(
-        displayLarge = defaults.displayLarge.withAppFont(36.sp, FontWeight.Bold),
-        displayMedium = defaults.displayMedium.withAppFont(32.sp, FontWeight.Bold),
-        headlineLarge = defaults.headlineLarge.withAppFont(28.sp, FontWeight.SemiBold),
-        headlineMedium = defaults.headlineMedium.withAppFont(24.sp, FontWeight.SemiBold),
-        headlineSmall = defaults.headlineSmall.withAppFont(20.sp, FontWeight.SemiBold),
-        titleLarge = defaults.titleLarge.withAppFont(18.sp, FontWeight.SemiBold),
-        titleMedium = defaults.titleMedium.withAppFont(16.sp, FontWeight.Medium),
-        titleSmall = defaults.titleSmall.withAppFont(14.sp, FontWeight.Medium),
-        bodyLarge = defaults.bodyLarge.withAppFont(16.sp, FontWeight.Normal),
-        bodyMedium = defaults.bodyMedium.withAppFont(14.sp, FontWeight.Normal),
-        bodySmall = defaults.bodySmall.withAppFont(12.sp, FontWeight.Normal),
-        labelLarge = defaults.labelLarge.withAppFont(14.sp, FontWeight.Medium),
-        labelMedium = defaults.labelMedium.withAppFont(12.sp, FontWeight.Medium),
-        labelSmall = defaults.labelSmall.withAppFont(11.sp, FontWeight.Medium),
+@Composable
+private fun appTypography(): Typography {
+    val thmanyahSans = FontFamily(
+        Font(Res.font.thmanyah_sans_Regular, FontWeight.Normal),
+        Font(Res.font.thmanyahsans_Medium, FontWeight.Medium),
     )
+    val thmanyahSerif = FontFamily(
+        Font(Res.font.thmanyahseriftext_Regular, FontWeight.Normal),
+    )
+    return Typography().let { defaults ->
+        defaults.copy(
+            displayLarge = defaults.displayLarge.withAppFont(36.sp, FontWeight.Normal, thmanyahSerif),
+            displayMedium = defaults.displayMedium.withAppFont(32.sp, FontWeight.Normal, thmanyahSerif),
+            headlineLarge = defaults.headlineLarge.withAppFont(28.sp, FontWeight.SemiBold, thmanyahSans),
+            headlineMedium = defaults.headlineMedium.withAppFont(24.sp, FontWeight.SemiBold, thmanyahSans),
+            headlineSmall = defaults.headlineSmall.withAppFont(20.sp, FontWeight.SemiBold, thmanyahSans),
+            titleLarge = defaults.titleLarge.withAppFont(18.sp, FontWeight.SemiBold, thmanyahSans),
+            titleMedium = defaults.titleMedium.withAppFont(16.sp, FontWeight.Medium, thmanyahSans),
+            titleSmall = defaults.titleSmall.withAppFont(14.sp, FontWeight.Medium, thmanyahSans),
+            bodyLarge = defaults.bodyLarge.withAppFont(16.sp, FontWeight.Normal, thmanyahSans),
+            bodyMedium = defaults.bodyMedium.withAppFont(14.sp, FontWeight.Normal, thmanyahSans),
+            bodySmall = defaults.bodySmall.withAppFont(12.sp, FontWeight.Normal, thmanyahSans),
+            labelLarge = defaults.labelLarge.withAppFont(14.sp, FontWeight.Medium, thmanyahSans),
+            labelMedium = defaults.labelMedium.withAppFont(12.sp, FontWeight.Medium, thmanyahSans),
+            labelSmall = defaults.labelSmall.withAppFont(11.sp, FontWeight.Medium, thmanyahSans),
+        )
+    }
 }
 
 @Composable
@@ -254,10 +275,13 @@ fun MunazzimTheme(
         )
     }
 
-    CompositionLocalProvider(LocalAppColors provides if (isDarkTheme) darkAppColors else lightAppColors) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl,
+        LocalAppColors provides if (isDarkTheme) darkAppColors else lightAppColors,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = appTypography,
+            typography = appTypography(),
             content = content,
         )
     }

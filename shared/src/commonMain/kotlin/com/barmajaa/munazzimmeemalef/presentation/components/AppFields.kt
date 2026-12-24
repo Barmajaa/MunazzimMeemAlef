@@ -65,7 +65,7 @@ fun AppSearchBar(
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Search",
+    placeholder: String = "بحث",
     enabled: Boolean = true,
 ) {
     AppTextField(
@@ -79,7 +79,7 @@ fun AppSearchBar(
             {
                 AppIconButton(
                     icon = Icons.Filled.Close,
-                    contentDescription = "Clear search",
+                    contentDescription = "مسح البحث",
                     onClick = { onQueryChange("") },
                     enabled = enabled,
                 )
