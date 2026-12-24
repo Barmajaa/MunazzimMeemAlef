@@ -1,6 +1,5 @@
 package com.barmajaa.munazzimmeemalef.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,59 +42,61 @@ fun App(taskRepository: TaskRepository, ideaRepository: IdeaRepository) {
     }
 
     MunazzimTheme(themeMode = themeMode) {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val isCompactWindow = maxWidth < AppDimensions.sidebarCollapseBreakpoint
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
-            ) {
-                NavigationSidebar(
-                    selectedRoute = selectedRoute,
-                    isCollapsed = isSidebarCollapsed || isCompactWindow,
-                    showCollapseToggle = !isCompactWindow,
-                    onToggleCollapse = { isSidebarCollapsed = !isSidebarCollapsed },
-                    onNavigate = { selectedRoute = it },
-                )
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                ) {
-                    AppTopBar(
-                        route = selectedRoute,
-                        isDarkTheme = isDarkTheme,
-                        onToggleTheme = {
-                            themeMode = if (isDarkTheme) {
-                                AppThemeMode.Light
-                            } else {
-                                AppThemeMode.Dark
-                            }
-                        },
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ) {
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val isCompactWindow = maxWidth < AppDimensions.sidebarCollapseBreakpoint
+                Row(modifier = Modifier.fillMaxSize()) {
+                    NavigationSidebar(
+                        selectedRoute = selectedRoute,
+                        isCollapsed = isSidebarCollapsed || isCompactWindow,
+                        showCollapseToggle = !isCompactWindow,
+                        onToggleCollapse = { isSidebarCollapsed = !isSidebarCollapsed },
+                        onNavigate = { selectedRoute = it },
                     )
-                    BoxWithConstraints(
+                    Column(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState()),
+                            .weight(1f)
+                            .fillMaxHeight(),
                     ) {
-                        AppScreen(
+                        AppTopBar(
                             route = selectedRoute,
-                            taskRepository = taskRepository,
-                            ideaRepository = ideaRepository,
-                            themeMode = themeMode,
-                            onThemeModeChanged = { themeMode = it },
-                            onNavigate = { selectedRoute = it },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    horizontal = if (maxWidth < AppDimensions.sidebarCollapseBreakpoint) {
-                                        AppSpacing.lg
-                                    } else {
-                                        AppSpacing.xxl
-                                    },
-                                    vertical = AppSpacing.xxl,
-                                ),
+                            isDarkTheme = isDarkTheme,
+                            onToggleTheme = {
+                                themeMode = if (isDarkTheme) {
+                                    AppThemeMode.Light
+                                } else {
+                                    AppThemeMode.Dark
+                                }
+                            },
                         )
+                        BoxWithConstraints(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            AppScreen(
+                                route = selectedRoute,
+                                taskRepository = taskRepository,
+                                ideaRepository = ideaRepository,
+                                themeMode = themeMode,
+                                onThemeModeChanged = { themeMode = it },
+                                onNavigate = { selectedRoute = it },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        horizontal = if (maxWidth < AppDimensions.sidebarCollapseBreakpoint) {
+                                            AppSpacing.lg
+                                        } else {
+                                            AppSpacing.xxl
+                                        },
+                                        vertical = AppSpacing.xxl,
+                                    ),
+                            )
+                        }
                     }
                 }
             }
