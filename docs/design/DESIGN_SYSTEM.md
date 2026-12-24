@@ -109,16 +109,20 @@ language.
 
 ### 3.1 Font Families
 
-- Arabic: Noto Sans Arabic.
-- English: Inter.
+- Arabic and interface text: Thmanyah Sans.
+- Display and main screen headings: Thmanyah Serif Display.
+- Long-form reading: Thmanyah Serif Text.
 - Fallback: Sans-serif.
 
 ### 3.2 Font Weights
 
+- Light: 300
 - Regular: 400
 - Medium: 500
-- SemiBold: 600
 - Bold: 700
+- Black: 900
+
+Use the nearest available family weight for intermediate styles such as SemiBold.
 
 ### 3.3 Typography Scale
 

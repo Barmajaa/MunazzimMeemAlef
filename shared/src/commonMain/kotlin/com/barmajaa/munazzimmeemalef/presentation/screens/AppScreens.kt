@@ -98,7 +98,7 @@ private fun HomeScreen(onNavigate: (AppRoute) -> Unit) {
         SummaryCard(
             icon = Icons.Filled.Schedule,
             title = "الوقت المسجّل",
-            value = "٠ ساعة و٠٠ دقيقة",
+            value = "٠ ساعة و ٠٠ دقيقة",
             detail = "سيظهر هنا ملخص الوقت الذي سجلته.",
             modifier = Modifier.fillMaxWidth(),
         )
