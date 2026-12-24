@@ -291,17 +291,17 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Time Management
 
-- [ ] Implement Calendar Screen
-- [ ] Implement Calendar Navigation
-- [ ] Implement Daily View
-- [ ] Implement Weekly View
-- [ ] Implement Monthly View
-- [ ] Implement Time Tracking
-- [ ] Implement Time Entry Creation
-- [ ] Implement Time Entry Editing
-- [ ] Implement Time Entry Deletion
-- [ ] Associate Time Entries with Tasks
-- [ ] Display Time Summaries
+- [x] Implement Calendar Screen
+- [x] Implement Calendar Navigation
+- [x] Implement Daily View
+- [x] Implement Weekly View
+- [x] Implement Monthly View
+- [x] Implement Time Tracking
+- [x] Implement Time Entry Creation
+- [x] Implement Time Entry Editing
+- [x] Implement Time Entry Deletion
+- [x] Associate Time Entries with Tasks
+- [x] Display Time Summaries
 
 ### Search and Notifications
 

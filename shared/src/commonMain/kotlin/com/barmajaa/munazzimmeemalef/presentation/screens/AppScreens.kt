@@ -23,6 +23,7 @@ import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
+import com.barmajaa.munazzimmeemalef.domain.repository.TimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.components.QuickAction
@@ -40,6 +41,7 @@ internal fun AppScreen(
     ideaRepository: IdeaRepository,
     jobRepository: JobRepository,
     companyRepository: CompanyRepository,
+    timeEntryRepository: TimeEntryRepository,
     themeMode: AppThemeMode,
     onThemeModeChanged: (AppThemeMode) -> Unit,
     onNavigate: (AppRoute) -> Unit,
@@ -55,6 +57,11 @@ internal fun AppScreen(
             AppRoute.Ideas -> IdeasScreen(repository = ideaRepository)
             AppRoute.Jobs -> JobsScreen(repository = jobRepository, companyRepository = companyRepository)
             AppRoute.Calendar -> HijriCalendarScreen(taskRepository = taskRepository, jobRepository = jobRepository)
+            AppRoute.TimeManagement -> TimeManagementScreen(
+                timeEntryRepository = timeEntryRepository,
+                taskRepository = taskRepository,
+                onNavigateToTasks = { onNavigate(AppRoute.Tasks) },
+            )
             AppRoute.Settings -> SettingsScreen(
                 themeMode = themeMode,
                 onThemeModeChanged = onThemeModeChanged,

@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.TaskAlt
 import androidx.compose.material.icons.filled.Work
@@ -21,6 +22,7 @@ enum class AppRoute(
     Ideas("ideas", "الأفكار", Icons.Filled.Lightbulb, "دوّن أفكارك وإلهامك"),
     Jobs("jobs", "الفرص المهنية", Icons.Filled.Work, "نظّم بحثك عن فرص العمل"),
     Calendar("calendar", "التقويم", Icons.Filled.CalendarMonth, "اطّلع على مواعيدك القادمة"),
+    TimeManagement("time", "إدارة الوقت", Icons.Filled.Schedule, "سجّل وقت عملك وتابع ملخصاته"),
     Notifications("notifications", "الإشعارات", Icons.Filled.Notifications, "التحديثات والتذكيرات"),
     Settings("settings", "الإعدادات", Icons.Filled.Settings, "خصّص مساحة عملك");
 

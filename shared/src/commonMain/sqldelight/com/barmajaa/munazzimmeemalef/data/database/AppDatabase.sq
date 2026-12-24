@@ -205,6 +205,9 @@ WHERE id = ?;
 deleteJob:
 DELETE FROM job WHERE id = ?;
 
+selectAllTimeEntries:
+SELECT * FROM time_entry ORDER BY started_at DESC;
+
 selectTimeEntriesForTask:
 SELECT * FROM time_entry WHERE task_id = ? ORDER BY started_at DESC;
 
@@ -212,8 +215,18 @@ insertTimeEntry:
 INSERT INTO time_entry(id, task_id, started_at, ended_at, note, created_at)
 VALUES (?, ?, ?, ?, ?, ?);
 
+upsertTimeEntry:
+INSERT INTO time_entry(id, task_id, started_at, ended_at, note, created_at)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT(id) DO UPDATE SET
+    task_id = excluded.task_id,
+    started_at = excluded.started_at,
+    ended_at = excluded.ended_at,
+    note = excluded.note;
+
 finishTimeEntry:
-UPDATE time_entry SET ended_at = ? WHERE id = ? AND ended_at IS NULL;
+UPDATE time_entry SET ended_at = ? WHERE id = ? AND ended_at IS NULL
+RETURNING id;
 
 deleteTimeEntry:
 DELETE FROM time_entry WHERE id = ?;
