@@ -1,124 +1,83 @@
-# منظم ميم ألف - MunazzimMeemAlef
+# Munazzim Meem Alef (منظّم ميم ألف)
 
-[Short project description explaining what the application does.]
+An offline-first desktop workspace for organizing tasks, ideas, career opportunities, and time.
+
+> **Release status:** `1.0.0` is the version currently configured in Gradle. It is a release candidate target, not a published release. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Overview
 
-[Provide a detailed introduction to the project, its purpose, and the problem it solves.]
+Munazzim Meem Alef is a Kotlin desktop application built with Compose Multiplatform. It keeps personal planning data in a local SQLite database and provides Arabic and English language options, right-to-left layout support, and light and dark themes. Cloud synchronization is not included.
 
 ## Features
 
-- [Feature 1]
-- [Feature 2]
-- [Feature 3]
+- Organize tasks by status, priority, category, due date, and optional company; search, filter, and sort task lists.
+- Capture and organize ideas by status and category.
+- Track career opportunities, application stages, follow-up dates, and associated companies.
+- Review task and career dates in a Hijri calendar and track work time with daily, weekly, and monthly views.
+- Search tasks, ideas, career opportunities, and companies from one place.
+- View dashboard summaries and manage in-app notifications.
+- Configure language, theme, startup screen, and sidebar preferences.
+- Keep data locally in SQLite and create or restore a database backup from Settings.
 
-## Screenshots
+## Release Scope
 
-[Add application screenshots here.]
+The current `1.0.0` candidate covers the desktop workflows listed above. Windows MSI and Linux DEB packaging are configured, but release artifacts have not been built or verified. The Windows icon is configured; a Linux package icon is not. Minimum operating-system versions and supported architectures have not yet been established. Do not treat this candidate as ready to distribute until the outstanding items in the [release notes](releases/v1.0.0/RELEASE_NOTES.md) are cleared.
 
-## Technologies
+## Technology
 
-- **Programming Language:** [Language]
-- **Framework:** [Framework]
-- **UI:** [UI Framework]
-- **Database:** [Database]
-- **Build System:** [Build System]
-- **Other Tools:** [Tools and Technologies]
+- Kotlin `2.4.21` and Kotlin Multiplatform
+- Compose Multiplatform `1.12.2` with Material 3
+- SQLDelight `2.4.1` and SQLite
+- Gradle Wrapper `9.5.1`
+- JDK `25` toolchain for development and builds
 
-## System Requirements
+## Build and Run
 
-### Windows
+Use JDK `25` and the Gradle wrapper from the repository root.
 
-- **Operating System:** [Minimum supported version]
-- **Architecture:** [Supported architecture]
-- **Additional Requirements:** [Requirements]
+### Windows (PowerShell)
+
+```powershell
+.\gradlew.bat :desktopApp:run
+```
+
+Build the Windows MSI package with:
+
+```powershell
+.\gradlew.bat :desktopApp:packageMsi
+```
 
 ### Linux
 
-- **Distributions:** [Supported distributions]
-- **Architecture:** [Supported architecture]
-- **Additional Requirements:** [Requirements]
+```shell
+./gradlew :desktopApp:run
+```
 
-## Installation
+Build the Debian package with:
 
-### Windows
+```shell
+./gradlew :desktopApp:packageDeb
+```
 
-[Provide Windows installation instructions.]
+Packaging commands are configured but have not yet been verified as part of this release preparation. Run the package task on its target operating system.
 
-### Linux
+## Data and Privacy
 
-[Provide Linux installation instructions.]
-
-## Usage
-
-[Explain how to launch and use the application.]
-
-## Project Structure
-
-See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the standalone Mermaid diagram of the project layout.
+The application uses a local SQLite database; there is no cloud account or synchronization service. The database is stored in the user's operating-system application data directory. See [Database and Data Layer](docs/database/DATABASE.md) for the platform paths, schema, and migration policy. Backup and restore are available from the application settings.
 
 ## Documentation
 
-Additional project documentation is available in the `docs/` directory.
-
-- [Requirements](docs/requirements/)
-- [Research](docs/research/)
-- [Design](docs/design/)
-- [Architecture](docs/architecture/)
-- [Database](docs/database/)
-- [Database schema (Mermaid)](DATABASE_SCHEMA.md)
-- [Testing](docs/testing/)
-- [Release](docs/release/)
-- [Decisions](docs/decisions/)
-
-## Development Setup
-
-[Explain how developers can set up the project locally.]
-
-### Prerequisites
-
-- [Required tool 1]
-- [Required tool 2]
-- [Required tool 3]
-
-### Getting Started
-
-```bash
-# Clone the repository
-git clone [Repository URL]
-
-# Navigate to the project directory
-cd [Project Directory]
-
-# Run the application
-[Run Command]
-```
-
-## Contributing
-
-[Explain how developers can contribute to the project.]
-
-Please review the following documents before contributing:
-
-- [Git Workflow](docs/GIT_WORKFLOW.md)
-- [Project Management](docs/PROJECT_MANAGEMENT.md)
-- [Conventions](docs/CONVENTIONS.md)
-
-## Roadmap
-
-See [ROADMAP.md](ROADMAP.md) for planned features, development milestones, and future improvements.
-
-## Changelog
-
-See [CHANGELOG.md](CHANGELOG.md) for a history of notable project changes.
+- [Project structure](PROJECT_STRUCTURE.md)
+- [Project plan](docs/PROJECT_PLAN.md)
+- [Roadmap](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+- [Architecture](docs/architecture/ARCHITECTURE.md)
+- [Data flow](docs/architecture/DATA_FLOW.md)
+- [Architecture decisions](docs/architecture/DECISIONS.md)
+- [Database](docs/database/DATABASE.md) and [database schema](DATABASE_SCHEMA.md)
+- [Design system](docs/design/DESIGN_SYSTEM.md)
+- [Git workflow](docs/GIT_WORKFLOW.md), [project management](docs/PROJECT_MANAGEMENT.md), and [conventions](docs/CONVENTIONS.md)
 
 ## License
 
-[Specify the project license.]
-
-## Contact
-
-- **Developer:** [Name or Organization]
-- **Email:** [Email Address]
-- **Website:** [Website URL]
-- **Repository:** [Repository URL]
+The license for the application itself has not been selected, and this repository does not include an application `LICENSE` file. Redistribution must wait until the project license is decided and documented. The Thmanyah font files have a separate license in `resources/fonts/Thmanyah-Font-Family/LICENSE.pdf`; their inclusion and packaging must be checked against that license before release.

@@ -1,99 +1,50 @@
 # Roadmap
 
-This document outlines the planned development stages, features, and improvements for this project.
-
-The roadmap is subject to change based on project requirements, priorities, technical considerations, and user feedback.
+This roadmap reflects the current implementation and the outstanding work needed before a public desktop release. Priorities may change as release requirements are clarified.
 
 ## Project Status
 
-**Current Version:** [Version]
+**Configured Version:** `1.0.0` (candidate; no Git tag or published package found)
 
-**Current Stage:** [Planning / Development / Testing / Released]
+**Current Stage:** Release preparation; release-blocking verification remains.
 
-**Last Updated:** [Hijri year-month-day]
+**Last Updated:** 2026-12-25 (Gregorian)
 
-## Development Phases
+## Current Release Scope: 1.0.0
 
-### Phase 1: Research and Planning
+The candidate scope is the desktop application currently present in the repository:
 
-**Status:** [Not Started / In Progress / Completed]
+- Task and idea management, career opportunity tracking, and company records.
+- Dashboard summaries, cross-entity search, notifications, Hijri calendar, and work-time tracking.
+- Arabic and English language options, themes, local SQLite storage, and database backup/restore.
+- Windows MSI and Linux DEB distributions, which are configured but not yet built or verified.
 
-- [ ] [Research task]
-- [ ] [Requirement definition]
-- [ ] [Technical feasibility assessment]
+## Release Readiness
 
-### Phase 2: Design and Architecture
+- [x] Confirm the candidate scope against the implemented screens and services.
+- [x] Confirm Gradle's configured version is `1.0.0`; no version bump was inferred without a different target.
+- [x] Update the README, changelog, roadmap, and draft release notes.
+- [x] Review build metadata and existing Windows icon wiring.
+- [ ] Run the test suite and build with the required JDK `25`.
+- [ ] Reconcile pending SVG and nested font-archive changes; validate the Windows icon in a package and configure/verify a Linux package icon.
+- [ ] Select and add the application license; verify distribution of the separately licensed Thmanyah fonts.
+- [ ] Define supported OS versions and architectures; build, install, launch, upgrade, and uninstall each package.
+- [ ] Publish artifacts, release notes, and a Git tag only after all release gates pass.
 
-**Status:** [Not Started / In Progress / Completed]
+See [the 1.0.0 release notes](releases/v1.0.0/RELEASE_NOTES.md) for the draft scope and blockers.
 
-- [ ] [UI/UX design]
-- [ ] [System architecture]
-- [ ] [Database design]
-- [ ] [Technical specifications]
+## Future Development Candidates
 
-### Phase 3: Core Development
+These ideas appear in the project plan but are outside the current release scope and are not committed delivery dates:
 
-**Status:** [Not Started / In Progress / Completed]
+- Cloud synchronization, authentication, and multi-device support.
+- Advanced reports, external service integrations, and collaboration.
+- Structured data import/export beyond the current database backup and restore.
+- Additional languages and platform targets.
 
-- [ ] [Core feature 1]
-- [ ] [Core feature 2]
-- [ ] [Core feature 3]
+## Known Limitations and Open Decisions
 
-### Phase 4: Additional Features
-
-**Status:** [Not Started / In Progress / Completed]
-
-- [ ] [Additional feature 1]
-- [ ] [Additional feature 2]
-- [ ] [Additional feature 3]
-
-### Phase 5: Testing and Quality Assurance
-
-**Status:** [Not Started / In Progress / Completed]
-
-- [ ] [Unit testing]
-- [ ] [Integration testing]
-- [ ] [Cross-platform testing]
-- [ ] [Performance testing]
-- [ ] [Bug fixing]
-
-### Phase 6: Release and Distribution
-
-**Status:** [Not Started / In Progress / Completed]
-
-- [ ] [Prepare release]
-- [ ] [Build Windows distribution]
-- [ ] [Build Linux distribution]
-- [ ] [Publish release]
-- [ ] [Update documentation]
-
-## Planned Features
-
-Features being considered for future development.
-
-- [ ] [Feature description]
-- [ ] [Feature description]
-- [ ] [Feature description]
-
-## Future Improvements
-
-- [ ] [Improvement description]
-- [ ] [Improvement description]
-- [ ] [Improvement description]
-
-## Known Limitations
-
-- [Limitation 1]
-- [Limitation 2]
-
-## Completed Milestones
-
-| Milestone        | Version   | Completion Date |
-|------------------|-----------|-----------------|
-| [Milestone name] | [Version] | [Hijri year-month-day] |
-
-## Notes
-
-- Priorities and timelines may change.
-- Features may be added, modified, postponed, or removed.
-- Completion of a phase does not necessarily mean that all future plans are finalized.
+- Data is stored locally; cloud synchronization and collaboration are not implemented.
+- Minimum supported operating-system versions and package architectures have not been established.
+- The application license is undecided. The Thmanyah font license is separate and must be checked against how font files are included in source and packaged builds.
+- Release artifacts and installation tests are not present in the repository.

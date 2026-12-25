@@ -474,22 +474,22 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Release Preparation
 
-- [ ] Finalize Release Scope
-- [ ] Verify Release Requirements
-- [ ] Update Version Number
-- [ ] Update CHANGELOG.md
-- [ ] Update README.md
-- [ ] Update ROADMAP.md
-- [ ] Review Application Metadata
-- [ ] Review Application Icon
-- [ ] Verify License Information
-- [ ] Prepare Release Notes
+- [x] Finalize Release Scope — candidate scope documented for version 1.0.0.
+- [ ] Verify Release Requirements — tests, target-platform packaging, license review, and install checks remain.
+- [x] Update Version Number — confirmed the configured target is already 1.0.0; no different target was supplied.
+- [x] Update CHANGELOG.md — added a clearly marked, unreleased 1.0.0 draft.
+- [x] Update README.md — replaced template text with verified project and setup information.
+- [x] Update ROADMAP.md — recorded release readiness and remaining blockers.
+- [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
+- [ ] Review Application Icon — Windows ICO structure is valid (256×256 PNG), but visual/package validation is outstanding and Linux has no configured package icon.
+- [ ] Verify License Information — application license is unset; bundled font distribution needs review.
+- [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
 
 ## Build and Packaging
 
 ### Windows
 
-- [ ] Configure Windows Packaging
+- [x] Configure Windows Packaging — MSI target and Windows icon are configured.
 - [ ] Generate Windows Distribution
 - [ ] Verify Application Installer
 - [ ] Test Installation
@@ -498,9 +498,9 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Linux
 
-- [ ] Configure Linux Packaging
+- [x] Configure Linux Packaging — DEB target is configured.
 - [ ] Generate Linux Distribution
-- [ ] Select Supported Package Formats
+- [x] Select Supported Package Formats — MSI for Windows and DEB for Linux.
 - [ ] Verify Application Package
 - [ ] Test Installation
 - [ ] Test Application Launch

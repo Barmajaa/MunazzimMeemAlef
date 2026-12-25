@@ -32,7 +32,7 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
             packageName = "MunazzimMeemAlef"
             packageVersion = project.version.toString()
-            description = "Munazzim Meem Alef"
+            description = "Offline-first productivity planner for tasks, ideas, career opportunities, and time tracking"
             vendor = "Barmajaa"
 
             windows {
