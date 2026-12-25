@@ -475,14 +475,20 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ## Release Preparation
 
 - [x] Finalize Release Scope — candidate scope documented for version 1.0.0.
-- [ ] Verify Release Requirements — tests, target-platform packaging, license review, and install checks remain.
+- [ ] Verify Release Requirements — Gradle checks and package-content checks pass; supported targets, font and dependency license reviews, and installation/launch/upgrade/uninstall checks remain.
+  - [ ] Review third-party dependency licenses and distribution obligations.
 - [x] Update Version Number — confirmed the configured target is already 1.0.0; no different target was supplied.
 - [x] Update CHANGELOG.md — added a clearly marked, unreleased 1.0.0 draft.
 - [x] Update README.md — replaced template text with verified project and setup information.
 - [x] Update ROADMAP.md — recorded release readiness and remaining blockers.
 - [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
-- [x] Review Application Icon — Windows ICO structure is valid (256×256 PNG); Gradle generates the Linux PNG, but validation in both packages is outstanding.
-- [ ] Verify License Information — application MIT license is documented; Thmanyah Sans and Serif Display are bundled as Compose font resources. Email ticket `539417` permits app use subject to the published license, but written confirmation is still required that bundling/distributing binaries complies with its restrictions. Review commit `4937ce9` and current font resources with the rights holder and repository administrators before further distribution.
+- [x] Review Application Icon — the extracted MSI launcher has a 32×32 icon, and the DEB contains the generated 256×256 PNG.
+- [ ] Verify License Information — application MIT license is documented; Thmanyah Sans and Serif Display are bundled as Compose font resources. Ticket `539417` permits app use subject to the [official online license](https://font.thmanyah.com/licenses); no separate license file is required. Record an internal compliance sign-off that identifies the applicable version, reviews current and historical repository font copies (including commit `4937ce9`) with repository administrators, and verifies release packages do not permit independent font extraction or access before further distribution. Internal sign-off does not waive the published terms.
+  - [x] Inspect current source and Compose font resources and compare historical font paths with commit `4937ce9`; no differences were found.
+  - [ ] Establish the applicable license version and complete repository-administrator review.
+  - [x] Inspect actual MSI and DEB package contents; both expose all 10 OTF files in the `shared-jvm` JAR, confirming independent access and extraction.
+  - [ ] Make release packages prevent independent font extraction or access; the inspected packages do not meet this requirement.
+- [x] Record Font License Source — the official website URL and review date are recorded in `resources/fonts/Thmanyah-Font-Family/NOTICE.md`; no separate license attachment is required, and internal compliance review remains outstanding.
 - [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
 
 ## Build and Packaging
@@ -490,19 +496,19 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ### Windows
 
 - [x] Configure Windows Packaging — MSI target and Windows icon are configured.
-- [ ] Generate Windows Distribution
-- [ ] Verify Application Installer
-- [ ] Test Installation
+- [x] Generate Windows Distribution — MSI built and extracted for package-content review.
+- [x] Verify Application Installer — package metadata, app `LICENSE`, font resources, and embedded launcher icon inspected; installation and launch remain unverified.
+- [ ] Test Installation — the installer attempt was blocked by Windows access/permission restrictions.
 - [ ] Test Application Launch
 - [ ] Test Application Uninstallation
 
 ### Linux
 
 - [x] Configure Linux Packaging — DEB target is configured.
-- [ ] Generate Linux Distribution
+- [x] Generate Linux Distribution — DEB artifact built and inspected; a fresh rebuild is currently blocked because Ubuntu has no JDK installed.
 - [x] Select Supported Package Formats — MSI for Windows and DEB for Linux.
-- [ ] Verify Application Package
-- [ ] Test Installation
+- [x] Verify Application Package — package contents, MIT copyright notice, font resources, and generated icon inspected.
+- [ ] Test Installation — Ubuntu requires interactive `sudo` authentication, unavailable in this environment.
 - [ ] Test Application Launch
 - [ ] Test Application Uninstallation
 
@@ -557,11 +563,11 @@ Features that are not part of the initial release but may be considered later.
 
 A release can be considered ready when:
 
-- [ ] All planned release features are implemented.
-- [ ] Critical and high-priority tests pass.
+- [x] All planned release features are implemented.
+- [x] Critical and high-priority tests pass — Gradle `check` passed with JDK `25`, including `:shared:jvmTest`.
 - [ ] No known release-blocking bugs remain.
 - [ ] Windows distribution is verified.
 - [ ] Linux distribution is verified.
-- [ ] Documentation is updated.
-- [ ] Release notes are prepared.
+- [x] Documentation is updated.
+- [x] Release notes are prepared.
 - [ ] Release artifacts are published.

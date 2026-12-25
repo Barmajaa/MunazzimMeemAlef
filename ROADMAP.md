@@ -17,7 +17,7 @@ The candidate scope is the desktop application currently present in the reposito
 - Task and idea management, career opportunity tracking, and company records.
 - Dashboard summaries, cross-entity search, notifications, Hijri calendar, and work-time tracking.
 - Arabic and English language options, themes, local SQLite storage, and database backup/restore.
-- Windows MSI and Linux DEB distributions, which are configured but not yet built or verified.
+- Windows MSI and Linux DEB distributions, which have been built and had their contents inspected; installation and runtime checks remain outstanding.
 
 ## Release Readiness
 
@@ -25,11 +25,12 @@ The candidate scope is the desktop application currently present in the reposito
 - [x] Confirm Gradle's configured version is `1.0.0`; no version bump was inferred without a different target.
 - [x] Update the README, changelog, roadmap, and draft release notes.
 - [x] Review build metadata and existing Windows icon wiring.
-- [ ] Run the test suite and build with the required JDK `25`.
-- [ ] Build both packages and validate the Windows ICO and generated Linux PNG in their installers.
+- [x] Run Gradle `check` (including `:shared:jvmTest`) with JDK `25`; build and inspect the MSI and DEB artifacts.
+- [x] Validate the packaged Windows launcher icon (32×32) and generated Linux PNG (256×256).
 - [x] Select and add the application MIT license; configure Thmanyah Sans and Serif Display as Compose OTF font resources.
-- [ ] Confirm that bundling and distributing the Thmanyah font binaries complies with the published license; the email approval (ticket `539417`) permits app use subject to that license. Review historical font blobs in commit `4937ce9` with the rights holder and repository administrators before further distribution.
-- [ ] Define supported OS versions and architectures; build, install, launch, upgrade, and uninstall each package.
+- [ ] Review third-party dependency licenses and distribution obligations.
+- [ ] Complete and record an internal license-compliance sign-off against the [official online license](https://font.thmanyah.com/licenses): identify the applicable version and review current and historical repository font copies (including commit `4937ce9`) with repository administrators. Package inspection found all ten OTF files independently accessible in both packages, so the technical requirement is not met. Ticket `539417` permits app use subject to the published terms; no separate license file is required, and internal sign-off does not waive those terms.
+- [ ] Define supported OS versions and architectures; install, launch, upgrade, and uninstall each package.
 - [ ] Publish artifacts, release notes, and a Git tag only after all release gates pass.
 
 See [the 1.0.0 release notes](releases/v1.0.0/RELEASE_NOTES.md) for the draft scope and blockers.
@@ -47,5 +48,5 @@ These ideas appear in the project plan but are outside the current release scope
 
 - Data is stored locally; cloud synchronization and collaboration are not implemented.
 - Minimum supported operating-system versions and package architectures have not been established.
-- The application uses MIT; Thmanyah Sans and Serif Display are bundled as Compose OTF font resources. Confirm packaging and distribution rights under the official font license before release; license and reference documents are retained under `resources/fonts/Thmanyah-Font-Family/`.
-- Release artifacts and installation tests are not present in the repository.
+- The application uses MIT; both inspected packages include its license. Thmanyah Sans and Serif Display remain directly extractable from both packages, so their distribution is blocked pending a compliant packaging change or other validated resolution and internal review.
+- MSI and DEB build artifacts exist in the build output but are unpublished; installation, launch, upgrade, and uninstall tests are incomplete. The current Ubuntu environment lacks JDK `25` and Docker is unavailable, preventing a fresh DEB rebuild.

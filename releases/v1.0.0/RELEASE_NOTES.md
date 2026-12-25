@@ -2,7 +2,7 @@
 
 **Status:** Draft; not approved or published.  
 **Release date:** TBD.  
-**Version source:** `appVersion=1.0.0` in `gradle.properties`; no Git release tag or distribution artifact was found.
+**Version source:** `appVersion=1.0.0` in `gradle.properties`; MSI and DEB build artifacts exist but are unpublished, and no Git release tag was found.
 
 ## Overview
 
@@ -22,14 +22,14 @@ Munazzim Meem Alef is an offline-first desktop workspace for personal tasks, ide
 - Windows installer: MSI.
 - Linux package: DEB.
 
-These package formats are configured in Gradle but have not been built, installed, or smoke-tested for this draft.
+MSI and DEB artifacts have been built and their contents inspected for this draft; neither has been installed or smoke-tested.
 
 ## Release Blockers
 
-- Tests and builds have not run because JDK `25` is unavailable in the current environment.
-- Thmanyah Sans and Serif Display OTF weights are bundled as Compose resources and used by the application. The email confirmation (ticket `539417`) permits app use subject to the [published font license](https://font.thmanyah.com/licenses); written confirmation that this binary packaging and distribution complies with the license's redistribution and extraction restrictions is still required. Do not imply Thmanyah's endorsement or affiliation.
-- The application MIT license is in `LICENSE`; third-party dependencies remain subject to their own licenses.
-- The Windows ICO structure was reviewed, and the DEB task now generates its PNG icon from that ICO; package-level visual validation remains. Supported OS versions and architectures are undefined; clean-install, launch, upgrade, and uninstall checks remain outstanding.
-- Commit `4937ce9` containing Thmanyah font binaries is present in `origin/main`. Review the current and historical font binaries with the rights holder and repository administrators before further repository or release distribution; do not rewrite history without that review.
+- Gradle `check` and `:shared:jvmTest` pass with JDK `25`; the MSI and DEB artifacts were built and inspected. A fresh DEB rebuild is currently blocked because the Ubuntu environment has no JDK and Docker is unavailable.
+- Thmanyah Sans and Serif Display are bundled as Compose resources. Both inspected packages expose all 10 OTF files directly in the `shared-jvm` JAR, so independent extraction is possible and the font-license packaging requirement is not met. The applicable version and repository-administrator review remain unresolved. Ticket `539417` permits app use subject to the [official online font license](https://font.thmanyah.com/licenses); no separate license file is required. Internal review does not waive the published terms. Do not distribute or imply Thmanyah's endorsement or affiliation.
+- The application MIT license is included in both app JARs, and the DEB includes its MIT copyright notice. Third-party dependency license compatibility and distribution obligations have not been fully reviewed and remain a release blocker.
+- The extracted MSI launcher contains a 32×32 icon, and the DEB contains the generated 256×256 PNG. Supported OS versions and architectures are undefined; installation, launch, upgrade, and uninstall checks remain outstanding. The Windows installation attempt was blocked by access restrictions, and Ubuntu installation requires interactive `sudo` authentication.
+- Commit `4937ce9` containing Thmanyah font binaries is present in `origin/main`. Review current and historical font binaries with repository administrators before further repository or release distribution; do not rewrite history without that review.
 
 Do not publish these notes or tag `v1.0.0` until the blockers above are resolved and the release requirements are verified.

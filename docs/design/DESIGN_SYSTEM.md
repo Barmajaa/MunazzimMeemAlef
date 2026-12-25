@@ -121,7 +121,7 @@ language.
 - Bold: 700
 - Black: 900
 
-Font use is based on Thmanyah's email response (ticket `539417`) and is subject to the [published font license](https://font.thmanyah.com/licenses). Because the font binaries are packaged as app resources, confirm that this distribution form complies with the license's redistribution and extraction restrictions before release. Do not imply Thmanyah's endorsement or affiliation.
+Font use is based on Thmanyah's email response (ticket `539417`) and is subject to the [published online font license](https://font.thmanyah.com/licenses); this URL is the license reference, and no separate license file is required. Before further distribution, a documented internal compliance review must identify the applicable version, review current and historical repository font copies with repository administrators, and verify that release packages do not permit independent font extraction or access. Internal review does not waive the published terms. Do not imply Thmanyah's endorsement or affiliation.
 
 ### 3.3 Typography Scale
 
