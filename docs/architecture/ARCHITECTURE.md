@@ -22,18 +22,25 @@ Principles**.
 
 ### 2.2 Architectural Layers
 
-The application consists of three main layers:
+The application consists of four main layers:
 
 1. **Presentation Layer:** Handles the user interface, presentation logic, and UI state.
-2. **Domain Layer:** Contains business logic, business rules, entities, and repository contracts.
-3. **Data Layer:** Handles data access, persistence, repository implementations, and data mapping.
+2. **Application Layer:** Coordinates application services, handles operation failures, and configures logging.
+3. **Domain Layer:** Contains business logic, business rules, entities, use cases, and repository contracts.
+4. **Data Layer:** Handles data access, persistence, repository implementations, and data mapping.
 
 ## 3. Architecture Diagram
 
 ```text
 ----------------------------------------
 |          Presentation Layer          |
-|       Compose UI + ViewModels        |
+|            Compose UI                |
+----------------------------------------
+                    |
+                    v
+----------------------------------------
+|          Application Layer            |
+| Services + Error Handling + Logging   |
 ----------------------------------------
                     |
                     v
@@ -54,15 +61,16 @@ The application consists of three main layers:
 The project consists of two primary Gradle modules:
 
 - `desktopApp`: Responsible for desktop application configuration, entry point, and platform-specific integration.
-- `shared`: Contains shared application functionality, including presentation, domain, and data layers.
+- `shared`: Contains shared application functionality, including presentation, application, domain, and data layers.
 
 Refer to [MODULES.md](MODULES.md) for detailed module responsibilities.
 
 ## 5. Architectural Layers
 
-The `shared` module contains three architectural layers:
+The `shared` module contains four architectural layers:
 
 - `presentation`
+- `application`
 - `domain`
 - `data`
 
@@ -70,25 +78,25 @@ Refer to [LAYERS.md](LAYERS.md) for detailed layer responsibilities and organiza
 
 ## 6. Dependency Rules
 
-1. The Presentation Layer may depend on the Domain Layer.
-2. The Data Layer may depend on the Domain Layer.
-3. The Domain Layer must not depend on the Presentation or Data Layers.
-4. The Presentation Layer must not directly access data sources.
-5. Repository interfaces belong to the Domain Layer, while their implementations belong to the Data Layer.
-6. Dependencies must point toward the Domain Layer.
-7. Cross-layer communication must follow defined interfaces and contracts.
+1. The Presentation Layer may depend on Application services and presentation-facing Domain types.
+2. The Application Layer may depend on the Domain Layer but not on Presentation or Data implementations.
+3. The Data Layer may depend on the Domain Layer.
+4. The Domain Layer must not depend on the Application, Presentation, or Data Layers.
+5. The Presentation Layer must not directly access repositories or data sources.
+6. Repository interfaces belong to the Domain Layer, while their implementations belong to the Data Layer.
+7. Dependencies must point toward the Domain Layer through defined interfaces and contracts.
 
 ## 7. Data Flow
 
 The application follows a unidirectional presentation flow:
 
 - User interactions are received by the UI.
-- The UI forwards actions to the ViewModel.
-- The ViewModel invokes the appropriate Use Case.
+- The UI invokes the matching Application service.
+- The service coordinates Domain Use Cases and applies operation-level error handling.
 - The Use Case executes business rules and communicates through repository interfaces.
 - Repository implementations retrieve or modify data through data sources.
-- Results are returned to the ViewModel.
-- The ViewModel updates the UI state.
+- Results are returned through the Application service.
+- The Presentation Layer updates the UI state.
 - The UI reacts to state changes.
 
 Refer to [DATA_FLOW.md](DATA_FLOW.md) for detailed data flow diagrams.
@@ -102,6 +110,7 @@ Refer to [DATA_FLOW.md](DATA_FLOW.md) for detailed data flow diagrams.
 - Prevent low-level technical exceptions from leaking into the Presentation Layer.
 - Provide meaningful and user-friendly error messages.
 - Log unexpected exceptions for debugging.
+- Preserve cancellation and expected domain errors while translating unexpected failures to typed application exceptions.
 
 ## 9. Logging Strategy
 
@@ -110,6 +119,7 @@ Refer to [DATA_FLOW.md](DATA_FLOW.md) for detailed data flow diagrams.
 - Keep logging independent of business logic.
 - Avoid logging sensitive information.
 - Include useful contextual information in log messages.
+- Keep exception messages and sensitive user data out of default console output.
 - Apply appropriate log retention and rotation policies if persistent logging is introduced.
 
 ## 10. Dependency Injection Strategy

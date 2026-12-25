@@ -36,12 +36,9 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.barmajaa.munazzimmeemalef.application.service.IdeaService
 import com.barmajaa.munazzimmeemalef.domain.model.Idea
 import com.barmajaa.munazzimmeemalef.domain.model.IdeaStatus
-import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
-import com.barmajaa.munazzimmeemalef.domain.usecase.CreateIdeaUseCase
-import com.barmajaa.munazzimmeemalef.domain.usecase.DeleteIdeaUseCase
-import com.barmajaa.munazzimmeemalef.domain.usecase.UpdateIdeaUseCase
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
@@ -67,7 +64,7 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 @Composable
-internal fun IdeasScreen(repository: IdeaRepository) {
+internal fun IdeasScreen(repository: IdeaService) {
     var ideas by remember { mutableStateOf(emptyList<Idea>()) }
     var isLoading by remember { mutableStateOf(true) }
     var isSaving by remember { mutableStateOf(false) }
@@ -84,10 +81,6 @@ internal fun IdeasScreen(repository: IdeaRepository) {
     var ideaToDelete by remember { mutableStateOf<Idea?>(null) }
     val shortcutFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
-    val createIdea = remember(repository) { CreateIdeaUseCase(repository) }
-    val updateIdea = remember(repository) { UpdateIdeaUseCase(repository) }
-    val deleteIdeaUseCase = remember(repository) { DeleteIdeaUseCase(repository) }
-
     fun refreshIdeas() {
         scope.launch {
             isLoading = true
@@ -109,7 +102,7 @@ internal fun IdeasScreen(repository: IdeaRepository) {
             operationSuccess = null
             try {
                 val isUpdate = ideas.any { it.id == idea.id }
-                if (isUpdate) updateIdea(idea) else createIdea(idea)
+                if (isUpdate) repository.update(idea) else repository.create(idea)
                 ideas = repository.getAll()
                 operationSuccess = if (isUpdate) "تم تحديث الفكرة." else "تمت إضافة الفكرة."
                 onSuccess()
@@ -127,7 +120,7 @@ internal fun IdeasScreen(repository: IdeaRepository) {
             operationError = null
             operationSuccess = null
             try {
-                deleteIdeaUseCase(idea.id)
+                repository.delete(idea.id)
                 ideas = repository.getAll()
                 if (selectedIdeaId == idea.id) selectedIdeaId = null
                 if (selectedCategory.equals(idea.category, ignoreCase = true) &&

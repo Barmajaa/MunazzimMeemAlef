@@ -36,16 +36,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.barmajaa.munazzimmeemalef.application.service.CompanyService
+import com.barmajaa.munazzimmeemalef.application.service.JobService
 import com.barmajaa.munazzimmeemalef.domain.model.Company
 import com.barmajaa.munazzimmeemalef.domain.model.Job
 import com.barmajaa.munazzimmeemalef.domain.model.JobStatus
-import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
-import com.barmajaa.munazzimmeemalef.domain.usecase.CreateCompanyUseCase
-import com.barmajaa.munazzimmeemalef.domain.usecase.CreateJobUseCase
-import com.barmajaa.munazzimmeemalef.domain.usecase.DeleteJobUseCase
-import com.barmajaa.munazzimmeemalef.domain.usecase.GetJobsUseCase
-import com.barmajaa.munazzimmeemalef.domain.usecase.UpdateJobUseCase
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateField
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
@@ -73,8 +68,8 @@ import kotlin.random.Random
 
 @Composable
 internal fun JobsScreen(
-    repository: JobRepository,
-    companyRepository: CompanyRepository,
+    repository: JobService,
+    companyRepository: CompanyService,
 ) {
     var jobs by remember { mutableStateOf(emptyList<Job>()) }
     var companies by remember { mutableStateOf(emptyList<Company>()) }
@@ -93,18 +88,12 @@ internal fun JobsScreen(
     var jobToDelete by remember { mutableStateOf<Job?>(null) }
     val shortcutFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
-    val getJobs = remember(repository) { GetJobsUseCase(repository) }
-    val createCompany = remember(companyRepository) { CreateCompanyUseCase(companyRepository) }
-    val createJob = remember(repository, companyRepository) { CreateJobUseCase(repository, companyRepository) }
-    val updateJobUseCase = remember(repository, companyRepository) { UpdateJobUseCase(repository, companyRepository) }
-    val deleteJobUseCase = remember(repository) { DeleteJobUseCase(repository) }
-
     fun refreshJobs() {
         scope.launch {
             isLoading = true
             loadError = null
             try {
-                jobs = getJobs()
+                jobs = repository.getAll()
                 companies = companyRepository.getAll()
             } catch (exception: Exception) {
                 loadError = "تعذّر تحميل الفرص المهنية. يُرجى المحاولة مجددًا."
@@ -135,13 +124,13 @@ internal fun JobsScreen(
                             createdAt = now,
                             updatedAt = now,
                         )
-                        createCompany(newCompany)
+                        companyRepository.create(newCompany)
                         newCompany
                     }
                 }
                 val jobWithCompany = job.copy(companyId = company?.id)
-                if (isUpdate) updateJobUseCase(jobWithCompany) else createJob(jobWithCompany)
-                jobs = getJobs()
+                if (isUpdate) repository.update(jobWithCompany) else repository.create(jobWithCompany)
+                jobs = repository.getAll()
                 companies = companyRepository.getAll()
                 operationSuccess = if (isUpdate) "تم تحديث الفرصة المهنية." else "تمت إضافة الفرصة المهنية."
                 onSuccess()
@@ -159,8 +148,8 @@ internal fun JobsScreen(
             operationError = null
             operationSuccess = null
             try {
-                deleteJobUseCase(job.id)
-                jobs = getJobs()
+                repository.delete(job.id)
+                jobs = repository.getAll()
                 if (selectedJobId == job.id) selectedJobId = null
                 jobToDelete = null
                 if (selectedCompanyId != null && jobs.none { it.companyId == selectedCompanyId }) {
@@ -182,7 +171,7 @@ internal fun JobsScreen(
             operationSuccess = null
             try {
                 val now = currentTimeMillis()
-                updateJobUseCase(
+                repository.update(
                     job.copy(
                         status = status,
                         appliedAt = job.appliedAt ?: if (status == JobStatus.SAVED) null else now,

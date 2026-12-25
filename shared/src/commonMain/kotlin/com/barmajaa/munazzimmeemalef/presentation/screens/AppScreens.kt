@@ -26,18 +26,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import com.barmajaa.munazzimmeemalef.application.ApplicationServices
 import com.barmajaa.munazzimmeemalef.domain.model.Task
 import com.barmajaa.munazzimmeemalef.domain.usecase.DashboardActivity
 import com.barmajaa.munazzimmeemalef.domain.usecase.DashboardEntityType
-import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.NotificationRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.ApplicationDataRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.TimeEntryRepository
 import com.barmajaa.munazzimmeemalef.domain.usecase.DashboardData
-import com.barmajaa.munazzimmeemalef.domain.usecase.GetDashboardDataUseCase
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
 import com.barmajaa.munazzimmeemalef.presentation.calendar.startOfLocalDay
@@ -56,13 +49,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 @Composable
 internal fun AppScreen(
     route: AppRoute,
-    taskRepository: TaskRepository,
-    ideaRepository: IdeaRepository,
-    jobRepository: JobRepository,
-    companyRepository: CompanyRepository,
-    timeEntryRepository: TimeEntryRepository,
-    notificationRepository: NotificationRepository,
-    applicationDataRepository: ApplicationDataRepository,
+    services: ApplicationServices,
     settings: Map<String, String>,
     settingsLoaded: Boolean,
     settingsError: Boolean,
@@ -80,32 +67,25 @@ internal fun AppScreen(
     ) {
         when (route) {
             AppRoute.Home -> HomeScreen(
-                taskRepository = taskRepository,
-                ideaRepository = ideaRepository,
-                jobRepository = jobRepository,
-                companyRepository = companyRepository,
-                timeEntryRepository = timeEntryRepository,
+                dashboardService = services.dashboard,
                 onNavigate = onNavigate,
             )
             AppRoute.Search -> GlobalSearchScreen(
-                taskRepository = taskRepository,
-                ideaRepository = ideaRepository,
-                jobRepository = jobRepository,
-                companyRepository = companyRepository,
+                searchService = services.search,
                 onNavigate = onNavigate,
             )
-            AppRoute.Tasks -> TasksScreen(repository = taskRepository, companyRepository = companyRepository)
-            AppRoute.Ideas -> IdeasScreen(repository = ideaRepository)
-            AppRoute.Jobs -> JobsScreen(repository = jobRepository, companyRepository = companyRepository)
-            AppRoute.Calendar -> HijriCalendarScreen(taskRepository = taskRepository, jobRepository = jobRepository)
+            AppRoute.Tasks -> TasksScreen(repository = services.tasks, companyRepository = services.companies)
+            AppRoute.Ideas -> IdeasScreen(repository = services.ideas)
+            AppRoute.Jobs -> JobsScreen(repository = services.jobs, companyRepository = services.companies)
+            AppRoute.Calendar -> HijriCalendarScreen(taskService = services.tasks, jobService = services.jobs)
             AppRoute.TimeManagement -> TimeManagementScreen(
-                timeEntryRepository = timeEntryRepository,
-                taskRepository = taskRepository,
+                timeTrackingService = services.timeTracking,
+                taskService = services.tasks,
                 onNavigateToTasks = { onNavigate(AppRoute.Tasks) },
             )
-            AppRoute.Notifications -> NotificationsScreen(repository = notificationRepository)
+            AppRoute.Notifications -> NotificationsScreen(repository = services.notifications)
             AppRoute.Settings -> SettingsScreen(
-                applicationDataRepository = applicationDataRepository,
+                settingsService = services.settings,
                 settings = settings,
                 settingsLoaded = settingsLoaded,
                 settingsError = settingsError,
@@ -121,22 +101,15 @@ internal fun AppScreen(
 
 @Composable
 private fun HomeScreen(
-    taskRepository: TaskRepository,
-    ideaRepository: IdeaRepository,
-    jobRepository: JobRepository,
-    companyRepository: CompanyRepository,
-    timeEntryRepository: TimeEntryRepository,
+    dashboardService: com.barmajaa.munazzimmeemalef.application.service.DashboardService,
     onNavigate: (AppRoute) -> Unit,
 ) {
     var dashboard by remember { mutableStateOf<DashboardData?>(null) }
-    val getDashboardData = remember(taskRepository, ideaRepository, jobRepository, companyRepository, timeEntryRepository) {
-        GetDashboardDataUseCase(taskRepository, ideaRepository, jobRepository, companyRepository, timeEntryRepository)
-    }
 
-    LaunchedEffect(getDashboardData) {
+    LaunchedEffect(dashboardService) {
         val now = currentTimeMillis()
         try {
-            dashboard = getDashboardData(now = now, startOfToday = startOfLocalDay(now))
+            dashboard = dashboardService.getData(now = now, startOfToday = startOfLocalDay(now))
         } catch (_: Exception) {
             dashboard = null
         }

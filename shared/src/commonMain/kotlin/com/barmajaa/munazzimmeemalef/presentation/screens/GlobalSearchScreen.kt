@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import com.barmajaa.munazzimmeemalef.application.service.SearchService
 import com.barmajaa.munazzimmeemalef.domain.model.Company
 import com.barmajaa.munazzimmeemalef.domain.model.Idea
 import com.barmajaa.munazzimmeemalef.domain.model.IdeaStatus
@@ -25,14 +26,9 @@ import com.barmajaa.munazzimmeemalef.domain.model.JobStatus
 import com.barmajaa.munazzimmeemalef.domain.model.Task
 import com.barmajaa.munazzimmeemalef.domain.model.TaskPriority
 import com.barmajaa.munazzimmeemalef.domain.model.TaskStatus
-import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.domain.usecase.CompanySearchCriteria
 import com.barmajaa.munazzimmeemalef.domain.usecase.IdeaSearchCriteria
 import com.barmajaa.munazzimmeemalef.domain.usecase.JobSearchCriteria
-import com.barmajaa.munazzimmeemalef.domain.usecase.SearchAndFilterUseCase
 import com.barmajaa.munazzimmeemalef.domain.usecase.TaskSearchCriteria
 import com.barmajaa.munazzimmeemalef.domain.usecase.TaskSortOrder as DomainTaskSortOrder
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
@@ -51,10 +47,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun GlobalSearchScreen(
-    taskRepository: TaskRepository,
-    ideaRepository: IdeaRepository,
-    jobRepository: JobRepository,
-    companyRepository: CompanyRepository,
+    searchService: SearchService,
     onNavigate: (AppRoute) -> Unit,
 ) {
     val isEnglish = LocalAppLanguage.current == AppLanguage.English
@@ -64,25 +57,21 @@ internal fun GlobalSearchScreen(
     var isLoading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
-    val search = remember(taskRepository, ideaRepository, jobRepository, companyRepository) {
-        SearchAndFilterUseCase(taskRepository, ideaRepository, jobRepository, companyRepository)
-    }
-
     fun loadResults() {
         scope.launch {
             isLoading = true
             loadError = null
             try {
-                val companies = search.companies(CompanySearchCriteria())
+                val companies = searchService.companies(CompanySearchCriteria())
                 val companyNames = companies.associate { it.id to it.name }
                 results = buildList {
-                    search.tasks(TaskSearchCriteria(sortBy = DomainTaskSortOrder.RecentlyUpdated)).forEach { task ->
+                    searchService.tasks(TaskSearchCriteria(sortBy = DomainTaskSortOrder.RecentlyUpdated)).forEach { task ->
                         add(task.toSearchResult(task.companyId?.let(companyNames::get), isEnglish))
                     }
-                    search.ideas(IdeaSearchCriteria()).forEach { idea ->
+                    searchService.ideas(IdeaSearchCriteria()).forEach { idea ->
                         add(idea.toSearchResult(isEnglish))
                     }
-                    search.jobs(JobSearchCriteria()).forEach { job ->
+                    searchService.jobs(JobSearchCriteria()).forEach { job ->
                         add(job.toSearchResult(job.companyId?.let(companyNames::get), isEnglish))
                     }
                     companies.forEach { company ->
@@ -97,7 +86,7 @@ internal fun GlobalSearchScreen(
         }
     }
 
-    LaunchedEffect(taskRepository, ideaRepository, jobRepository, companyRepository, isEnglish) {
+    LaunchedEffect(searchService, isEnglish) {
         loadResults()
     }
 

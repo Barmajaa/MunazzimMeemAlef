@@ -20,16 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.barmajaa.munazzimmeemalef.application.ApplicationServices
 import com.barmajaa.munazzimmeemalef.domain.model.AppSetting
 import com.barmajaa.munazzimmeemalef.domain.model.AppSettingKey
-import com.barmajaa.munazzimmeemalef.domain.repository.ApplicationDataRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.NotificationRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.SettingsRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.TimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTopBar
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import com.barmajaa.munazzimmeemalef.presentation.navigation.NavigationSidebar
@@ -45,14 +38,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun App(
-    taskRepository: TaskRepository,
-    ideaRepository: IdeaRepository,
-    jobRepository: JobRepository,
-    companyRepository: CompanyRepository,
-    timeEntryRepository: TimeEntryRepository,
-    notificationRepository: NotificationRepository,
-    settingsRepository: SettingsRepository,
-    applicationDataRepository: ApplicationDataRepository,
+    services: ApplicationServices,
     selectedRoute: AppRoute,
     onRouteSelected: (AppRoute) -> Unit,
     onLanguageChanged: (AppLanguage) -> Unit,
@@ -73,9 +59,9 @@ fun App(
         AppThemeMode.Dark -> true
     }
 
-    LaunchedEffect(settingsRepository) {
+    LaunchedEffect(services.settings) {
         try {
-            settings = settingsRepository.getAll().associate { it.key to it.value }
+            settings = services.settings.getAll().associate { it.key to it.value }
             onRouteSelected(AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty()))
             isSidebarCollapsed = settings[AppSettingKey.SidebarCollapsed].toBoolean()
         } catch (exception: Exception) {
@@ -95,7 +81,7 @@ fun App(
         if (key == AppSettingKey.SidebarCollapsed) isSidebarCollapsed = value.toBoolean()
         scope.launch {
             try {
-                settingsRepository.save(AppSetting(key, value, currentTimeMillis()))
+                services.settings.save(AppSetting(key, value, currentTimeMillis()))
                 settingsSaveFailed = false
             } catch (exception: Exception) {
                 settingsSaveFailed = true
@@ -104,7 +90,7 @@ fun App(
     }
 
     suspend fun reloadSettings() {
-        settings = settingsRepository.getAll().associate { it.key to it.value }
+        settings = services.settings.getAll().associate { it.key to it.value }
         onRouteSelected(AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty()))
         isSidebarCollapsed = settings[AppSettingKey.SidebarCollapsed].toBoolean()
         settingsLoadFailed = false
@@ -155,13 +141,7 @@ fun App(
                         ) {
                             AppScreen(
                                 route = selectedRoute,
-                                taskRepository = taskRepository,
-                                ideaRepository = ideaRepository,
-                                jobRepository = jobRepository,
-                                companyRepository = companyRepository,
-                                timeEntryRepository = timeEntryRepository,
-                                notificationRepository = notificationRepository,
-                                applicationDataRepository = applicationDataRepository,
+                                services = services,
                                 settings = settings,
                                 settingsLoaded = settingsLoaded,
                                 settingsError = settingsLoadFailed || settingsSaveFailed,

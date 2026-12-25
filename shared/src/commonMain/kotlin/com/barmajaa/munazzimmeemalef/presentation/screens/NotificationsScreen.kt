@@ -16,8 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import com.barmajaa.munazzimmeemalef.application.service.NotificationService
 import com.barmajaa.munazzimmeemalef.domain.model.Notification
-import com.barmajaa.munazzimmeemalef.domain.repository.NotificationRepository
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
@@ -34,7 +34,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun NotificationsScreen(repository: NotificationRepository) {
+internal fun NotificationsScreen(repository: NotificationService) {
     var notifications by remember { mutableStateOf(emptyList<Notification>()) }
     var isLoading by remember { mutableStateOf(true) }
     var isSaving by remember { mutableStateOf(false) }
@@ -81,9 +81,7 @@ internal fun NotificationsScreen(repository: NotificationRepository) {
             operationError = null
             operationSuccess = null
             try {
-                notifications.filter { it.readAt == null }.forEach { notification ->
-                    repository.markAsRead(notification.id, maxOf(currentTimeMillis(), notification.createdAt))
-                }
+                repository.markAllAsRead(currentTimeMillis())
                 notifications = repository.getAll()
                 operationSuccess = "تم تحديد الإشعارات كمقروءة."
             } catch (exception: Exception) {

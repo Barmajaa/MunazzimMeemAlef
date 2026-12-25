@@ -40,6 +40,7 @@ MunazzimMeemAlef/
 **Responsibilities:**
 
 - Presentation Layer.
+- Application Layer and application services.
 - Domain Layer.
 - Data Layer.
 - Shared UI components.
@@ -77,6 +78,7 @@ shared/
     └── commonMain/
         └── kotlin/
             └── com/barmajaa/munazzimmeemalef/
+                ├── application/
                 ├── data/
                 ├── domain/
                 ├── platform/

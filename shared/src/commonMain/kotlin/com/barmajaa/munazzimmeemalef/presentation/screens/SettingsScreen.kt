@@ -22,9 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import com.barmajaa.munazzimmeemalef.application.service.SettingsService
 import com.barmajaa.munazzimmeemalef.domain.model.AppSettingKey
 import com.barmajaa.munazzimmeemalef.domain.model.ApplicationDataSummary
-import com.barmajaa.munazzimmeemalef.domain.repository.ApplicationDataRepository
 import com.barmajaa.munazzimmeemalef.platform.exportDatabaseBackup
 import com.barmajaa.munazzimmeemalef.platform.restoreDatabaseBackup
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
@@ -45,7 +45,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 internal fun SettingsScreen(
-    applicationDataRepository: ApplicationDataRepository,
+    settingsService: SettingsService,
     settings: Map<String, String>,
     settingsLoaded: Boolean,
     settingsError: Boolean,
@@ -67,7 +67,7 @@ internal fun SettingsScreen(
 
     suspend fun refreshDataSummary() {
         try {
-            dataSummary = applicationDataRepository.getSummary()
+            dataSummary = settingsService.getDataSummary()
             dataSummaryError = false
         } catch (cancellation: CancellationException) {
             throw cancellation
@@ -76,7 +76,7 @@ internal fun SettingsScreen(
         }
     }
 
-    LaunchedEffect(applicationDataRepository) {
+    LaunchedEffect(settingsService) {
         refreshDataSummary()
     }
 
@@ -286,7 +286,7 @@ internal fun SettingsScreen(
                 isManagingData = true
                 dataOperationMessage = null
                 try {
-                    applicationDataRepository.clearAll()
+                    settingsService.clearUserData()
                     refreshDataSummary()
                     dataOperationMessage = if (isEnglish) "App content cleared." else "تم مسح محتوى التطبيق."
                 } catch (cancellation: CancellationException) {

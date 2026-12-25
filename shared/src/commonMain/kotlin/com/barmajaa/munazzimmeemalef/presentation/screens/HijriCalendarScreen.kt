@@ -19,10 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import com.barmajaa.munazzimmeemalef.application.service.JobService
+import com.barmajaa.munazzimmeemalef.application.service.TaskService
 import com.barmajaa.munazzimmeemalef.domain.model.Job
 import com.barmajaa.munazzimmeemalef.domain.model.Task
-import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
-import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HIJRI_MONTH_NAMES
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HIJRI_MONTH_NAMES_ENGLISH
@@ -56,8 +56,8 @@ private data class HijriYearMonth(
 
 @Composable
 internal fun HijriCalendarScreen(
-    taskRepository: TaskRepository,
-    jobRepository: JobRepository,
+    taskService: TaskService,
+    jobService: JobService,
 ) {
     val isEnglish = LocalAppLanguage.current == AppLanguage.English
     var tasks by remember { mutableStateOf(emptyList<Task>()) }
@@ -70,12 +70,12 @@ internal fun HijriCalendarScreen(
     var displayedMonth by remember(today) { mutableStateOf(HijriYearMonth(today.year, today.month)) }
     var selectedDateMillis by remember(todayMillis) { mutableStateOf(todayMillis) }
 
-    LaunchedEffect(taskRepository, jobRepository, refreshRequest) {
+    LaunchedEffect(taskService, jobService, refreshRequest) {
         isLoading = true
         loadError = false
         try {
-            tasks = taskRepository.getAll()
-            jobs = jobRepository.getAll()
+            tasks = taskService.getAll()
+            jobs = jobService.getAll()
         } catch (_: Exception) {
             loadError = true
         } finally {

@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.barmajaa.munazzimmeemalef.application.ApplicationServices
 import com.barmajaa.munazzimmeemalef.data.database.DatabaseManager
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightCompanyRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightIdeaRepository
@@ -45,6 +46,18 @@ fun main() {
         val settingsRepository = remember { SqlDelightSettingsRepository(databaseManager.database) }
         val applicationDataRepository = remember { SqlDelightApplicationDataRepository(databaseManager.database) }
         val timeEntryRepository = remember { SqlDelightTimeEntryRepository(databaseManager.database) }
+        val services = remember {
+            ApplicationServices(
+                taskRepository = taskRepository,
+                ideaRepository = ideaRepository,
+                jobRepository = jobRepository,
+                companyRepository = companyRepository,
+                timeEntryRepository = timeEntryRepository,
+                notificationRepository = notificationRepository,
+                settingsRepository = settingsRepository,
+                applicationDataRepository = applicationDataRepository,
+            )
+        }
         val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
         var selectedRoute by remember { mutableStateOf(AppRoute.Home) }
         var windowTitle by remember { mutableStateOf(AppLanguage.Arabic.appName) }
@@ -89,14 +102,7 @@ fun main() {
             },
         ) {
             App(
-                taskRepository = taskRepository,
-                ideaRepository = ideaRepository,
-                jobRepository = jobRepository,
-                companyRepository = companyRepository,
-                timeEntryRepository = timeEntryRepository,
-                notificationRepository = notificationRepository,
-                settingsRepository = settingsRepository,
-                applicationDataRepository = applicationDataRepository,
+                services = services,
                 selectedRoute = selectedRoute,
                 onRouteSelected = { selectedRoute = it },
                 onLanguageChanged = { windowTitle = it.appName },

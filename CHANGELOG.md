@@ -11,7 +11,8 @@ Changes that have been made but are not yet included in a released version.
 
 ### Added
 
-- [New feature]
+- Application services for tasks, ideas, jobs, companies, time tracking, notifications, and settings.
+- Centralized typed error handling and injectable leveled logging for application operations.
 
 ### Changed
 

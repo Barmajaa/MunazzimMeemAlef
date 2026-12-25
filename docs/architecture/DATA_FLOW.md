@@ -23,7 +23,7 @@ The standard data flow is:
            |
            v
 ------------------------
-|      ViewModel       |
+| Application Service  |
 ------------------------
            |
            v
@@ -58,14 +58,14 @@ The standard data flow is:
 
 When retrieving data:
 
-1. The UI requests an operation through the ViewModel.
-2. The ViewModel invokes the appropriate Use Case.
+1. The UI invokes the matching Application service.
+2. The service coordinates the appropriate Use Case.
 3. The Use Case calls the repository interface.
 4. The repository implementation retrieves data from the appropriate data source.
 5. The data source returns the requested data.
 6. The repository maps the data into domain models.
-7. The Use Case returns the result.
-8. The ViewModel updates the UI state.
+7. The Use Case returns the result through the service.
+8. The Presentation Layer updates the UI state.
 9. The UI displays the updated information.
 
 ## 4. Write Operations
@@ -73,13 +73,13 @@ When retrieving data:
 When creating, updating, or deleting data:
 
 1. The UI receives a user action.
-2. The action is forwarded to the ViewModel.
-3. The ViewModel invokes the appropriate Use Case.
+2. The Presentation Layer calls the matching Application service.
+3. The service invokes the appropriate Use Case.
 4. The Use Case applies the required business rules.
 5. The repository interface is invoked.
 6. The repository implementation performs the requested operation through the data source.
-7. The operation result is returned.
-8. The ViewModel updates the UI state.
+7. The result or a typed failure is returned through the service.
+8. The Presentation Layer updates the UI state.
 9. The UI reflects the result.
 
 ## 5. UI State Management
@@ -111,6 +111,7 @@ Errors should be handled at the appropriate layer:
 
 - Data Layer: Handles storage and data access failures.
 - Domain Layer: Represents business-related failures.
+- Application Layer: Preserves domain failures, logs unexpected failures, and wraps low-level exceptions.
 - Presentation Layer: Converts operation results into appropriate UI states and messages.
 
 Low-level exceptions should not be exposed directly to the UI.
@@ -118,7 +119,7 @@ Low-level exceptions should not be exposed directly to the UI.
 ## 8. Data Flow Principles
 
 1. The UI must not directly access data sources.
-2. ViewModels must not contain business rules.
+2. Presentation components must not contain business rules or access repositories.
 3. Use Cases must not depend on UI components.
 4. Repository interfaces must be defined independently of their implementations.
 5. Data transformation must occur at clear architectural boundaries.

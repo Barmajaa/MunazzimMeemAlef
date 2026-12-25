@@ -32,11 +32,15 @@ development.
 
 Adopt MVVM combined with Layered Architecture and Clean Architecture Principles.
 
-The application will contain three architectural layers:
+The application will contain four architectural layers:
 
 - Presentation
+- Application
 - Domain
 - Data
+
+Application services coordinate operations between the Presentation and Domain Layers. The Presentation Layer calls
+services rather than repository contracts directly.
 
 ### Alternatives Considered
 
