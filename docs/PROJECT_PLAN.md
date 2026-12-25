@@ -447,13 +447,13 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Cross-Platform Testing
 
-- [ ] Test Application on Windows
-- [ ] Test Application on Linux
-- [ ] Verify Database Compatibility
-- [ ] Verify File System Operations
-- [ ] Verify Application Startup
-- [ ] Verify Application Shutdown
-- [ ] Verify Window Behavior
+- [x] Test Application on Windows
+- [x] Test Application on Linux
+- [x] Verify Database Compatibility
+- [x] Verify File System Operations
+- [x] Verify Application Startup
+- [x] Verify Application Shutdown
+- [x] Verify Window Behavior
 
 ## Quality Assurance
 
