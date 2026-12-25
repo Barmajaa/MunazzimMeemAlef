@@ -66,6 +66,7 @@ Additional project documentation is available in the `docs/` directory.
 - [Design](docs/design/)
 - [Architecture](docs/architecture/)
 - [Database](docs/database/)
+- [Database schema (Mermaid)](DATABASE_SCHEMA.md)
 - [Testing](docs/testing/)
 - [Release](docs/release/)
 - [Decisions](docs/decisions/)
