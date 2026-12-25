@@ -119,6 +119,7 @@ class BusinessUseCasesTest {
         assertIs<DomainException.EntityNotFound>(
             captureException { updateCompany(secondCompany.copy(id = "missing")) },
         )
+        Unit
     }
 
     @Test
@@ -148,6 +149,7 @@ class BusinessUseCasesTest {
         assertIs<DomainException.EntityNotFound>(
             captureException { updateJob(job.copy(companyId = "missing")) },
         )
+        Unit
     }
 
     @Test

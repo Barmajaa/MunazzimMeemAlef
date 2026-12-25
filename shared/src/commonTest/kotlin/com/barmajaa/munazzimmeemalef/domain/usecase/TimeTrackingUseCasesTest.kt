@@ -68,6 +68,7 @@ class TimeTrackingUseCasesTest {
         delete(firstEntry.id)
         assertTrue(get().isEmpty())
         assertIs<DomainException.EntityNotFound>(captureException { delete(firstEntry.id) })
+        Unit
     }
 
     private suspend fun captureException(block: suspend () -> Any?): Throwable? = try {

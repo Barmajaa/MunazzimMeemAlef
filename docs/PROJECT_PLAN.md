@@ -437,13 +437,13 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## UI Testing
 
-- [ ] Test Application Navigation
-- [ ] Test Forms and Validation
-- [ ] Test Dialogs
-- [ ] Test Search and Filtering
-- [ ] Test Theme Switching
-- [ ] Test Responsive Layouts
-- [ ] Test Keyboard Shortcuts
+- [x] Test Application Navigation
+- [x] Test Forms and Validation
+- [x] Test Dialogs
+- [x] Test Search and Filtering
+- [x] Test Theme Switching
+- [x] Test Responsive Layouts
+- [x] Test Keyboard Shortcuts
 
 ## Cross-Platform Testing
 
