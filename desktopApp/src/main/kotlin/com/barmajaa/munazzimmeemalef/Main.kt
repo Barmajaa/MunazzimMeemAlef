@@ -27,17 +27,13 @@ import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.App
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
-import com.barmajaa.munazzimmeemalef.resources.Res
-import com.barmajaa.munazzimmeemalef.resources.app_name
-import org.jetbrains.compose.resources.stringResource
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import java.io.ByteArrayInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.util.Locale
 import javax.imageio.ImageIO
 
 fun main() {
-    Locale.setDefault(Locale.forLanguageTag("ar"))
     application {
         val appIcon = remember { loadAppIcon() }
         val databaseManager = remember { DatabaseManager() }
@@ -51,6 +47,7 @@ fun main() {
         val timeEntryRepository = remember { SqlDelightTimeEntryRepository(databaseManager.database) }
         val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
         var selectedRoute by remember { mutableStateOf(AppRoute.Home) }
+        var windowTitle by remember { mutableStateOf(AppLanguage.Arabic.appName) }
         Window(
             state = windowState,
             onCloseRequest = {
@@ -59,7 +56,7 @@ fun main() {
             },
             icon = appIcon,
             resizable = true,
-            title = stringResource(Res.string.app_name),
+            title = windowTitle,
             onPreviewKeyEvent = { event ->
                 if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) {
                     false
@@ -102,6 +99,7 @@ fun main() {
                 applicationDataRepository = applicationDataRepository,
                 selectedRoute = selectedRoute,
                 onRouteSelected = { selectedRoute = it },
+                onLanguageChanged = { windowTitle = it.appName },
             )
         }
     }

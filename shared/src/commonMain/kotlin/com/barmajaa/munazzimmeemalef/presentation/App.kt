@@ -55,6 +55,7 @@ fun App(
     applicationDataRepository: ApplicationDataRepository,
     selectedRoute: AppRoute,
     onRouteSelected: (AppRoute) -> Unit,
+    onLanguageChanged: (AppLanguage) -> Unit,
 ) {
     var settings by remember { mutableStateOf(emptyMap<String, String>()) }
     var settingsLoaded by remember { mutableStateOf(false) }
@@ -86,6 +87,7 @@ fun App(
 
     LaunchedEffect(language) {
         setPlatformLocale(language.localeTag)
+        onLanguageChanged(language)
     }
 
     fun updateSetting(key: String, value: String) {

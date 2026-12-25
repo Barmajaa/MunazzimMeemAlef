@@ -14,7 +14,6 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,6 +34,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppThemeMode
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 
 @Composable
 internal fun AppScreen(

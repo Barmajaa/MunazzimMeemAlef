@@ -3,9 +3,9 @@ package com.barmajaa.munazzimmeemalef.presentation.components
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 
 @Composable
 fun AppTabs(

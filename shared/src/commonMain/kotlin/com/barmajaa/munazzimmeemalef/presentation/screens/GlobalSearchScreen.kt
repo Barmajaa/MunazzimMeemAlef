@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +37,10 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppTabs
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import kotlinx.coroutines.launch
 
 @Composable
@@ -49,6 +51,7 @@ internal fun GlobalSearchScreen(
     companyRepository: CompanyRepository,
     onNavigate: (AppRoute) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     var results by remember { mutableStateOf(emptyList<GlobalSearchResult>()) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedType by remember { mutableStateOf(SearchResultType.All) }
@@ -65,13 +68,13 @@ internal fun GlobalSearchScreen(
                 val companyNames = companies.associate { it.id to it.name }
                 results = buildList {
                     taskRepository.getAll().forEach { task ->
-                        add(task.toSearchResult(task.companyId?.let(companyNames::get)))
+                        add(task.toSearchResult(task.companyId?.let(companyNames::get), isEnglish))
                     }
                     ideaRepository.getAll().forEach { idea ->
-                        add(idea.toSearchResult())
+                        add(idea.toSearchResult(isEnglish))
                     }
                     jobRepository.getAll().forEach { job ->
-                        add(job.toSearchResult(job.companyId?.let(companyNames::get)))
+                        add(job.toSearchResult(job.companyId?.let(companyNames::get), isEnglish))
                     }
                     companies.forEach { company ->
                         add(company.toSearchResult())
@@ -85,7 +88,7 @@ internal fun GlobalSearchScreen(
         }
     }
 
-    LaunchedEffect(taskRepository, ideaRepository, jobRepository, companyRepository) {
+    LaunchedEffect(taskRepository, ideaRepository, jobRepository, companyRepository, isEnglish) {
         loadResults()
     }
 
@@ -146,7 +149,7 @@ internal fun GlobalSearchScreen(
             )
             Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                 visibleResults.forEach { result ->
-                    SearchResultCard(result = result, onNavigate = onNavigate)
+                    SearchResultCard(result = result, isEnglish = isEnglish, onNavigate = onNavigate)
                 }
             }
         }
@@ -156,6 +159,7 @@ internal fun GlobalSearchScreen(
 @Composable
 private fun SearchResultCard(
     result: GlobalSearchResult,
+    isEnglish: Boolean,
     onNavigate: (AppRoute) -> Unit,
 ) {
     AppCard {
@@ -174,12 +178,14 @@ private fun SearchResultCard(
                 text = result.title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
+                localized = false,
             )
             if (result.subtitle.isNotBlank()) {
                 Text(
                     text = result.subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    localized = false,
                 )
             }
             Row(
@@ -188,40 +194,43 @@ private fun SearchResultCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = { onNavigate(result.route) }) {
-                    Text(text = "فتح في ${result.route.title}")
+                    Text(
+                        text = "${if (isEnglish) "Open in" else "فتح في"} ${result.route.displayTitle(isEnglish)}",
+                        localized = false,
+                    )
                 }
             }
         }
     }
 }
 
-private fun Task.toSearchResult(companyName: String?): GlobalSearchResult = GlobalSearchResult(
+private fun Task.toSearchResult(companyName: String?, isEnglish: Boolean): GlobalSearchResult = GlobalSearchResult(
     id = id,
     type = SearchResultType.Task,
     title = title,
     subtitle = description?.takeIf(String::isNotBlank)
-        ?: listOfNotNull(category, status.searchLabel(), priority.searchLabel()).joinToString(" · "),
-    searchableText = searchableText(title, description, category, companyName, status.searchLabel(), priority.searchLabel()),
+        ?: listOfNotNull(category, status.searchLabel(isEnglish), priority.searchLabel(isEnglish)).joinToString(" · "),
+    searchableText = searchableText(title, description, category, companyName, status.searchLabel(isEnglish), priority.searchLabel(isEnglish)),
     route = AppRoute.Tasks,
     updatedAt = updatedAt,
 )
 
-private fun Idea.toSearchResult(): GlobalSearchResult = GlobalSearchResult(
+private fun Idea.toSearchResult(isEnglish: Boolean): GlobalSearchResult = GlobalSearchResult(
     id = id,
     type = SearchResultType.Idea,
     title = title,
-    subtitle = description?.takeIf(String::isNotBlank) ?: listOfNotNull(category, status.searchLabel()).joinToString(" · "),
-    searchableText = searchableText(title, description, category, status.searchLabel()),
+    subtitle = description?.takeIf(String::isNotBlank) ?: listOfNotNull(category, status.searchLabel(isEnglish)).joinToString(" · "),
+    searchableText = searchableText(title, description, category, status.searchLabel(isEnglish)),
     route = AppRoute.Ideas,
     updatedAt = updatedAt,
 )
 
-private fun Job.toSearchResult(companyName: String?): GlobalSearchResult = GlobalSearchResult(
+private fun Job.toSearchResult(companyName: String?, isEnglish: Boolean): GlobalSearchResult = GlobalSearchResult(
     id = id,
     type = SearchResultType.Job,
     title = title,
-    subtitle = listOfNotNull(companyName, location, status.searchLabel()).joinToString(" · "),
-    searchableText = searchableText(title, description, companyName, location, postingUrl, status.searchLabel()),
+    subtitle = listOfNotNull(companyName, location, status.searchLabel(isEnglish)).joinToString(" · "),
+    searchableText = searchableText(title, description, companyName, location, postingUrl, status.searchLabel(isEnglish)),
     route = AppRoute.Jobs,
     updatedAt = updatedAt,
 )
@@ -238,32 +247,32 @@ private fun Company.toSearchResult(): GlobalSearchResult = GlobalSearchResult(
 
 private fun searchableText(vararg values: String?): String = values.filterNotNull().joinToString(" ")
 
-private fun TaskStatus.searchLabel(): String = when (this) {
-    TaskStatus.TODO -> "قيد الانتظار"
-    TaskStatus.IN_PROGRESS -> "قيد التنفيذ"
-    TaskStatus.DONE -> "مكتملة"
-    TaskStatus.CANCELLED -> "ملغاة"
+private fun TaskStatus.searchLabel(isEnglish: Boolean): String = when (this) {
+    TaskStatus.TODO -> if (isEnglish) "To do" else "قيد الانتظار"
+    TaskStatus.IN_PROGRESS -> if (isEnglish) "In progress" else "قيد التنفيذ"
+    TaskStatus.DONE -> if (isEnglish) "Completed" else "مكتملة"
+    TaskStatus.CANCELLED -> if (isEnglish) "Cancelled" else "ملغاة"
 }
 
-private fun TaskPriority.searchLabel(): String = when (this) {
-    TaskPriority.LOW -> "منخفضة"
-    TaskPriority.MEDIUM -> "متوسطة"
-    TaskPriority.HIGH -> "عالية"
-    TaskPriority.URGENT -> "عاجلة"
+private fun TaskPriority.searchLabel(isEnglish: Boolean): String = when (this) {
+    TaskPriority.LOW -> if (isEnglish) "Low" else "منخفضة"
+    TaskPriority.MEDIUM -> if (isEnglish) "Medium" else "متوسطة"
+    TaskPriority.HIGH -> if (isEnglish) "High" else "عالية"
+    TaskPriority.URGENT -> if (isEnglish) "Urgent" else "عاجلة"
 }
 
-private fun IdeaStatus.searchLabel(): String = when (this) {
-    IdeaStatus.CAPTURED -> "مدوّنة"
-    IdeaStatus.EXPLORING -> "قيد الاستكشاف"
-    IdeaStatus.ACTIONABLE -> "قابلة للتنفيذ"
-    IdeaStatus.ARCHIVED -> "مؤرشفة"
+private fun IdeaStatus.searchLabel(isEnglish: Boolean): String = when (this) {
+    IdeaStatus.CAPTURED -> if (isEnglish) "Captured" else "مدوّنة"
+    IdeaStatus.EXPLORING -> if (isEnglish) "Exploring" else "قيد الاستكشاف"
+    IdeaStatus.ACTIONABLE -> if (isEnglish) "Actionable" else "قابلة للتنفيذ"
+    IdeaStatus.ARCHIVED -> if (isEnglish) "Archived" else "مؤرشفة"
 }
 
-private fun JobStatus.searchLabel(): String = when (this) {
-    JobStatus.SAVED -> "محفوظة"
-    JobStatus.APPLIED -> "تم التقديم"
-    JobStatus.INTERVIEWING -> "مقابلة"
-    JobStatus.OFFER -> "عرض وظيفي"
-    JobStatus.REJECTED -> "مرفوضة"
-    JobStatus.WITHDRAWN -> "منسحبة"
+private fun JobStatus.searchLabel(isEnglish: Boolean): String = when (this) {
+    JobStatus.SAVED -> if (isEnglish) "Saved" else "محفوظة"
+    JobStatus.APPLIED -> if (isEnglish) "Applied" else "تم التقديم"
+    JobStatus.INTERVIEWING -> if (isEnglish) "Interviewing" else "مقابلة"
+    JobStatus.OFFER -> if (isEnglish) "Offer" else "عرض وظيفي"
+    JobStatus.REJECTED -> if (isEnglish) "Rejected" else "مرفوضة"
+    JobStatus.WITHDRAWN -> if (isEnglish) "Withdrawn" else "منسحبة"
 }

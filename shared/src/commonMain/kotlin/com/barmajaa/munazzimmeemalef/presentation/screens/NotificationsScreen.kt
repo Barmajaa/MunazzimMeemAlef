@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import kotlinx.coroutines.launch
 
 @Composable
@@ -186,6 +186,7 @@ private fun NotificationCard(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
+                    localized = false,
                 )
                 Text(
                     text = if (isRead) "مقروء" else "جديد",
@@ -193,7 +194,7 @@ private fun NotificationCard(
                     color = if (isRead) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
                 )
             }
-            Text(text = notification.message, style = MaterialTheme.typography.bodyMedium)
+            Text(text = notification.message, style = MaterialTheme.typography.bodyMedium, localized = false)
             HijriDateText(
                 timestamp = notification.createdAt,
                 prefix = "تاريخ الإشعار:",

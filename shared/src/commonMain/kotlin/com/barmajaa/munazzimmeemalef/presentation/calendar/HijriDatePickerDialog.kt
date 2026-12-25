@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,7 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 
 private data class HijriYearMonth(
     val year: Int,
@@ -40,7 +42,9 @@ internal fun HijriDatePickerDialog(
         mutableStateOf(HijriYearMonth(initialDate.year, initialDate.month))
     }
     var selectedDateMillis by remember(initialSelectedDateMillis) { mutableStateOf(initialSelectedDateMillis) }
-    val monthName = HIJRI_MONTH_NAMES[displayedMonth.month - 1]
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
+    val monthNames = if (isEnglish) HIJRI_MONTH_NAMES_ENGLISH else HIJRI_MONTH_NAMES
+    val monthName = monthNames[displayedMonth.month - 1]
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -69,7 +73,7 @@ internal fun HijriDatePickerDialog(
                         Text("السابق", style = MaterialTheme.typography.labelMedium)
                     }
                     Text(
-                        text = "$monthName ${displayedMonth.year.toArabicIndicDigits()} هـ",
+                        text = "$monthName ${displayedMonth.year.toDisplayDigits(isEnglish)}${if (isEnglish) " AH" else " هـ"}",
                         style = MaterialTheme.typography.titleSmall,
                         textAlign = TextAlign.Center,
                     )

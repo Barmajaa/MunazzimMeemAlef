@@ -14,16 +14,17 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 
 enum class AppButtonVariant {
     Primary,
@@ -128,6 +129,7 @@ fun AppIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val renderedDescription = localizedAppText(contentDescription, LocalAppLanguage.current)
     IconButton(
         onClick = onClick,
         modifier = modifier.size(AppDimensions.controlSize),
@@ -135,7 +137,7 @@ fun AppIconButton(
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = contentDescription,
+            contentDescription = renderedDescription,
             modifier = Modifier.size(AppDimensions.smallIconSize),
         )
     }
@@ -148,12 +150,13 @@ fun AppFloatingActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val renderedDescription = localizedAppText(contentDescription, LocalAppLanguage.current)
     FloatingActionButton(
         onClick = onClick,
         modifier = modifier,
         containerColor = LocalAppColors.current.primaryAction,
         contentColor = LocalAppColors.current.onPrimaryAction,
     ) {
-        Icon(imageVector = icon, contentDescription = contentDescription)
+        Icon(imageVector = icon, contentDescription = renderedDescription)
     }
 }

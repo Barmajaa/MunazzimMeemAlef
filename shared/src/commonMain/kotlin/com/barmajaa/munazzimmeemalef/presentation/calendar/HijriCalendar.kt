@@ -32,23 +32,25 @@ internal fun startOfHijriDay(timestamp: Long): Long = timestamp / MILLIS_PER_DAY
 private const val LTR_ISOLATE_START = '\u2066'
 private const val DIRECTIONAL_ISOLATE_END = '\u2069'
 
-internal fun hijriDateDisplayParts(timestamp: Long): List<String> {
+internal fun hijriDateDisplayParts(timestamp: Long, isEnglish: Boolean = false): List<String> {
     val date = hijriDateForTimestamp(timestamp)
     return listOf(
-        date.day.toArabicIndicDigits().padStart(2, '٠'),
-        date.month.toArabicIndicDigits().padStart(2, '٠'),
-        date.year.toArabicIndicDigits().padStart(4, '٠'),
+        date.day.toDisplayDigits(isEnglish).padStart(2, if (isEnglish) '0' else '٠'),
+        date.month.toDisplayDigits(isEnglish).padStart(2, if (isEnglish) '0' else '٠'),
+        date.year.toDisplayDigits(isEnglish).padStart(4, if (isEnglish) '0' else '٠'),
     )
 }
 
-internal fun formatHijriDate(timestamp: Long): String {
-    return "$LTR_ISOLATE_START${hijriDateDisplayParts(timestamp).joinToString("-")} هـ$DIRECTIONAL_ISOLATE_END"
+internal fun formatHijriDate(timestamp: Long, isEnglish: Boolean = false): String {
+    val calendarSuffix = if (isEnglish) " AH" else " هـ"
+    return "$LTR_ISOLATE_START${hijriDateDisplayParts(timestamp, isEnglish).joinToString("-")}$calendarSuffix$DIRECTIONAL_ISOLATE_END"
 }
 
 internal fun parseHijriDate(value: String): Long? {
     val normalized = value.trim()
         .filterNot { it == LTR_ISOLATE_START || it == DIRECTIONAL_ISOLATE_END }
         .removeSuffix("هـ")
+        .removeSuffix("AH")
         .trim()
         .map(Char::toWesternDigit)
         .joinToString("")
@@ -78,6 +80,12 @@ internal fun Int.toArabicIndicDigits(): String = toString().map { digit ->
     if (digit in '0'..'9') '٠' + (digit - '0') else digit
 }.joinToString("")
 
+internal fun Int.toDisplayDigits(isEnglish: Boolean): String = if (isEnglish) toString() else toArabicIndicDigits()
+
+internal fun Long.toDisplayDigits(isEnglish: Boolean): String = if (isEnglish) toString() else toString().map { digit ->
+    if (digit in '0'..'9') '٠' + (digit - '0') else digit
+}.joinToString("")
+
 internal fun Char.toWesternDigit(): Char = when (this) {
     in '٠'..'٩' -> '0' + (this - '٠')
     in '۰'..'۹' -> '0' + (this - '۰')
@@ -97,4 +105,19 @@ internal val HIJRI_MONTH_NAMES = listOf(
     "شوال",
     "ذو القعدة",
     "ذو الحجة",
+)
+
+internal val HIJRI_MONTH_NAMES_ENGLISH = listOf(
+    "Muharram",
+    "Safar",
+    "Rabi' al-Awwal",
+    "Rabi' al-Thani",
+    "Jumada al-Awwal",
+    "Jumada al-Thani",
+    "Rajab",
+    "Sha'ban",
+    "Ramadan",
+    "Shawwal",
+    "Dhu al-Qi'dah",
+    "Dhu al-Hijjah",
 )

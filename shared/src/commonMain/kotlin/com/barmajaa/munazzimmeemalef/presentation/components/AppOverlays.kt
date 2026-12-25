@@ -23,7 +23,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,9 +35,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.semantics
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 
 @Composable
 fun AppAlertDialog(
@@ -165,10 +166,18 @@ fun <T> AppDropdownMenu(
     modifier: Modifier = Modifier,
     placeholder: String = "اختر خيارًا",
     enabled: Boolean = true,
+    localizeItemLabel: (T) -> Boolean = { it == null || it !is String },
 ) {
     var expanded by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(AppDimensions.controlCornerRadius)
     val appColors = LocalAppColors.current
+    val language = LocalAppLanguage.current
+    val selectedLabel = selectedItem?.let(itemLabel)
+    val displayedLabel = when {
+        selectedLabel != null && localizeItemLabel(selectedItem!!) -> localizedAppText(selectedLabel, language)
+        selectedLabel != null -> selectedLabel
+        else -> localizedAppText(placeholder, language)
+    }
 
     Box(modifier = modifier) {
         Row(
@@ -186,17 +195,18 @@ fun <T> AppDropdownMenu(
                     onClick = { expanded = !expanded },
                 )
                 .semantics {
-                    contentDescription = selectedItem?.let(itemLabel) ?: placeholder
-                    stateDescription = if (expanded) "مفتوح" else "مغلق"
+                    contentDescription = displayedLabel
+                    stateDescription = localizedAppText(if (expanded) "مفتوح" else "مغلق", language)
                 }
                 .padding(horizontal = AppSpacing.lg, vertical = AppSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
         ) {
             Text(
-                text = selectedItem?.let(itemLabel) ?: placeholder,
+                text = displayedLabel,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge,
+                localized = false,
                 color = if (!enabled) {
                     appColors.disabled
                 } else if (selectedItem == null) {
@@ -220,7 +230,7 @@ fun <T> AppDropdownMenu(
             items.forEach { item ->
                 val isSelected = item == selectedItem
                 DropdownMenuItem(
-                    text = { Text(text = itemLabel(item)) },
+                    text = { Text(text = itemLabel(item), localized = localizeItemLabel(item)) },
                     onClick = {
                         expanded = false
                         onItemSelected(item)

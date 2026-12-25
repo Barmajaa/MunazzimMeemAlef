@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,7 +56,7 @@ import com.barmajaa.munazzimmeemalef.presentation.calendar.startOfLocalDay
 import com.barmajaa.munazzimmeemalef.presentation.calendar.timeEntryDurationInRange
 import com.barmajaa.munazzimmeemalef.presentation.calendar.timestampForGregorianDate
 import com.barmajaa.munazzimmeemalef.presentation.calendar.timestampForGregorianDateTime
-import com.barmajaa.munazzimmeemalef.presentation.calendar.toArabicIndicDigits
+import com.barmajaa.munazzimmeemalef.presentation.calendar.toDisplayDigits
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButtonVariant
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
@@ -67,6 +66,9 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppFeedbackMessage
 import com.barmajaa.munazzimmeemalef.presentation.components.AppIconButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTabs
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTextField
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.components.onCreateShortcut
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
@@ -91,6 +93,11 @@ private val monthNames = listOf(
 )
 
 private val weekdayNames = listOf("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
+private val englishMonthNames = listOf(
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)
+private val englishWeekdayNames = listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
 
 @Composable
 internal fun TimeManagementScreen(
@@ -343,6 +350,7 @@ private fun TimeTrackingControls(
     onAddManualEntry: () -> Unit,
     onNavigateToTasks: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     AppCard {
         Column(
             modifier = Modifier.fillMaxWidth().padding(AppSpacing.lg),
@@ -362,6 +370,7 @@ private fun TimeTrackingControls(
                     itemLabel = { it.title },
                     onItemSelected = onTaskSelected,
                     placeholder = "اختر المهمة",
+                    localizeItemLabel = { false },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
                     AppButton(
@@ -390,9 +399,10 @@ private fun TimeTrackingControls(
                             horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
                         ) {
                             Text(
-                                text = "$taskTitle · ${formatDuration((now - entry.startedAt).coerceAtLeast(0L))}",
+                                text = "$taskTitle · ${formatDuration((now - entry.startedAt).coerceAtLeast(0L), isEnglish)}",
                                 modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.bodyMedium,
+                                localized = false,
                             )
                             AppButton(
                                 text = "إنهاء",
@@ -424,6 +434,7 @@ private fun CalendarControls(
     onViewSelected: (CalendarView) -> Unit,
     onDateChanged: (Long) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     val selectedDateValue = gregorianDateTimeForTimestamp(selectedDate).date
     val range = calendarRange(selectedView, selectedDate)
     AppCard {
@@ -441,7 +452,7 @@ private fun CalendarControls(
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = periodTitle(selectedView, selectedDate, range),
+                        text = periodTitle(selectedView, selectedDate, range, isEnglish),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -460,7 +471,7 @@ private fun CalendarControls(
             )
             when (selectedView) {
                 CalendarView.Day -> Text(
-                    text = formatCalendarDate(selectedDate),
+                    text = formatCalendarDate(selectedDate, isEnglish),
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -490,11 +501,12 @@ private fun MonthDatePicker(
     now: Long,
     onDateSelected: (Long) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     val slots = gregorianMonthDaySlots(date.year, date.month)
     val selectedDay = startOfLocalDay(selectedDate)
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
         Row(modifier = Modifier.fillMaxWidth()) {
-            weekdayNames.forEach { weekday ->
+            (if (isEnglish) englishWeekdayNames else weekdayNames).forEach { weekday ->
                 Text(
                     text = weekday.take(1),
                     modifier = Modifier.weight(1f),
@@ -531,13 +543,13 @@ private fun MonthDatePicker(
                         if (day != null) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = day.toArabicIndicDigits(),
+                                    text = day.toDisplayDigits(isEnglish),
                                     color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer
                                     else MaterialTheme.colorScheme.onSurface,
                                 )
                                 if (eventCount > 0) {
                                     Text(
-                                        text = eventCount.toArabicIndicDigits(),
+                                        text = eventCount.toDisplayDigits(isEnglish),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary,
                                     )
@@ -559,6 +571,7 @@ private fun WeekDatePicker(
     selectedDate: Long,
     onDateSelected: (Long) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     val selectedDay = startOfLocalDay(selectedDate)
     val startDate = gregorianDateTimeForTimestamp(range.start).date
     val dates = (0..6).mapNotNull { offset ->
@@ -582,10 +595,11 @@ private fun WeekDatePicker(
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
             ) {
                 Text(
-                    text = weekdayNames.getOrElse(gregorianDayOfWeek(date.year, date.month, date.day)) { "" }.take(1),
+                    text = (if (isEnglish) englishWeekdayNames else weekdayNames)
+                        .getOrElse(gregorianDayOfWeek(date.year, date.month, date.day)) { "" }.take(1),
                     style = MaterialTheme.typography.labelSmall,
                 )
-                Text(text = date.day.toArabicIndicDigits(), style = MaterialTheme.typography.titleSmall)
+                Text(text = date.day.toDisplayDigits(isEnglish), style = MaterialTheme.typography.titleSmall)
             }
         }
     }
@@ -599,6 +613,7 @@ private fun TimeSummary(
     now: Long,
     totalDuration: Long,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     val taskNames = tasks.associate { it.id to it.title }
     val durationByTask = rangeEntries.groupBy { it.taskId }.mapValues { (_, entries) ->
         timeEntryDurationInRange(entries, range.start, range.end, now)
@@ -612,11 +627,11 @@ private fun TimeSummary(
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppSpacing.xl)) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                     Text(text = "إجمالي الوقت", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(text = formatDuration(totalDuration), style = MaterialTheme.typography.headlineSmall)
+                    Text(text = formatDuration(totalDuration, isEnglish), style = MaterialTheme.typography.headlineSmall)
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
                     Text(text = "الإدخالات", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(text = rangeEntries.size.toArabicIndicDigits(), style = MaterialTheme.typography.headlineSmall)
+                    Text(text = rangeEntries.size.toDisplayDigits(isEnglish), style = MaterialTheme.typography.headlineSmall)
                 }
             }
             if (durationByTask.isNotEmpty()) {
@@ -627,8 +642,8 @@ private fun TimeSummary(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text(text = taskNames[taskId] ?: "مهمة")
-                            Text(text = formatDuration(duration), fontWeight = FontWeight.Medium)
+                            Text(text = taskNames[taskId] ?: "مهمة", localized = false)
+                            Text(text = formatDuration(duration, isEnglish), fontWeight = FontWeight.Medium)
                         }
                     }
                 }
@@ -650,6 +665,7 @@ private fun CalendarEntries(
     onDelete: (TimeEntry) -> Unit,
     onFinish: (String) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
         if (view == CalendarView.Month) {
             val dayRange = calendarRange(CalendarView.Day, selectedDate)
@@ -659,7 +675,7 @@ private fun CalendarEntries(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
                 ) {
                     Text(
-                        text = "إدخالات ${formatCalendarDate(selectedDate)}",
+                        text = "${if (isEnglish) "Entries" else "إدخالات"} ${formatCalendarDate(selectedDate, isEnglish)}",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -688,7 +704,7 @@ private fun CalendarEntries(
                     ) {
                         TextButton(onClick = { onSelectDate(dayTimestamp) }) {
                             Text(
-                                text = formatCalendarDate(dayTimestamp),
+                                text = formatCalendarDate(dayTimestamp, isEnglish),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -712,7 +728,7 @@ private fun CalendarEntries(
                     verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
                 ) {
                     Text(
-                        text = formatCalendarDate(selectedDate),
+                        text = formatCalendarDate(selectedDate, isEnglish),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -767,6 +783,7 @@ private fun TimeEntryRow(
     onDelete: () -> Unit,
     onFinish: () -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -776,11 +793,12 @@ private fun TimeEntryRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
         ) {
-            Text(text = taskTitle, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(text = taskTitle, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, localized = false)
             Text(
-                text = "${formatTime(entry.startedAt)} – ${entry.endedAt?.let(::formatTime) ?: "جارٍ التتبع"} · ${formatDuration(((entry.endedAt ?: now) - entry.startedAt).coerceAtLeast(0L))}",
+                text = "${formatTime(entry.startedAt, isEnglish)} – ${entry.endedAt?.let { formatTime(it, isEnglish) } ?: if (isEnglish) "Tracking" else "جارٍ التتبع"} · ${formatDuration(((entry.endedAt ?: now) - entry.startedAt).coerceAtLeast(0L), isEnglish)}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                localized = false,
             )
             entry.note?.takeIf { it.isNotBlank() }?.let {
                 Text(text = it, style = MaterialTheme.typography.bodySmall)
@@ -862,6 +880,7 @@ private fun TimeEntryDialog(
                     onItemSelected = { taskId = it.id; validationError = null },
                     placeholder = "اختر المهمة",
                     enabled = !saving,
+                    localizeItemLabel = { false },
                 )
                 AppTextField(
                     value = startInput,
@@ -950,42 +969,53 @@ private fun navigatePeriod(view: CalendarView, selectedDate: Long, direction: In
     return timestampForGregorianDate(nextDate.year, nextDate.month, nextDate.day)
 }
 
-private fun periodTitle(view: CalendarView, selectedDate: Long, range: CalendarRange): String {
+private fun periodTitle(view: CalendarView, selectedDate: Long, range: CalendarRange, isEnglish: Boolean): String {
     val date = gregorianDateTimeForTimestamp(selectedDate).date
     return when (view) {
-        CalendarView.Day -> formatCalendarDate(selectedDate)
-        CalendarView.Week -> "${formatShortDate(range.start)} – ${formatShortDate(range.end - 1)}"
-        CalendarView.Month -> "${monthNames.getOrElse(date.month - 1) { "" }} ${date.year.toArabicIndicDigits()}"
+        CalendarView.Day -> formatCalendarDate(selectedDate, isEnglish)
+        CalendarView.Week -> "${formatShortDate(range.start, isEnglish)} – ${formatShortDate(range.end - 1, isEnglish)}"
+        CalendarView.Month -> "${(if (isEnglish) englishMonthNames else monthNames).getOrElse(date.month - 1) { "" }} ${date.year.toDisplayDigits(isEnglish)}"
     }
 }
 
-private fun formatCalendarDate(timestamp: Long): String {
+private fun formatCalendarDate(timestamp: Long, isEnglish: Boolean): String {
     val date = gregorianDateTimeForTimestamp(timestamp).date
-    val weekday = weekdayNames.getOrElse(gregorianDayOfWeek(date.year, date.month, date.day)) { "" }
-    return "$weekday، ${date.day.toArabicIndicDigits()} ${monthNames.getOrElse(date.month - 1) { "" }} ${date.year.toArabicIndicDigits()}"
+    val weekdays = if (isEnglish) englishWeekdayNames else weekdayNames
+    val months = if (isEnglish) englishMonthNames else monthNames
+    val weekday = weekdays.getOrElse(gregorianDayOfWeek(date.year, date.month, date.day)) { "" }
+    return if (isEnglish) {
+        "$weekday, ${date.day.toDisplayDigits(true)} ${months.getOrElse(date.month - 1) { "" }} ${date.year}"
+    } else {
+        "$weekday، ${date.day.toDisplayDigits(false)} ${months.getOrElse(date.month - 1) { "" }} ${date.year.toDisplayDigits(false)}"
+    }
 }
 
-private fun formatShortDate(timestamp: Long): String {
+private fun formatShortDate(timestamp: Long, isEnglish: Boolean): String {
     val date = gregorianDateTimeForTimestamp(timestamp).date
-    return "${date.day.toArabicIndicDigits()} ${monthNames.getOrElse(date.month - 1) { "" }}"
+    val months = if (isEnglish) englishMonthNames else monthNames
+    return "${date.day.toDisplayDigits(isEnglish)} ${months.getOrElse(date.month - 1) { "" }}"
 }
 
-private fun formatTime(timestamp: Long): String {
+private fun formatTime(timestamp: Long, isEnglish: Boolean): String {
     val dateTime = gregorianDateTimeForTimestamp(timestamp)
-    return "${dateTime.hour.toString().padStart(2, '0').toArabicIndicDigits()}:${dateTime.minute.toString().padStart(2, '0').toArabicIndicDigits()}"
+    val padding = if (isEnglish) '0' else '٠'
+    return "${dateTime.hour.toDisplayDigits(isEnglish).padStart(2, padding)}:${dateTime.minute.toDisplayDigits(isEnglish).padStart(2, padding)}"
 }
 
-private fun formatDuration(durationMillis: Long): String {
+private fun formatDuration(durationMillis: Long, isEnglish: Boolean): String {
     val totalMinutes = durationMillis.coerceAtLeast(0L) / 60_000L
     val hours = totalMinutes / 60L
     val minutes = totalMinutes % 60L
+    if (isEnglish) {
+        return if (hours > 0) {
+            "${hours}h ${minutes.toString().padStart(2, '0')}m"
+        } else {
+            "${minutes} min"
+        }
+    }
     return if (hours > 0) {
-        "${hours.toString().toArabicIndicDigits()} س ${minutes.toString().padStart(2, '0').toArabicIndicDigits()} د"
+        "${hours.toDisplayDigits(false)} س ${minutes.toDisplayDigits(false).padStart(2, '٠')} د"
     } else {
-        "${minutes.toString().toArabicIndicDigits()} دقيقة"
+        "${minutes.toDisplayDigits(false)} دقيقة"
     }
 }
-
-private fun String.toArabicIndicDigits(): String = map { char ->
-    if (char in '0'..'9') '٠' + (char - '0') else char
-}.joinToString("")

@@ -22,7 +22,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,6 +62,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -457,6 +457,7 @@ private fun <T> JobFilterDropdown(
     itemLabel: (T) -> String,
     onItemSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
+    localizeItemLabel: (T) -> Boolean = { it == null || it !is Company },
 ) {
     AppDropdownMenu(
         items = items,
@@ -465,6 +466,7 @@ private fun <T> JobFilterDropdown(
         onItemSelected = onItemSelected,
         modifier = modifier,
         placeholder = itemLabel(selectedItem ?: items.first()),
+        localizeItemLabel = localizeItemLabel,
     )
 }
 
@@ -494,11 +496,12 @@ private fun JobCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
             ) {
-                Text(text = job.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(text = job.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, localized = false)
                 Text(
                     text = companyName ?: "شركة غير محددة",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    localized = companyName == null,
                 )
                 job.description?.takeIf(String::isNotBlank)?.let {
                     Text(
@@ -506,11 +509,12 @@ private fun JobCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
+                        localized = false,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
                     JobBadge(text = job.status.label())
-                    job.location?.let { JobBadge(text = it) }
+                    job.location?.let { JobBadge(text = it, localized = false) }
                 }
                 job.followUpAt?.let {
                     HijriDateText(
@@ -537,13 +541,14 @@ private fun JobCard(
 }
 
 @Composable
-private fun JobBadge(text: String) {
+private fun JobBadge(text: String, localized: Boolean = true) {
     Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = RoundedCornerShape(50)) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
+            localized = localized,
         )
     }
 }
@@ -565,17 +570,17 @@ private fun JobDetailsScreen(
             leadingIcon = Icons.AutoMirrored.Filled.ArrowBack,
             variant = AppButtonVariant.Text,
         )
-        PageHeader(title = job.title, description = "تفاصيل الفرصة المهنية ومتابعة طلب التقديم")
+        PageHeader(title = job.title, description = "تفاصيل الفرصة المهنية ومتابعة طلب التقديم", localizedTitle = false)
         AppCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(AppSpacing.xl),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
             ) {
                 job.description?.takeIf(String::isNotBlank)?.let {
-                    Text(text = it, style = MaterialTheme.typography.bodyLarge)
+                    Text(text = it, style = MaterialTheme.typography.bodyLarge, localized = false)
                 }
                 JobDetailRow(label = "الشركة") {
-                    Text(text = companyName ?: "غير محددة", style = MaterialTheme.typography.bodyLarge)
+                    Text(text = companyName ?: "غير محددة", style = MaterialTheme.typography.bodyLarge, localized = companyName == null)
                 }
                 JobDetailRow(label = "حالة الطلب") {
                     AppDropdownMenu(
@@ -588,12 +593,12 @@ private fun JobDetailsScreen(
                 }
                 job.location?.let { location ->
                     JobDetailRow(label = "الموقع") {
-                        Text(text = location, style = MaterialTheme.typography.bodyLarge)
+                        Text(text = location, style = MaterialTheme.typography.bodyLarge, localized = false)
                     }
                 }
                 job.postingUrl?.let { url ->
                     JobDetailRow(label = "رابط الإعلان") {
-                        Text(text = url, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
+                        Text(text = url, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary, localized = false)
                     }
                 }
                 JobDetailRow(label = "تاريخ التقديم") {

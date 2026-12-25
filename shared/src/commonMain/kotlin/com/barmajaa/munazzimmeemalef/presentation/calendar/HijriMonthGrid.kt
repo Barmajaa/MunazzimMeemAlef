@@ -14,14 +14,16 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 
 @Composable
 internal fun HijriMonthGrid(
@@ -32,12 +34,13 @@ internal fun HijriMonthGrid(
     markedDateMillis: Set<Long> = emptySet(),
     onDateSelected: (Long) -> Unit,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     Column(
         modifier = modifier.widthIn(max = MAX_CALENDAR_WIDTH).fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
     ) {
         Row(modifier = Modifier.fillMaxWidth()) {
-            WEEKDAY_NAMES.forEach { weekday ->
+            (if (isEnglish) WEEKDAY_NAMES_ENGLISH else WEEKDAY_NAMES).forEach { weekday ->
                 Text(
                     text = weekday,
                     modifier = Modifier.weight(1f).padding(vertical = AppSpacing.xxs),
@@ -77,7 +80,7 @@ internal fun HijriMonthGrid(
                                     verticalArrangement = Arrangement.Center,
                                 ) {
                                     Text(
-                                        text = day.toArabicIndicDigits(),
+                                        text = day.toDisplayDigits(isEnglish),
                                         color = if (selected) {
                                             MaterialTheme.colorScheme.onPrimaryContainer
                                         } else if (selectable) {
@@ -105,6 +108,7 @@ internal fun HijriMonthGrid(
 }
 
 private val WEEKDAY_NAMES = listOf("الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
+private val WEEKDAY_NAMES_ENGLISH = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 private const val DAYS_IN_WEEK = 7
 private val MAX_CALENDAR_WIDTH = 420.dp
 private val DAY_CELL_HEIGHT = 42.dp

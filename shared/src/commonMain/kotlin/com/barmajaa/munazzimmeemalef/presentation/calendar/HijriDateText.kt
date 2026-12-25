@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -17,6 +16,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 
 @Composable
 internal fun HijriDateText(
@@ -26,7 +28,8 @@ internal fun HijriDateText(
     style: TextStyle = MaterialTheme.typography.bodyMedium,
     color: Color = Color.Unspecified,
 ) {
-    val formattedDate = remember(timestamp) { formatHijriDate(timestamp) }
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
+    val formattedDate = remember(timestamp, isEnglish) { formatHijriDate(timestamp, isEnglish) }
 
     Row(
         modifier = modifier,

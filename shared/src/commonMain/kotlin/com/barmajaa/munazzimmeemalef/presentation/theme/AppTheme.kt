@@ -37,9 +37,9 @@ enum class AppThemeMode(val label: String) {
     Dark("داكن"),
 }
 
-enum class AppLanguage(val localeTag: String) {
-    Arabic("ar"),
-    English("en"),
+enum class AppLanguage(val localeTag: String, val appName: String) {
+    Arabic("ar", "منظّم ميم ألف"),
+    English("en", "Munazzim Meem Alef"),
     ;
 
     companion object {

@@ -8,6 +8,7 @@ import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.sql.DriverManager
+import java.util.Locale
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 import javax.swing.JFileChooser
@@ -110,8 +111,13 @@ internal fun restoreDatabaseBackupFrom(source: File, databaseFile: File) {
 
 private fun chooseBackupFile(): File? {
     val chooser = JFileChooser().apply {
-        dialogTitle = "حفظ نسخة احتياطية"
-        fileFilter = FileNameExtensionFilter("قاعدة بيانات SQLite (*.db)", "db")
+        locale = Locale.getDefault()
+        updateUI()
+        dialogTitle = if (isEnglish()) "Save backup" else "حفظ نسخة احتياطية"
+        fileFilter = FileNameExtensionFilter(
+            if (isEnglish()) "SQLite database (*.db)" else "قاعدة بيانات SQLite (*.db)",
+            "db",
+        )
         selectedFile = File("MunazzimMeemAlef-backup.db")
     }
     if (chooser.showSaveDialog(null) != JFileChooser.APPROVE_OPTION) return null
@@ -121,13 +127,18 @@ private fun chooseBackupFile(): File? {
     } else {
         File(selected.parentFile, "${selected.nameWithoutExtension}.db")
     }
-    if (destination.exists() && JOptionPane.showConfirmDialog(
+    val isEnglish = isEnglish()
+    val replaceOptions = if (isEnglish) arrayOf("Replace", "Cancel") else arrayOf("استبدال", "إلغاء")
+    if (destination.exists() && JOptionPane.showOptionDialog(
             chooser,
-            "الملف موجود بالفعل. هل تريد استبداله؟",
-            "تأكيد الاستبدال",
-            JOptionPane.YES_NO_OPTION,
+            if (isEnglish) "This file already exists. Replace it?" else "الملف موجود بالفعل. هل تريد استبداله؟",
+            if (isEnglish) "Confirm replacement" else "تأكيد الاستبدال",
+            JOptionPane.DEFAULT_OPTION,
             JOptionPane.WARNING_MESSAGE,
-        ) != JOptionPane.YES_OPTION
+            null,
+            replaceOptions,
+            replaceOptions[0],
+        ) != 0
     ) {
         return null
     }
@@ -136,12 +147,19 @@ private fun chooseBackupFile(): File? {
 
 private fun chooseRestoreFile(): File? {
     val chooser = JFileChooser().apply {
-        dialogTitle = "استعادة نسخة احتياطية"
-        fileFilter = FileNameExtensionFilter("قاعدة بيانات SQLite (*.db)", "db")
+        locale = Locale.getDefault()
+        updateUI()
+        dialogTitle = if (isEnglish()) "Restore backup" else "استعادة نسخة احتياطية"
+        fileFilter = FileNameExtensionFilter(
+            if (isEnglish()) "SQLite database (*.db)" else "قاعدة بيانات SQLite (*.db)",
+            "db",
+        )
     }
     if (chooser.showOpenDialog(null) != JFileChooser.APPROVE_OPTION) return null
     return chooser.selectedFile
 }
+
+private fun isEnglish(): Boolean = Locale.getDefault().language == "en"
 
 internal fun <T> runOnSwingThread(action: () -> T): T {
     if (SwingUtilities.isEventDispatchThread()) return action()

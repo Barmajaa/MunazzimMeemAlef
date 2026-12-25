@@ -23,7 +23,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -65,6 +64,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -500,20 +500,21 @@ private fun TaskCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
             ) {
-                Text(text = task.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(text = task.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, localized = false)
                 task.description?.takeIf(String::isNotBlank)?.let {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
+                        localized = false,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
                     TaskBadge(text = task.status.label(), background = MaterialTheme.colorScheme.secondaryContainer)
                     TaskBadge(text = task.priority.label(), background = MaterialTheme.colorScheme.primaryContainer)
                     task.category?.let {
-                        TaskBadge(text = it, background = MaterialTheme.colorScheme.surfaceVariant)
+                        TaskBadge(text = it, background = MaterialTheme.colorScheme.surfaceVariant, localized = false)
                     }
                 }
                 task.dueAt?.let { dueAt ->
@@ -542,13 +543,14 @@ private fun TaskCard(
 }
 
 @Composable
-private fun TaskBadge(text: String, background: androidx.compose.ui.graphics.Color) {
+private fun TaskBadge(text: String, background: androidx.compose.ui.graphics.Color, localized: Boolean = true) {
     Surface(color = background, shape = RoundedCornerShape(50)) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface,
+            localized = localized,
         )
     }
 }
@@ -568,14 +570,14 @@ private fun TaskDetailsScreen(
             leadingIcon = Icons.AutoMirrored.Filled.ArrowBack,
             variant = AppButtonVariant.Text,
         )
-        PageHeader(title = task.title, description = "تفاصيل المهمة ومستوى إنجازها")
+        PageHeader(title = task.title, description = "تفاصيل المهمة ومستوى إنجازها", localizedTitle = false)
         AppCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(AppSpacing.xl),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
             ) {
                 task.description?.takeIf(String::isNotBlank)?.let {
-                    Text(text = it, style = MaterialTheme.typography.bodyLarge)
+                    Text(text = it, style = MaterialTheme.typography.bodyLarge, localized = false)
                 }
                 TaskDetailRow(label = "الحالة") {
                     AppDropdownMenu(
@@ -590,7 +592,7 @@ private fun TaskDetailsScreen(
                 }
                 task.category?.let { category ->
                     TaskDetailRow(label = "التصنيف") {
-                        Text(text = category, style = MaterialTheme.typography.bodyLarge)
+                        Text(text = category, style = MaterialTheme.typography.bodyLarge, localized = false)
                     }
                 }
                 TaskDetailRow(label = "موعد الاستحقاق") {

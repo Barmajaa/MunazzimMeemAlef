@@ -3,10 +3,12 @@ package com.barmajaa.munazzimmeemalef.presentation.calendar
 import com.barmajaa.munazzimmeemalef.domain.model.Job
 import com.barmajaa.munazzimmeemalef.domain.model.Task
 
-internal enum class HijriCalendarEntryKind(val label: String) {
-    TaskDue("موعد مهمة"),
-    JobApplication("تاريخ تقديم"),
-    JobFollowUp("موعد متابعة"),
+internal enum class HijriCalendarEntryKind(val label: String, val englishLabel: String) {
+    TaskDue("موعد مهمة", "Task due date"),
+    JobApplication("تاريخ تقديم", "Application date"),
+    JobFollowUp("موعد متابعة", "Follow-up date");
+
+    fun displayLabel(isEnglish: Boolean): String = if (isEnglish) englishLabel else label
 }
 
 internal data class HijriCalendarEntry(

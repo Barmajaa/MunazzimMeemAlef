@@ -22,7 +22,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +59,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -454,13 +454,14 @@ private fun IdeaCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.sm),
             ) {
-                Text(text = idea.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(text = idea.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, localized = false)
                 idea.description?.takeIf(String::isNotBlank)?.let {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
+                        localized = false,
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
@@ -469,7 +470,7 @@ private fun IdeaCard(
                         background = MaterialTheme.colorScheme.primaryContainer,
                     )
                     idea.category?.let {
-                        IdeaBadge(text = it, background = MaterialTheme.colorScheme.surfaceVariant)
+                        IdeaBadge(text = it, background = MaterialTheme.colorScheme.surfaceVariant, localized = false)
                     }
                 }
                 HijriDateText(
@@ -495,13 +496,14 @@ private fun IdeaCard(
 }
 
 @Composable
-private fun IdeaBadge(text: String, background: androidx.compose.ui.graphics.Color) {
+private fun IdeaBadge(text: String, background: androidx.compose.ui.graphics.Color, localized: Boolean = true) {
     Surface(color = background, shape = RoundedCornerShape(50)) {
         Text(
             text = text,
             modifier = Modifier.padding(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurface,
+            localized = localized,
         )
     }
 }
@@ -522,14 +524,14 @@ private fun IdeaDetailsScreen(
             leadingIcon = Icons.AutoMirrored.Filled.ArrowBack,
             variant = AppButtonVariant.Text,
         )
-        PageHeader(title = idea.title, description = "تفاصيل الفكرة وحالتها وتصنيفها")
+        PageHeader(title = idea.title, description = "تفاصيل الفكرة وحالتها وتصنيفها", localizedTitle = false)
         AppCard(modifier = Modifier.fillMaxWidth()) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(AppSpacing.xl),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.lg),
             ) {
                 idea.description?.takeIf(String::isNotBlank)?.let {
-                    Text(text = it, style = MaterialTheme.typography.bodyLarge)
+                    Text(text = it, style = MaterialTheme.typography.bodyLarge, localized = false)
                 }
                 IdeaDetailRow(label = "الحالة") {
                     AppDropdownMenu(
@@ -542,7 +544,7 @@ private fun IdeaDetailsScreen(
                 }
                 idea.category?.let { category ->
                     IdeaDetailRow(label = "التصنيف") {
-                        Text(text = category, style = MaterialTheme.typography.bodyLarge)
+                        Text(text = category, style = MaterialTheme.typography.bodyLarge, localized = false)
                     }
                 }
                 IdeaDetailRow(label = "تاريخ الإضافة") {

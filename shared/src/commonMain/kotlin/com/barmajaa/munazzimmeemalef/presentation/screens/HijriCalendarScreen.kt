@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,6 +25,7 @@ import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HIJRI_MONTH_NAMES
+import com.barmajaa.munazzimmeemalef.presentation.calendar.HIJRI_MONTH_NAMES_ENGLISH
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriCalendarEntry
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriMonthGrid
@@ -38,13 +38,16 @@ import com.barmajaa.munazzimmeemalef.presentation.calendar.hijriDateForTimestamp
 import com.barmajaa.munazzimmeemalef.presentation.calendar.hijriDaysInMonth
 import com.barmajaa.munazzimmeemalef.presentation.calendar.startOfHijriDay
 import com.barmajaa.munazzimmeemalef.presentation.calendar.timestampForHijriDate
-import com.barmajaa.munazzimmeemalef.presentation.calendar.toArabicIndicDigits
+import com.barmajaa.munazzimmeemalef.presentation.calendar.toDisplayDigits
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
 import com.barmajaa.munazzimmeemalef.presentation.components.AppErrorState
 import com.barmajaa.munazzimmeemalef.presentation.components.AppLoadingState
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
+import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 
 private data class HijriYearMonth(
     val year: Int,
@@ -56,6 +59,7 @@ internal fun HijriCalendarScreen(
     taskRepository: TaskRepository,
     jobRepository: JobRepository,
 ) {
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     var tasks by remember { mutableStateOf(emptyList<Task>()) }
     var jobs by remember { mutableStateOf(emptyList<Job>()) }
     var isLoading by remember { mutableStateOf(true) }
@@ -132,7 +136,7 @@ internal fun HijriCalendarScreen(
                         Text("السابق")
                     }
                     Text(
-                        text = "${HIJRI_MONTH_NAMES[displayedMonth.month - 1]} ${displayedMonth.year.toArabicIndicDigits()} هـ",
+                        text = "${(if (isEnglish) HIJRI_MONTH_NAMES_ENGLISH else HIJRI_MONTH_NAMES)[displayedMonth.month - 1]} ${displayedMonth.year.toDisplayDigits(isEnglish)}${if (isEnglish) " AH" else " هـ"}",
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center,
@@ -198,7 +202,7 @@ internal fun HijriCalendarScreen(
             )
             else -> Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
                 selectedDayEntries.forEach { entry ->
-                    CalendarEntryCard(entry)
+                    CalendarEntryCard(entry, isEnglish)
                 }
             }
         }
@@ -206,13 +210,13 @@ internal fun HijriCalendarScreen(
 }
 
 @Composable
-private fun CalendarEntryCard(entry: HijriCalendarEntry) {
+private fun CalendarEntryCard(entry: HijriCalendarEntry, isEnglish: Boolean) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(AppSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.xs),
         ) {
-            Text(text = entry.kind.label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(text = entry.kind.displayLabel(isEnglish), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
             Text(text = entry.title, style = MaterialTheme.typography.titleMedium)
             HijriDateText(
                 timestamp = entry.timestamp,
