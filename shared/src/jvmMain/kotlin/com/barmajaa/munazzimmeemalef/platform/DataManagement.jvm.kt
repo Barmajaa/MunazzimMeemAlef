@@ -187,6 +187,9 @@ private fun validateBackup(file: File) {
                 }
                 check(foundTables.containsAll(expectedTables)) { "الملف لا يحتوي على نسخة بيانات متوافقة." }
             }
+            statement.executeQuery("PRAGMA foreign_key_check").use { result ->
+                check(!result.next()) { "ملف النسخة الاحتياطية يحتوي على علاقات غير صالحة." }
+            }
         }
     }
 }

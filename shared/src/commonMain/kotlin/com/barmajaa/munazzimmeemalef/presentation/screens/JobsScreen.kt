@@ -63,6 +63,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
+import com.barmajaa.munazzimmeemalef.presentation.rethrowIfCancellation
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -96,6 +97,7 @@ internal fun JobsScreen(
                 jobs = repository.getAll()
                 companies = companyRepository.getAll()
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 loadError = "تعذّر تحميل الفرص المهنية. يُرجى المحاولة مجددًا."
             } finally {
                 isLoading = false
@@ -135,6 +137,7 @@ internal fun JobsScreen(
                 operationSuccess = if (isUpdate) "تم تحديث الفرصة المهنية." else "تمت إضافة الفرصة المهنية."
                 onSuccess()
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر حفظ الفرصة المهنية. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false
@@ -157,6 +160,7 @@ internal fun JobsScreen(
                 }
                 operationSuccess = "تم حذف الفرصة المهنية."
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر حذف الفرصة المهنية. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false
@@ -181,6 +185,7 @@ internal fun JobsScreen(
                 jobs = repository.getAll()
                 operationSuccess = "تم تحديث حالة الفرصة المهنية."
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر تحديث حالة الطلب. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false

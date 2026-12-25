@@ -45,6 +45,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppThemeMode
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
+import com.barmajaa.munazzimmeemalef.presentation.rethrowIfCancellation
 
 @Composable
 internal fun AppScreen(
@@ -110,7 +111,8 @@ private fun HomeScreen(
         val now = currentTimeMillis()
         try {
             dashboard = dashboardService.getData(now = now, startOfToday = startOfLocalDay(now))
-        } catch (_: Exception) {
+        } catch (exception: Exception) {
+            exception.rethrowIfCancellation()
             dashboard = null
         }
     }

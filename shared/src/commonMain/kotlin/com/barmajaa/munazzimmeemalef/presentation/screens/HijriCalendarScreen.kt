@@ -48,6 +48,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
+import com.barmajaa.munazzimmeemalef.presentation.rethrowIfCancellation
 
 private data class HijriYearMonth(
     val year: Int,
@@ -76,7 +77,8 @@ internal fun HijriCalendarScreen(
         try {
             tasks = taskService.getAll()
             jobs = jobService.getAll()
-        } catch (_: Exception) {
+        } catch (exception: Exception) {
+            exception.rethrowIfCancellation()
             loadError = true
         } finally {
             isLoading = false

@@ -40,6 +40,29 @@ class DatabaseBackupTest {
     }
 
     @Test
+    fun restoreRejectsBackupWithBrokenForeignKeyWithoutChangingDatabase() = withTemporaryDirectory { directory ->
+        val targetDatabase = File(directory, "target.db")
+        val backupFile = File(directory, "backup.db")
+        createDatabase(targetDatabase, "Existing company")
+        createDatabase(backupFile, "Backup company")
+        DriverManager.getConnection(databaseUrl(backupFile)).use { connection ->
+            connection.createStatement().use { statement ->
+                statement.execute("PRAGMA foreign_keys = OFF")
+                statement.executeUpdate(
+                    "INSERT INTO task(id, title, status, priority, company_id, created_at, updated_at) " +
+                        "VALUES ('task-1', 'Task', 'TODO', 'MEDIUM', 'missing-company', 1, 1)",
+                )
+            }
+        }
+
+        assertFailsWith<IllegalStateException> {
+            restoreDatabaseBackupFrom(backupFile, targetDatabase)
+        }
+
+        assertEquals("Existing company", findCompanyName(targetDatabase))
+    }
+
+    @Test
     fun failedBackupDoesNotDestroyExistingBackup() = withTemporaryDirectory { directory ->
         val missingDatabase = File(directory, "missing.db")
         val backupFile = File(directory, "backup.db").apply { writeText("keep this backup") }

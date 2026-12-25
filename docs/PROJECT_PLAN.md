@@ -457,16 +457,16 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Quality Assurance
 
-- [ ] Perform Code Review
-- [ ] Check Code Formatting
-- [ ] Check Dependencies
-- [ ] Check Error Handling
-- [ ] Check Application Performance
-- [ ] Check Memory Usage
-- [ ] Check Security Considerations
-- [ ] Fix Critical Bugs
-- [ ] Fix High-Priority Bugs
-- [ ] Perform Regression Testing
+- [x] Perform Code Review
+- [x] Check Code Formatting
+- [x] Check Dependencies
+- [x] Check Error Handling
+- [x] Check Application Performance
+- [x] Check Memory Usage
+- [x] Check Security Considerations
+- [x] Fix Critical Bugs
+- [x] Fix High-Priority Bugs
+- [x] Perform Regression Testing
 
 ---
 

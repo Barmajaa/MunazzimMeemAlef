@@ -65,6 +65,7 @@ fun App(
             onRouteSelected(AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty()))
             isSidebarCollapsed = settings[AppSettingKey.SidebarCollapsed].toBoolean()
         } catch (exception: Exception) {
+            exception.rethrowIfCancellation()
             settingsLoadFailed = true
         } finally {
             settingsLoaded = true
@@ -84,6 +85,7 @@ fun App(
                 services.settings.save(AppSetting(key, value, currentTimeMillis()))
                 settingsSaveFailed = false
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 settingsSaveFailed = true
             }
         }

@@ -43,6 +43,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
+import com.barmajaa.munazzimmeemalef.presentation.rethrowIfCancellation
 import kotlinx.coroutines.launch
 
 @Composable
@@ -79,6 +80,7 @@ internal fun GlobalSearchScreen(
                     }
                 }.sortedWith(compareByDescending<GlobalSearchResult> { it.updatedAt }.thenBy { it.title.lowercase() })
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 loadError = "تعذّر تحميل نتائج البحث. يُرجى المحاولة مجددًا."
             } finally {
                 isLoading = false

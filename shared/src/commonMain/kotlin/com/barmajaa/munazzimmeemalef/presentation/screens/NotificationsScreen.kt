@@ -31,6 +31,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
+import com.barmajaa.munazzimmeemalef.presentation.rethrowIfCancellation
 import kotlinx.coroutines.launch
 
 @Composable
@@ -51,6 +52,7 @@ internal fun NotificationsScreen(repository: NotificationService) {
             try {
                 notifications = repository.getAll()
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 loadError = "تعذّر تحميل الإشعارات. يُرجى المحاولة مجددًا."
             } finally {
                 isLoading = false
@@ -68,6 +70,7 @@ internal fun NotificationsScreen(repository: NotificationService) {
                 notifications = repository.getAll()
                 operationSuccess = "تم تحديد الإشعار كمقروء."
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر تحديث حالة الإشعار. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false
@@ -85,6 +88,7 @@ internal fun NotificationsScreen(repository: NotificationService) {
                 notifications = repository.getAll()
                 operationSuccess = "تم تحديد الإشعارات كمقروءة."
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر تحديث حالة الإشعارات. يُرجى المحاولة مجددًا."
                 refreshNotifications()
             } finally {

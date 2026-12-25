@@ -72,6 +72,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
 import com.barmajaa.munazzimmeemalef.presentation.components.onCreateShortcut
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
+import com.barmajaa.munazzimmeemalef.presentation.rethrowIfCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.random.Random
@@ -136,7 +137,8 @@ internal fun TimeManagementScreen(
             if (selectedTaskId == null || tasks.none { it.id == selectedTaskId }) {
                 selectedTaskId = tasks.firstOrNull()?.id
             }
-        } catch (_: Exception) {
+        } catch (exception: Exception) {
+            exception.rethrowIfCancellation()
             loadError = "تعذّر تحميل بيانات الوقت. يُرجى المحاولة مجددًا."
         } finally {
             isLoading = false
@@ -160,7 +162,8 @@ internal fun TimeManagementScreen(
                 entries = timeTrackingService.getAll()
                 operationSuccess = successMessage
                 onSuccess()
-            } catch (_: Exception) {
+            } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر حفظ التغيير. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false

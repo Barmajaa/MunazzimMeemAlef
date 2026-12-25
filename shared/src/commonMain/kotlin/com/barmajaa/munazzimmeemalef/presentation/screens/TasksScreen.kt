@@ -66,6 +66,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
+import com.barmajaa.munazzimmeemalef.presentation.rethrowIfCancellation
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -95,6 +96,7 @@ internal fun TasksScreen(repository: TaskService, companyRepository: CompanyServ
             try {
                 tasks = repository.getAll()
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 loadError = "تعذّر تحميل المهام. يُرجى المحاولة مجددًا."
             } finally {
                 isLoading = false
@@ -114,6 +116,7 @@ internal fun TasksScreen(repository: TaskService, companyRepository: CompanyServ
                 operationSuccess = if (isUpdate) "تم تحديث المهمة." else "تمت إضافة المهمة."
                 onSuccess()
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر حفظ المهمة. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false
@@ -133,6 +136,7 @@ internal fun TasksScreen(repository: TaskService, companyRepository: CompanyServ
                 taskToDelete = null
                 operationSuccess = "تم حذف المهمة."
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر حذف المهمة. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false

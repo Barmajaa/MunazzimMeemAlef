@@ -60,6 +60,7 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
+import com.barmajaa.munazzimmeemalef.presentation.rethrowIfCancellation
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -88,6 +89,7 @@ internal fun IdeasScreen(repository: IdeaService) {
             try {
                 ideas = repository.getAll()
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 loadError = "تعذّر تحميل الأفكار. يُرجى المحاولة مجددًا."
             } finally {
                 isLoading = false
@@ -107,6 +109,7 @@ internal fun IdeasScreen(repository: IdeaService) {
                 operationSuccess = if (isUpdate) "تم تحديث الفكرة." else "تمت إضافة الفكرة."
                 onSuccess()
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر حفظ الفكرة. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false
@@ -131,6 +134,7 @@ internal fun IdeasScreen(repository: IdeaService) {
                 ideaToDelete = null
                 operationSuccess = "تم حذف الفكرة."
             } catch (exception: Exception) {
+                exception.rethrowIfCancellation()
                 operationError = "تعذّر حذف الفكرة. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false
