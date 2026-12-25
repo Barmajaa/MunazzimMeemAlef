@@ -12,6 +12,19 @@ class DomainModelValidationTest {
         assertFailsWith<IllegalArgumentException> {
             Task(id = "task-1", title = "Plan", createdAt = 2, updatedAt = 1)
         }
+        assertFailsWith<IllegalArgumentException> {
+            Task(id = "task-1", title = "Plan", companyId = " ", createdAt = 1, updatedAt = 1)
+        }
+    }
+
+    @Test
+    fun ideaRequiresNonBlankTitleAndChronologicalTimestamps() {
+        assertFailsWith<IllegalArgumentException> {
+            Idea(id = "idea-1", title = "  ", createdAt = 1, updatedAt = 1)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            Idea(id = "idea-1", title = "Concept", createdAt = 2, updatedAt = 1)
+        }
     }
 
     @Test
@@ -32,12 +45,28 @@ class DomainModelValidationTest {
         assertFailsWith<IllegalArgumentException> {
             Job(id = "job-1", title = "Designer", createdAt = 2, updatedAt = 1)
         }
+        assertFailsWith<IllegalArgumentException> {
+            Job(id = "job-1", title = "Designer", companyId = " ", createdAt = 1, updatedAt = 1)
+        }
     }
 
     @Test
     fun timeEntryCannotEndBeforeItStarts() {
         assertFailsWith<IllegalArgumentException> {
             TimeEntry(id = "entry-1", taskId = "task-1", startedAt = 10, endedAt = 9, createdAt = 10)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            TimeEntry(id = "entry-1", taskId = " ", startedAt = 10, createdAt = 10)
+        }
+    }
+
+    @Test
+    fun appSettingRequiresNonBlankKeyAndNonNegativeTimestamp() {
+        assertFailsWith<IllegalArgumentException> {
+            AppSetting(key = " ", value = "dark", updatedAt = 1)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            AppSetting(key = "theme_mode", value = "dark", updatedAt = -1)
         }
     }
 

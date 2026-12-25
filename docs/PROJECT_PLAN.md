@@ -338,15 +338,15 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Domain Models
 
-- [ ] Create Task Model
-- [ ] Create Idea Model
-- [ ] Create Job Model
-- [ ] Create Company Model
-- [ ] Create Time Entry Model
-- [ ] Create Notification Model
-- [ ] Create Application Settings Model
-- [ ] Define Enums and Shared Types
-- [ ] Define Model Relationships
+- [x] Create Task Model
+- [x] Create Idea Model
+- [x] Create Job Model
+- [x] Create Company Model
+- [x] Create Time Entry Model
+- [x] Create Notification Model
+- [x] Create Application Settings Model
+- [x] Define Enums and Shared Types
+- [x] Define Model Relationships
 
 ### Database and Persistence
 
