@@ -1,8 +1,8 @@
 package com.barmajaa.munazzimmeemalef.presentation.navigation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -49,129 +49,146 @@ internal fun NavigationSidebar(
 ) {
     val appColors = LocalAppColors.current
     val isEnglish = LocalAppLanguage.current == AppLanguage.English
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxHeight()
             .width(if (isCollapsed) AppDimensions.collapsedSidebarWidth else AppDimensions.sidebarWidth)
-            .background(appColors.sidebar)
-            .border(AppDimensions.borderWidth, appColors.border),
+            .background(appColors.sidebar),
     ) {
-        Row(
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = if (isCollapsed) AppSpacing.xs else AppSpacing.md,
-                    vertical = AppSpacing.lg,
-                ),
-            verticalAlignment = Alignment.CenterVertically,
+                .weight(1f)
+                .fillMaxHeight(),
         ) {
-            BrandMark(size = if (isCollapsed) AppDimensions.collapsedBrandMarkSize else AppDimensions.brandMarkSize)
-            if (!isCollapsed) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = AppSpacing.md),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
-                ) {
-                    Text(
-                        text = if (isEnglish) "Munazzim" else "منظّم",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        text = if (isEnglish) "Personal workspace" else "مساحة عمل شخصية",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = if (isCollapsed) AppSpacing.xs else AppSpacing.md,
+                        vertical = AppSpacing.lg,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                BrandMark(size = if (isCollapsed) AppDimensions.collapsedBrandMarkSize else AppDimensions.brandMarkSize)
+                if (!isCollapsed) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(start = AppSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
+                    ) {
+                        Text(
+                            text = if (isEnglish) "Munazzim" else "منظّم",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = if (isEnglish) "Personal workspace" else "مساحة عمل شخصية",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                if (showCollapseToggle) {
+                    val tooltip = when {
+                        isEnglish && isCollapsed -> "Expand navigation"
+                        isEnglish -> "Collapse navigation"
+                        isCollapsed -> "توسيع قائمة التنقل"
+                        else -> "طيّ قائمة التنقل"
+                    }
+                    AppTooltip(label = tooltip) {
+                        IconButton(
+                            onClick = onToggleCollapse,
+                            modifier = Modifier
+                                .size(
+                                    if (isCollapsed) AppDimensions.collapsedControlSize else AppDimensions.controlSize,
+                                )
+                                .semantics { contentDescription = tooltip },
+                        ) {
+                            val chevronIcon = when {
+                                isEnglish && isCollapsed -> Icons.Filled.ChevronRight
+                                isEnglish -> Icons.Filled.ChevronLeft
+                                isCollapsed -> Icons.Filled.ChevronLeft
+                                else -> Icons.Filled.ChevronRight
+                            }
+                            Icon(
+                                imageVector = chevronIcon,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
                 }
             }
-            if (showCollapseToggle) {
-                val tooltip = when {
-                    isEnglish && isCollapsed -> "Expand navigation"
-                    isEnglish -> "Collapse navigation"
-                    isCollapsed -> "توسيع قائمة التنقل"
-                    else -> "طيّ قائمة التنقل"
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (!isCollapsed) {
+                    NavigationGroupLabel(label = if (isEnglish) "Workspace" else "مساحة العمل")
                 }
-                AppTooltip(label = tooltip) {
-                    IconButton(
-                        onClick = onToggleCollapse,
-                        modifier = Modifier
-                            .size(
-                                if (isCollapsed) AppDimensions.collapsedControlSize else AppDimensions.controlSize,
-                            )
-                            .semantics { contentDescription = tooltip },
+                AppRoute.entries.filter { it != AppRoute.Settings }.forEach { route ->
+                    NavigationItem(
+                        route = route,
+                        selected = selectedRoute == route,
+                        isCollapsed = isCollapsed,
+                        isEnglish = isEnglish,
+                        onClick = { onNavigate(route) },
+                    )
+                }
+
+                if (!isCollapsed) {
+                    Spacer(modifier = Modifier.height(AppSpacing.lg))
+                    NavigationGroupLabel(label = if (isEnglish) "Preferences" else "التفضيلات")
+                }
+                NavigationItem(
+                    route = AppRoute.Settings,
+                    selected = selectedRoute == AppRoute.Settings,
+                    isCollapsed = isCollapsed,
+                    isEnglish = isEnglish,
+                    onClick = { onNavigate(AppRoute.Settings) },
+                )
+            }
+
+            if (!isCollapsed) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(AppSpacing.lg)
+                        .background(
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                            RoundedCornerShape(AppDimensions.controlCornerRadius),
+                        )
+                        .padding(AppSpacing.md),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BrandMark(size = AppDimensions.largeIconSize)
+                    Column(
+                        modifier = Modifier.padding(start = AppSpacing.md),
+                        verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
                     ) {
-                        Icon(
-                            imageVector = if (isCollapsed) Icons.Filled.ChevronLeft else Icons.Filled.ChevronRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        Text(
+                            if (isEnglish) "Your workspace" else "مساحة عملك",
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        Text(
+                            if (isEnglish) "Ready when you are" else "جاهزة عندما تكون مستعدًا",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             }
         }
-
-        Column(
+        Box(
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            if (!isCollapsed) {
-                NavigationGroupLabel(label = if (isEnglish) "Workspace" else "مساحة العمل")
-            }
-            AppRoute.entries.filter { it != AppRoute.Settings }.forEach { route ->
-                NavigationItem(
-                    route = route,
-                    selected = selectedRoute == route,
-                    isCollapsed = isCollapsed,
-                    isEnglish = isEnglish,
-                    onClick = { onNavigate(route) },
-                )
-            }
-
-            if (!isCollapsed) {
-                Spacer(modifier = Modifier.height(AppSpacing.lg))
-                NavigationGroupLabel(label = if (isEnglish) "Preferences" else "التفضيلات")
-            }
-            NavigationItem(
-                route = AppRoute.Settings,
-                selected = selectedRoute == AppRoute.Settings,
-                isCollapsed = isCollapsed,
-                isEnglish = isEnglish,
-                onClick = { onNavigate(AppRoute.Settings) },
-            )
-        }
-
-        if (!isCollapsed) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(AppSpacing.lg)
-                    .background(
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
-                        RoundedCornerShape(AppDimensions.controlCornerRadius),
-                    )
-                    .padding(AppSpacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                BrandMark(size = AppDimensions.largeIconSize)
-                Column(
-                    modifier = Modifier.padding(start = AppSpacing.md),
-                    verticalArrangement = Arrangement.spacedBy(AppSpacing.xxs),
-                ) {
-                    Text(
-                        if (isEnglish) "Your workspace" else "مساحة عملك",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                    Text(
-                        if (isEnglish) "Ready when you are" else "جاهزة عندما تكون مستعدًا",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
+                .fillMaxHeight()
+                .width(AppDimensions.borderWidth)
+                .background(appColors.border),
+        )
     }
 }
 

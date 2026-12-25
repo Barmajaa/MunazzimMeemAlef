@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.key.Key
@@ -12,22 +13,23 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.barmajaa.munazzimmeemalef.application.ApplicationServices
 import com.barmajaa.munazzimmeemalef.data.database.DatabaseManager
+import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightApplicationDataRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightCompanyRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightIdeaRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightJobRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightNotificationRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightSettingsRepository
-import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightApplicationDataRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.App
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import java.io.ByteArrayInputStream
 import java.nio.ByteBuffer
@@ -37,6 +39,7 @@ import javax.imageio.ImageIO
 fun main() {
     application {
         val appIcon = remember { loadAppIcon() }
+        val supportsTransparency = remember { supportsWindowTransparency() }
         val databaseManager = remember { DatabaseManager() }
         val companyRepository = remember { SqlDelightCompanyRepository(databaseManager.database) }
         val taskRepository = remember { SqlDelightTaskRepository(databaseManager.database) }
@@ -58,16 +61,22 @@ fun main() {
                 applicationDataRepository = applicationDataRepository,
             )
         }
-        val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
+        val windowState = rememberWindowState(
+            position = WindowPosition.Aligned(Alignment.Center),
+            size = DpSize(AppDimensions.windowDefaultWidth, AppDimensions.windowDefaultHeight),
+        )
         var selectedRoute by remember { mutableStateOf(AppRoute.Home) }
         var windowTitle by remember { mutableStateOf(AppLanguage.Arabic.appName) }
+        val closeApplication = {
+            databaseManager.close()
+            exitApplication()
+        }
         Window(
             state = windowState,
-            onCloseRequest = {
-                databaseManager.close()
-                exitApplication()
-            },
+            onCloseRequest = closeApplication,
             icon = appIcon,
+            undecorated = true,
+            transparent = supportsTransparency,
             resizable = true,
             title = windowTitle,
             onPreviewKeyEvent = { event ->
@@ -101,11 +110,18 @@ fun main() {
                 }
             },
         ) {
+            val windowChrome = rememberAppWindowChromeState(
+                windowState = windowState,
+                appIcon = appIcon,
+                supportsTransparency = supportsTransparency,
+                onCloseRequest = closeApplication,
+            )
             App(
                 services = services,
                 selectedRoute = selectedRoute,
                 onRouteSelected = { selectedRoute = it },
                 onLanguageChanged = { windowTitle = it.appName },
+                windowChrome = windowChrome,
             )
         }
     }

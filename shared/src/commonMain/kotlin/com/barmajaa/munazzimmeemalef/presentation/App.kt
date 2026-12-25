@@ -24,6 +24,8 @@ import com.barmajaa.munazzimmeemalef.application.ApplicationServices
 import com.barmajaa.munazzimmeemalef.domain.model.AppSetting
 import com.barmajaa.munazzimmeemalef.domain.model.AppSettingKey
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTopBar
+import com.barmajaa.munazzimmeemalef.presentation.components.AppWindowChromeState
+import com.barmajaa.munazzimmeemalef.presentation.components.AppWindowFrame
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import com.barmajaa.munazzimmeemalef.presentation.navigation.NavigationSidebar
 import com.barmajaa.munazzimmeemalef.presentation.screens.AppScreen
@@ -42,6 +44,7 @@ fun App(
     selectedRoute: AppRoute,
     onRouteSelected: (AppRoute) -> Unit,
     onLanguageChanged: (AppLanguage) -> Unit,
+    windowChrome: AppWindowChromeState? = null,
 ) {
     var settings by remember { mutableStateOf(emptyMap<String, String>()) }
     var settingsLoaded by remember { mutableStateOf(false) }
@@ -100,11 +103,7 @@ fun App(
     }
 
     MunazzimTheme(themeMode = themeMode, language = language) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-        ) {
+        val appContent: @Composable () -> Unit = {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val isCompactWindow = maxWidth < AppDimensions.sidebarCollapseBreakpoint
                 Row(modifier = Modifier.fillMaxSize()) {
@@ -125,6 +124,7 @@ fun App(
                         AppTopBar(
                             route = selectedRoute,
                             isDarkTheme = isDarkTheme,
+                            showBreadcrumb = windowChrome == null,
                             onToggleTheme = {
                                 updateSetting(
                                     AppSettingKey.ThemeMode,
@@ -168,6 +168,21 @@ fun App(
                     }
                 }
             }
+        }
+
+        if (windowChrome != null) {
+            AppWindowFrame(
+                route = selectedRoute,
+                chrome = windowChrome,
+                content = appContent,
+            )
+        } else {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background,
+                contentColor = MaterialTheme.colorScheme.onBackground,
+                content = appContent,
+            )
         }
     }
 }

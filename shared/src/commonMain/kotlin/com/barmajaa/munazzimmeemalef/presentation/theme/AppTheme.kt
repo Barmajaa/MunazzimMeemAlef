@@ -102,6 +102,14 @@ object AppSpacing {
 }
 
 object AppDimensions {
+    val windowDefaultWidth: Dp = 1280.dp
+    val windowDefaultHeight: Dp = 800.dp
+    val windowMinimumWidth: Dp = 640.dp
+    val windowMinimumHeight: Dp = 480.dp
+    val windowCornerRadius: Dp = 12.dp
+    val windowTitleBarHeight: Dp = 40.dp
+    val windowControlButtonWidth: Dp = 44.dp
+    val windowIconSize: Dp = 22.dp
     val sidebarWidth: Dp = 240.dp
     val collapsedSidebarWidth: Dp = 72.dp
     val sidebarCollapseBreakpoint: Dp = 900.dp

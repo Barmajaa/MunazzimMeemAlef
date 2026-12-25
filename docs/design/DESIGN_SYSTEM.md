@@ -187,6 +187,12 @@ The application follows a 4dp spacing scale.
 
 ### 4.3 Layout Dimensions
 
+- Window Default Size: 1280dp × 800dp.
+- Window Minimum Size: 640dp × 480dp.
+- Window Title Bar Height: 40dp.
+- Window Control Button Width: 44dp.
+- Window Corner Radius (floating): 12dp.
+- Window Icon Size: 22dp.
 - Sidebar Width: 240dp.
 - Collapsed Sidebar Width: 72dp.
 - Top Bar Height: 64dp.
@@ -407,6 +413,11 @@ Guidelines:
 
 ### 7.2 Window Management
 
+- Use a custom undecorated window frame matching the application's Light and Dark themes, color palette, borders, and Thmanyah typography instead of the default OS title bar.
+- Render a themed 40dp title bar displaying the application icon, localized application name, active section title, and Minimize / Maximize-or-Restore / Close caption controls mirrored for RTL (Arabic) and LTR (English) layouts.
+- Use rounded outer corners (12dp) and a subtle 1dp border when floating on platforms that support per-pixel translucency, falling back gracefully to square corners when translucency is unavailable. Use flush square edges with no outer border when maximized.
+- Dim title bar content and soften the outer border when the window is inactive, and tint the Close control with the semantic error color on hover/press.
+- Support title-bar dragging, double-click maximize/restore, drag-to-unmaximize from maximized state, 8-way edge/corner resizing, centered startup, minimum window size (640dp × 480dp), and taskbar-aware maximized bounds.
 - Support window resizing.
 - Support maximized and restored window states.
 - Adapt content to available window dimensions.

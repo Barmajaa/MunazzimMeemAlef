@@ -53,6 +53,7 @@ internal fun AppTopBar(
     route: AppRoute,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
+    showBreadcrumb: Boolean = true,
 ) {
     val appColors = LocalAppColors.current
     val isEnglish = LocalAppLanguage.current == AppLanguage.English
@@ -78,7 +79,9 @@ internal fun AppTopBar(
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = if (isEnglish) {
+                text = if (!showBreadcrumb) {
+                    shortcutHint
+                } else if (isEnglish) {
                     "Munazzim Meem Alef  /  $routeTitle  ·  $shortcutHint"
                 } else {
                     "منظّم ميم ألف  /  $routeTitle  ·  $shortcutHint"
@@ -343,10 +346,11 @@ internal fun ThemeModeOption(
 @Composable
 fun AppTooltip(
     label: String,
+    anchorPosition: TooltipAnchorPosition = TooltipAnchorPosition.Above,
     content: @Composable () -> Unit,
 ) {
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(anchorPosition),
         tooltip = { PlainTooltip { Text(label) } },
         state = rememberTooltipState(),
         content = content,

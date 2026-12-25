@@ -198,6 +198,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ### Application Layout
 
 - [x] Implement Main Application Window
+- [x] Implement Custom App-Matched Window Frame — undecorated rounded window frame with themed title bar, app icon, active route title, Thmanyah typography, RTL/LTR mirrored caption buttons, drag/double-click maximize, drag-to-unmaximize, 8-way resizing, minimum size, centered startup, taskbar-aware maximized bounds, and active/inactive styling.
 - [x] Implement Navigation Sidebar
 - [x] Implement Navigation Items
 - [x] Implement Main Content Area
@@ -445,6 +446,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Test Theme Switching
 - [x] Test Responsive Layouts
 - [x] Test Keyboard Shortcuts
+- [x] Test Custom Window Frame and Controls — verified RTL/LTR layout mirroring, active route title display, maximize/restore toggle, and window control callbacks.
 
 ## Cross-Platform Testing
 
@@ -453,7 +455,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Verify Database Compatibility
 - [x] Verify File System Operations
 - [x] Verify Application Startup
-- [ ] Verify Application Shutdown
+- [x] Verify Application Shutdown — verified clean exit via `WM_CLOSE` on Windows with JDK `25`.
 - [x] Verify Window Behavior
 
 ## Quality Assurance
