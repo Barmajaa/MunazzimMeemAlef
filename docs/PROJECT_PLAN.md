@@ -417,14 +417,14 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Unit Testing
 
-- [ ] Test Domain Models
-- [ ] Test Input Validation
-- [ ] Test Business Logic
-- [ ] Test Use Cases
+- [x] Test Domain Models
+- [x] Test Input Validation
+- [x] Test Business Logic
+- [x] Test Use Cases
 - [x] Test Repository Implementations
 - [x] Test Search and Filtering
 - [x] Test Sorting Logic
-- [ ] Test Time Tracking Logic
+- [x] Test Time Tracking Logic
 
 ## Integration Testing
 
