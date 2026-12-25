@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -56,6 +57,11 @@ internal fun AppTopBar(
     val appColors = LocalAppColors.current
     val isEnglish = LocalAppLanguage.current == AppLanguage.English
     val routeTitle = route.displayTitle(isEnglish)
+    val shortcutHint = if (isEnglish) {
+        "Ctrl+K Search · Ctrl+1–9 Navigate · Ctrl+N New item"
+    } else {
+        "Ctrl+K للبحث · Ctrl+1–9 للتنقل · Ctrl+N لإضافة عنصر"
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -67,11 +73,16 @@ internal fun AppTopBar(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = routeTitle,
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = if (isEnglish) "Munazzim Meem Alef  /  $routeTitle" else "منظّم ميم ألف  /  $routeTitle",
+                text = if (isEnglish) {
+                    "Munazzim Meem Alef  /  $routeTitle  ·  $shortcutHint"
+                } else {
+                    "منظّم ميم ألف  /  $routeTitle  ·  $shortcutHint"
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -134,6 +145,7 @@ internal fun PageHeader(
     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.sm)) {
         Text(
             text = title,
+            modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.SemiBold,
         )

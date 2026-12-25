@@ -1,8 +1,16 @@
 package com.barmajaa.munazzimmeemalef
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.toComposeImageBitmap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -18,6 +26,7 @@ import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightApplicationDataRe
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.App
+import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import com.barmajaa.munazzimmeemalef.resources.Res
 import com.barmajaa.munazzimmeemalef.resources.app_name
 import org.jetbrains.compose.resources.stringResource
@@ -41,6 +50,7 @@ fun main() {
         val applicationDataRepository = remember { SqlDelightApplicationDataRepository(databaseManager.database) }
         val timeEntryRepository = remember { SqlDelightTimeEntryRepository(databaseManager.database) }
         val windowState = rememberWindowState(size = DpSize(1280.dp, 800.dp))
+        var selectedRoute by remember { mutableStateOf(AppRoute.Home) }
         Window(
             state = windowState,
             onCloseRequest = {
@@ -50,6 +60,36 @@ fun main() {
             icon = appIcon,
             resizable = true,
             title = stringResource(Res.string.app_name),
+            onPreviewKeyEvent = { event ->
+                if (event.type != KeyEventType.KeyDown || !event.isCtrlPressed) {
+                    false
+                } else {
+                    val route = when (event.key) {
+                        Key.K -> AppRoute.Search
+                        else -> {
+                            val number = when (event.key) {
+                                Key.One -> 1
+                                Key.Two -> 2
+                                Key.Three -> 3
+                                Key.Four -> 4
+                                Key.Five -> 5
+                                Key.Six -> 6
+                                Key.Seven -> 7
+                                Key.Eight -> 8
+                                Key.Nine -> 9
+                                else -> null
+                            }
+                            number?.let(AppRoute::fromShortcutNumber)
+                        }
+                    }
+                    if (route == null) {
+                        false
+                    } else {
+                        selectedRoute = route
+                        true
+                    }
+                }
+            },
         ) {
             App(
                 taskRepository = taskRepository,
@@ -60,6 +100,8 @@ fun main() {
                 notificationRepository = notificationRepository,
                 settingsRepository = settingsRepository,
                 applicationDataRepository = applicationDataRepository,
+                selectedRoute = selectedRoute,
+                onRouteSelected = { selectedRoute = it },
             )
         }
     }

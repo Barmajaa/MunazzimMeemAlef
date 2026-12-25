@@ -14,6 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.input.ImeAction
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
@@ -39,7 +41,15 @@ fun AppTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.heightIn(min = AppDimensions.inputHeight),
+        modifier = modifier
+            .heightIn(min = AppDimensions.inputHeight)
+            .then(
+                if (errorMessage != null) {
+                    Modifier.semantics { error(errorMessage) }
+                } else {
+                    Modifier
+                },
+            ),
         textStyle = textDirection?.let { LocalTextStyle.current.copy(textDirection = it) } ?: LocalTextStyle.current,
         enabled = enabled,
         label = label?.let { { Text(it) } },

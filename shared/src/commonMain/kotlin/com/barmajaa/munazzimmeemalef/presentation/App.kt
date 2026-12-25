@@ -53,8 +53,9 @@ fun App(
     notificationRepository: NotificationRepository,
     settingsRepository: SettingsRepository,
     applicationDataRepository: ApplicationDataRepository,
+    selectedRoute: AppRoute,
+    onRouteSelected: (AppRoute) -> Unit,
 ) {
-    var selectedRoute by remember { mutableStateOf(AppRoute.Home) }
     var settings by remember { mutableStateOf(emptyMap<String, String>()) }
     var settingsLoaded by remember { mutableStateOf(false) }
     var settingsLoadFailed by remember { mutableStateOf(false) }
@@ -74,7 +75,7 @@ fun App(
     LaunchedEffect(settingsRepository) {
         try {
             settings = settingsRepository.getAll().associate { it.key to it.value }
-            selectedRoute = AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty())
+            onRouteSelected(AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty()))
             isSidebarCollapsed = settings[AppSettingKey.SidebarCollapsed].toBoolean()
         } catch (exception: Exception) {
             settingsLoadFailed = true
@@ -102,7 +103,7 @@ fun App(
 
     suspend fun reloadSettings() {
         settings = settingsRepository.getAll().associate { it.key to it.value }
-        selectedRoute = AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty())
+        onRouteSelected(AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty()))
         isSidebarCollapsed = settings[AppSettingKey.SidebarCollapsed].toBoolean()
         settingsLoadFailed = false
         settingsSaveFailed = false
@@ -124,7 +125,7 @@ fun App(
                         onToggleCollapse = {
                             updateSetting(AppSettingKey.SidebarCollapsed, (!isSidebarCollapsed).toString())
                         },
-                        onNavigate = { selectedRoute = it },
+                        onNavigate = onRouteSelected,
                     )
                     Column(
                         modifier = Modifier
@@ -167,7 +168,7 @@ fun App(
                                 isSidebarCollapsed = isSidebarCollapsed,
                                 onSettingChanged = ::updateSetting,
                                 onSettingsRestored = ::reloadSettings,
-                                onNavigate = { selectedRoute = it },
+                                onNavigate = onRouteSelected,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(

@@ -25,6 +25,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButtonVariant
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
 import com.barmajaa.munazzimmeemalef.presentation.components.AppErrorState
+import com.barmajaa.munazzimmeemalef.presentation.components.AppFeedbackMessage
 import com.barmajaa.munazzimmeemalef.presentation.components.AppLoadingState
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
@@ -39,6 +40,7 @@ internal fun NotificationsScreen(repository: NotificationRepository) {
     var isSaving by remember { mutableStateOf(false) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var operationError by remember { mutableStateOf<String?>(null) }
+    var operationSuccess by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val unreadCount = notifications.count { it.readAt == null }
 
@@ -60,9 +62,11 @@ internal fun NotificationsScreen(repository: NotificationRepository) {
         scope.launch {
             isSaving = true
             operationError = null
+            operationSuccess = null
             try {
                 repository.markAsRead(notification.id, maxOf(currentTimeMillis(), notification.createdAt))
                 notifications = repository.getAll()
+                operationSuccess = "تم تحديد الإشعار كمقروء."
             } catch (exception: Exception) {
                 operationError = "تعذّر تحديث حالة الإشعار. يُرجى المحاولة مجددًا."
             } finally {
@@ -75,11 +79,13 @@ internal fun NotificationsScreen(repository: NotificationRepository) {
         scope.launch {
             isSaving = true
             operationError = null
+            operationSuccess = null
             try {
                 notifications.filter { it.readAt == null }.forEach { notification ->
                     repository.markAsRead(notification.id, maxOf(currentTimeMillis(), notification.createdAt))
                 }
                 notifications = repository.getAll()
+                operationSuccess = "تم تحديد الإشعارات كمقروءة."
             } catch (exception: Exception) {
                 operationError = "تعذّر تحديث حالة الإشعارات. يُرجى المحاولة مجددًا."
                 refreshNotifications()
@@ -121,9 +127,8 @@ internal fun NotificationsScreen(repository: NotificationRepository) {
             )
         }
 
-        operationError?.let {
-            Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-        }
+        operationError?.let { AppFeedbackMessage(message = it, isError = true) }
+        operationSuccess?.let { AppFeedbackMessage(message = it, isError = false) }
 
         if (isLoading) {
             AppLoadingState(message = "جارٍ تحميل الإشعارات…")

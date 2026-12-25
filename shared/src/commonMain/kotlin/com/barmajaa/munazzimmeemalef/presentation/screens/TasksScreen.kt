@@ -1,6 +1,7 @@
 package com.barmajaa.munazzimmeemalef.presentation.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.barmajaa.munazzimmeemalef.domain.model.Task
@@ -46,9 +51,12 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButtonVariant
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
 import com.barmajaa.munazzimmeemalef.presentation.components.AppConfirmationDialog
+import com.barmajaa.munazzimmeemalef.presentation.components.AppContextMenu
+import com.barmajaa.munazzimmeemalef.presentation.components.AppContextMenuAction
 import com.barmajaa.munazzimmeemalef.presentation.components.AppDropdownMenu
 import com.barmajaa.munazzimmeemalef.presentation.components.AppErrorState
-import com.barmajaa.munazzimmeemalef.presentation.components.AppIconButton
+import com.barmajaa.munazzimmeemalef.presentation.components.AppFeedbackMessage
+import com.barmajaa.munazzimmeemalef.presentation.components.onCreateShortcut
 import com.barmajaa.munazzimmeemalef.presentation.components.AppLoadingState
 import com.barmajaa.munazzimmeemalef.presentation.components.AppSearchBar
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTextField
@@ -67,6 +75,7 @@ internal fun TasksScreen(repository: TaskRepository) {
     var isSaving by remember { mutableStateOf(false) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var operationError by remember { mutableStateOf<String?>(null) }
+    var operationSuccess by remember { mutableStateOf<String?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     var selectedStatus by remember { mutableStateOf<TaskStatus?>(null) }
     var selectedPriority by remember { mutableStateOf<TaskPriority?>(null) }
@@ -76,6 +85,7 @@ internal fun TasksScreen(repository: TaskRepository) {
     var taskFormVisible by remember { mutableStateOf(false) }
     var taskBeingEdited by remember { mutableStateOf<Task?>(null) }
     var taskToDelete by remember { mutableStateOf<Task?>(null) }
+    val shortcutFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
 
     fun refreshTasks() {
@@ -96,9 +106,12 @@ internal fun TasksScreen(repository: TaskRepository) {
         scope.launch {
             isSaving = true
             operationError = null
+            operationSuccess = null
             try {
+                val isUpdate = tasks.any { it.id == task.id }
                 repository.save(task)
                 tasks = repository.getAll()
+                operationSuccess = if (isUpdate) "تم تحديث المهمة." else "تمت إضافة المهمة."
                 onSuccess()
             } catch (exception: Exception) {
                 operationError = "تعذّر حفظ المهمة. يُرجى المحاولة مجددًا."
@@ -112,17 +125,23 @@ internal fun TasksScreen(repository: TaskRepository) {
         scope.launch {
             isSaving = true
             operationError = null
+            operationSuccess = null
             try {
                 repository.delete(task.id)
                 tasks = repository.getAll()
                 if (selectedTaskId == task.id) selectedTaskId = null
                 taskToDelete = null
+                operationSuccess = "تم حذف المهمة."
             } catch (exception: Exception) {
                 operationError = "تعذّر حذف المهمة. يُرجى المحاولة مجددًا."
             } finally {
                 isSaving = false
             }
         }
+    }
+
+    LaunchedEffect(shortcutFocusRequester) {
+        shortcutFocusRequester.requestFocus()
     }
 
     LaunchedEffect(repository) {
@@ -147,7 +166,14 @@ internal fun TasksScreen(repository: TaskRepository) {
     val selectedTask = tasks.firstOrNull { it.id == selectedTaskId }
 
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(shortcutFocusRequester)
+            .onCreateShortcut {
+                taskBeingEdited = null
+                taskFormVisible = true
+            }
+            .focusable(),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.xl),
     ) {
         if (selectedTask == null) {
@@ -156,9 +182,8 @@ internal fun TasksScreen(repository: TaskRepository) {
                 taskFormVisible = true
             })
 
-            operationError?.let {
-                Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            }
+            operationError?.let { AppFeedbackMessage(message = it, isError = true) }
+            operationSuccess?.let { AppFeedbackMessage(message = it, isError = false) }
 
             if (isLoading) {
                 AppLoadingState(message = "جارٍ تحميل المهام…")
@@ -253,9 +278,8 @@ internal fun TasksScreen(repository: TaskRepository) {
                     )
                 },
             )
-            operationError?.let {
-                Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            }
+            operationError?.let { AppFeedbackMessage(message = it, isError = true) }
+            operationSuccess?.let { AppFeedbackMessage(message = it, isError = false) }
         }
     }
 
@@ -264,6 +288,7 @@ internal fun TasksScreen(repository: TaskRepository) {
             task = taskBeingEdited,
             categories = categories,
             saving = isSaving,
+            operationError = operationError,
             onDismiss = {
                 taskFormVisible = false
                 taskBeingEdited = null
@@ -299,6 +324,7 @@ internal fun TasksScreen(repository: TaskRepository) {
         confirmText = "حذف",
         dismissText = "الاحتفاظ بالمهمة",
         destructive = true,
+        errorMessage = operationError,
         onConfirm = { taskToDelete?.let(::deleteTask) },
         onDismissRequest = { taskToDelete = null },
     )
@@ -461,6 +487,13 @@ private fun TaskCard(
             Checkbox(
                 checked = task.status == TaskStatus.DONE,
                 onCheckedChange = onToggleComplete,
+                modifier = Modifier.semantics {
+                    contentDescription = if (task.status == TaskStatus.DONE) {
+                        "إلغاء إنجاز المهمة: ${task.title}"
+                    } else {
+                        "إنجاز المهمة: ${task.title}"
+                    }
+                },
                 enabled = enabled,
             )
             Column(
@@ -495,20 +528,14 @@ private fun TaskCard(
                 }
             }
             Column(horizontalAlignment = Alignment.End) {
-                Row {
-                    AppIconButton(
-                        icon = Icons.Filled.Edit,
-                        contentDescription = "تعديل المهمة: ${task.title}",
-                        onClick = onEdit,
-                        enabled = enabled,
-                    )
-                    AppIconButton(
-                        icon = Icons.Filled.Delete,
-                        contentDescription = "حذف المهمة: ${task.title}",
-                        onClick = onDelete,
-                        enabled = enabled,
-                    )
-                }
+                AppContextMenu(
+                    contentDescription = "خيارات المهمة: ${task.title}",
+                    actions = listOf(
+                        AppContextMenuAction("تعديل المهمة", onEdit),
+                        AppContextMenuAction("حذف المهمة", onDelete),
+                    ),
+                    enabled = enabled,
+                )
             }
         }
     }
@@ -609,6 +636,7 @@ private fun TaskFormDialog(
     task: Task?,
     categories: List<String>,
     saving: Boolean,
+    operationError: String?,
     onDismiss: () -> Unit,
     onSave: (String, String, TaskStatus, TaskPriority, String, Long?) -> Unit,
 ) {
@@ -619,6 +647,21 @@ private fun TaskFormDialog(
     var category by remember(task?.id) { mutableStateOf(task?.category.orEmpty()) }
     var dueAt by remember(task?.id) { mutableStateOf(task?.dueAt) }
     var validationError by remember(task?.id) { mutableStateOf<String?>(null) }
+    val titleError = if (validationError == null) null else when {
+        title.isBlank() -> "يرجى إدخال عنوان للمهمة."
+        title.trim().length > 200 -> "يجب ألا يتجاوز عنوان المهمة ٢٠٠ حرف."
+        else -> null
+    }
+    val descriptionError = if (validationError != null && description.length > 5000) {
+        "يجب ألا يتجاوز الوصف ٥٠٠٠ حرف."
+    } else {
+        null
+    }
+    val categoryError = if (validationError != null && category.trim().length > 120) {
+        "يجب ألا يتجاوز التصنيف ١٢٠ حرفًا."
+    } else {
+        null
+    }
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -628,11 +671,14 @@ private fun TaskFormDialog(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
-                AppTextField(
+                    operationError?.let { AppFeedbackMessage(message = it, isError = true) }
+                    AppTextField(
                     value = title,
                     onValueChange = { title = it; validationError = null },
                     label = "العنوان",
                     placeholder = "ما المهمة التي تريد إنجازها؟",
+                    errorMessage = titleError,
+                    enabled = !saving,
                     singleLine = true,
                 )
                 AppTextField(
@@ -640,6 +686,8 @@ private fun TaskFormDialog(
                     onValueChange = { description = it; validationError = null },
                     label = "الوصف",
                     placeholder = "أضف تفاصيل مفيدة",
+                    errorMessage = descriptionError,
+                    enabled = !saving,
                     singleLine = false,
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
@@ -677,6 +725,8 @@ private fun TaskFormDialog(
                     onValueChange = { category = it; validationError = null },
                     label = "التصنيف",
                     placeholder = "أنشئ تصنيفًا أو عدّله",
+                    errorMessage = categoryError,
+                    enabled = !saving,
                     singleLine = true,
                 )
                 HijriDateField(
@@ -686,9 +736,6 @@ private fun TaskFormDialog(
                     enabled = !saving,
                     onDateChange = { dueAt = it; validationError = null },
                 )
-                validationError?.let {
-                    Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
             }
         },
         confirmButton = {

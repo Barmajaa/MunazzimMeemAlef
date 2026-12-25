@@ -2,6 +2,7 @@ package com.barmajaa.munazzimmeemalef.presentation.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -60,10 +63,12 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppButtonVariant
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
 import com.barmajaa.munazzimmeemalef.presentation.components.AppConfirmationDialog
 import com.barmajaa.munazzimmeemalef.presentation.components.AppDropdownMenu
+import com.barmajaa.munazzimmeemalef.presentation.components.AppFeedbackMessage
 import com.barmajaa.munazzimmeemalef.presentation.components.AppIconButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTabs
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTextField
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
+import com.barmajaa.munazzimmeemalef.presentation.components.onCreateShortcut
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -99,6 +104,7 @@ internal fun TimeManagementScreen(
     var isSaving by remember { mutableStateOf(false) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var operationError by remember { mutableStateOf<String?>(null) }
+    var operationSuccess by remember { mutableStateOf<String?>(null) }
     var selectedTaskId by remember { mutableStateOf<String?>(null) }
     var selectedView by remember { mutableStateOf(CalendarView.Day) }
     var now by remember { mutableStateOf(currentTimeMillis()) }
@@ -107,7 +113,12 @@ internal fun TimeManagementScreen(
     var editorVisible by remember { mutableStateOf(false) }
     var entryBeingEdited by remember { mutableStateOf<TimeEntry?>(null) }
     var entryToDelete by remember { mutableStateOf<TimeEntry?>(null) }
+    val shortcutFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(shortcutFocusRequester) {
+        shortcutFocusRequester.requestFocus()
+    }
 
     LaunchedEffect(taskRepository, timeEntryRepository, loadVersion) {
         isLoading = true
@@ -132,13 +143,15 @@ internal fun TimeManagementScreen(
         }
     }
 
-    fun runEntryOperation(onSuccess: () -> Unit = {}, operation: suspend () -> Unit) {
+    fun runEntryOperation(successMessage: String, onSuccess: () -> Unit = {}, operation: suspend () -> Unit) {
         scope.launch {
             isSaving = true
             operationError = null
+            operationSuccess = null
             try {
                 operation()
                 entries = timeEntryRepository.getAll()
+                operationSuccess = successMessage
                 onSuccess()
             } catch (_: Exception) {
                 operationError = "تعذّر حفظ التغيير. يُرجى المحاولة مجددًا."
@@ -151,7 +164,7 @@ internal fun TimeManagementScreen(
     fun startTracking() {
         val taskId = selectedTaskId ?: return
         val startedAt = currentTimeMillis()
-        runEntryOperation {
+        runEntryOperation(successMessage = "بدأ تتبع الوقت.") {
             timeEntryRepository.save(
                 TimeEntry(
                     id = "time-${Random.nextLong()}-${startedAt}",
@@ -174,6 +187,7 @@ internal fun TimeManagementScreen(
             createdAt = timestamp,
         )
         runEntryOperation(
+            successMessage = "تم حفظ إدخال الوقت.",
             operation = { timeEntryRepository.save(entry) },
             onSuccess = {
                 editorVisible = false
@@ -188,7 +202,19 @@ internal fun TimeManagementScreen(
     val totalDuration = timeEntryDurationInRange(rangeEntries, range.start, range.end, now)
     val activeEntries = entries.filter { it.endedAt == null }
 
-    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xl)) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRequester(shortcutFocusRequester)
+            .onCreateShortcut {
+                if (tasks.isNotEmpty()) {
+                    entryBeingEdited = null
+                    editorVisible = true
+                }
+            }
+            .focusable(),
+        verticalArrangement = Arrangement.spacedBy(AppSpacing.xl),
+    ) {
         PageHeader(
             title = "إدارة الوقت",
             description = "سجّل وقت عملك على المهام، وتابع يومك وأسبوعك وشهرك.",
@@ -207,9 +233,8 @@ internal fun TimeManagementScreen(
         } else if (isLoading) {
             Text(text = "جارٍ تحميل إدخالات الوقت…", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
-            operationError?.let {
-                Text(text = it, color = MaterialTheme.colorScheme.error)
-            }
+            operationError?.let { AppFeedbackMessage(message = it, isError = true) }
+            operationSuccess?.let { AppFeedbackMessage(message = it, isError = false) }
 
             TimeTrackingControls(
                 tasks = tasks,
@@ -221,7 +246,9 @@ internal fun TimeManagementScreen(
                 onTaskSelected = { selectedTaskId = it.id },
                 onStartTracking = ::startTracking,
                 onStopTracking = { id ->
-                    runEntryOperation { timeEntryRepository.finish(id, currentTimeMillis()) }
+                    runEntryOperation(successMessage = "تم إيقاف تتبع الوقت.") {
+                        timeEntryRepository.finish(id, currentTimeMillis())
+                    }
                 },
                 onAddManualEntry = {
                     entryBeingEdited = null
@@ -261,7 +288,9 @@ internal fun TimeManagementScreen(
                 },
                 onDelete = { entryToDelete = it },
                 onFinish = { id ->
-                    runEntryOperation { timeEntryRepository.finish(id, currentTimeMillis()) }
+                    runEntryOperation(successMessage = "تم إيقاف تتبع الوقت.") {
+                        timeEntryRepository.finish(id, currentTimeMillis())
+                    }
                 },
             )
         }
@@ -273,6 +302,7 @@ internal fun TimeManagementScreen(
             tasks = tasks,
             selectedDate = selectedDate,
             saving = isSaving,
+            operationError = operationError,
             onDismiss = { if (!isSaving) editorVisible = false },
             onSave = ::saveEntry,
         )
@@ -285,9 +315,11 @@ internal fun TimeManagementScreen(
         confirmText = "حذف الإدخال",
         dismissText = "إلغاء",
         destructive = true,
+        errorMessage = operationError,
         onConfirm = {
             entryToDelete?.let { entry ->
                 runEntryOperation(
+                    successMessage = "تم حذف إدخال الوقت.",
                     operation = { timeEntryRepository.delete(entry.id) },
                     onSuccess = { entryToDelete = null },
                 )
@@ -772,6 +804,7 @@ private fun TimeEntryDialog(
     tasks: List<Task>,
     selectedDate: Long,
     saving: Boolean,
+    operationError: String?,
     onDismiss: () -> Unit,
     onSave: (String, Long, Long?, String) -> Unit,
 ) {
@@ -797,6 +830,20 @@ private fun TimeEntryDialog(
     }
     var note by remember(entryKey) { mutableStateOf(entry?.note.orEmpty()) }
     var validationError by remember(entryKey) { mutableStateOf<String?>(null) }
+    val startedAt = timestampForGregorianDateTime(startInput)
+    val endedAt = if (endInput.isBlank()) null else timestampForGregorianDateTime(endInput)
+    val taskMissing = taskId == null || tasks.none { it.id == taskId }
+    val startError = if (validationError != null && (startedAt == null || startedAt < 0L)) {
+        "أدخل وقت بداية صحيحًا بالتنسيق سنة-شهر-يوم ساعة:دقيقة."
+    } else null
+    val endError = if (validationError != null && endInput.isNotBlank() && endedAt == null) {
+        "أدخل وقت نهاية صحيحًا أو اتركه فارغًا."
+    } else if (validationError != null && endedAt != null && startedAt != null && endedAt < startedAt) {
+        "يجب أن يكون وقت النهاية بعد وقت البداية."
+    } else null
+    val noteError = if (validationError != null && note.length > 2000) {
+        "يجب ألا تتجاوز الملاحظة ٢٠٠٠ حرف."
+    } else null
 
     AlertDialog(
         onDismissRequest = { if (!saving) onDismiss() },
@@ -806,6 +853,7 @@ private fun TimeEntryDialog(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
+                operationError?.let { AppFeedbackMessage(message = it, isError = true) }
                 Text(text = "المهمة", style = MaterialTheme.typography.labelLarge)
                 AppDropdownMenu(
                     items = tasks,
@@ -820,6 +868,7 @@ private fun TimeEntryDialog(
                     onValueChange = { startInput = it; validationError = null },
                     label = "وقت البداية",
                     placeholder = "2026-12-25 09:00",
+                    errorMessage = startError,
                     enabled = !saving,
                 )
                 AppTextField(
@@ -827,6 +876,7 @@ private fun TimeEntryDialog(
                     onValueChange = { endInput = it; validationError = null },
                     label = "وقت النهاية",
                     placeholder = "اتركه فارغًا إذا كان التتبع جاريًا",
+                    errorMessage = endError,
                     enabled = !saving,
                 )
                 AppTextField(
@@ -834,10 +884,11 @@ private fun TimeEntryDialog(
                     onValueChange = { note = it; validationError = null },
                     label = "ملاحظة",
                     placeholder = "تفاصيل اختيارية عن العمل",
+                    errorMessage = noteError,
                     enabled = !saving,
                     singleLine = false,
                 )
-                validationError?.let {
+                validationError?.takeIf { taskMissing }?.let {
                     Text(text = it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -846,10 +897,8 @@ private fun TimeEntryDialog(
             TextButton(
                 enabled = !saving && tasks.isNotEmpty(),
                 onClick = {
-                    val startedAt = timestampForGregorianDateTime(startInput)
-                    val endedAt = if (endInput.isBlank()) null else timestampForGregorianDateTime(endInput)
                     validationError = when {
-                        taskId == null || tasks.none { it.id == taskId } -> "يرجى اختيار مهمة لربط الإدخال بها."
+                        taskMissing -> "يرجى اختيار مهمة لربط الإدخال بها."
                         startedAt == null || startedAt < 0L -> "أدخل وقت بداية صحيحًا بالتنسيق سنة-شهر-يوم ساعة:دقيقة."
                         endInput.isNotBlank() && endedAt == null -> "أدخل وقت نهاية صحيحًا أو اتركه فارغًا."
                         endedAt != null && endedAt < startedAt -> "يجب أن يكون وقت النهاية بعد وقت البداية."

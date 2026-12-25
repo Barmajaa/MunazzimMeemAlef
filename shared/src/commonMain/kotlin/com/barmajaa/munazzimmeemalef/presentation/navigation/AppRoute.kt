@@ -34,5 +34,18 @@ enum class AppRoute(
     companion object {
         fun fromPath(path: String): AppRoute =
             entries.firstOrNull { it.path == path } ?: Home
+
+        fun fromShortcutNumber(number: Int): AppRoute? = when (number) {
+            1 -> Home
+            2 -> Search
+            3 -> Tasks
+            4 -> Ideas
+            5 -> Jobs
+            6 -> Calendar
+            7 -> TimeManagement
+            8 -> Notifications
+            9 -> Settings
+            else -> null
+        }
     }
 }

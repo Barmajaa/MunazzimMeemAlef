@@ -21,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 
@@ -30,6 +32,7 @@ internal fun HijriDateField(
     label: String,
     placeholder: String,
     supportingText: String? = null,
+    errorMessage: String? = null,
     enabled: Boolean = true,
     onDateChange: (Long?) -> Unit,
 ) {
@@ -43,7 +46,15 @@ internal fun HijriDateField(
             horizontalArrangement = Arrangement.spacedBy(AppSpacing.sm),
         ) {
             OutlinedButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .then(
+                        if (errorMessage != null) {
+                            Modifier.semantics { error(errorMessage) }
+                        } else {
+                            Modifier
+                        },
+                    ),
                 onClick = { datePickerVisible = true },
                 enabled = enabled,
                 contentPadding = PaddingValues(horizontal = AppSpacing.sm, vertical = AppSpacing.xs),
@@ -79,11 +90,11 @@ internal fun HijriDateField(
                 }
             }
         }
-        supportingText?.let {
+        (errorMessage ?: supportingText)?.let { text ->
             Text(
-                text = it,
+                text = text,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (errorMessage != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
