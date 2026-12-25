@@ -40,7 +40,7 @@ class BusinessUseCasesTest {
 
         assertEquals(task, createTask(task))
         assertIs<DomainException.EntityAlreadyExists>(captureException { createTask(task) })
-        val updatedTask = updateTask(task.copy(title = "Updated", createdAt = 15, updatedAt = 20))
+        val updatedTask = updateTask(task.copy(title = "Updated", createdAt = 15, updatedAt = 18))
         assertEquals(task.createdAt, updatedTask.createdAt)
         assertEquals(task.updatedAt, updatedTask.updatedAt)
         assertEquals(listOf(updatedTask), GetTasksUseCase(tasks)())
@@ -54,7 +54,7 @@ class BusinessUseCasesTest {
         val deleteIdea = DeleteIdeaUseCase(ideas)
         createIdea(idea)
         assertIs<DomainException.EntityAlreadyExists>(captureException { createIdea(idea) })
-        val updatedIdea = updateIdea(idea.copy(status = IdeaStatus.EXPLORING, createdAt = 15, updatedAt = 20))
+        val updatedIdea = updateIdea(idea.copy(status = IdeaStatus.EXPLORING, createdAt = 15, updatedAt = 18))
         assertEquals(idea.createdAt, updatedIdea.createdAt)
         assertEquals(idea.updatedAt, updatedIdea.updatedAt)
         deleteIdea(idea.id)
@@ -71,7 +71,7 @@ class BusinessUseCasesTest {
         assertIs<DomainException.BusinessRuleViolation>(
             captureException { createCompany(company.copy(id = "company-2", name = " ACME ")) },
         )
-        val updatedCompany = updateCompany(company.copy(name = "Acme Labs", createdAt = 15, updatedAt = 20))
+        val updatedCompany = updateCompany(company.copy(name = "Acme Labs", createdAt = 15, updatedAt = 18))
         assertEquals(company.createdAt, updatedCompany.createdAt)
         assertEquals(company.updatedAt, updatedCompany.updatedAt)
 
@@ -95,13 +95,59 @@ class BusinessUseCasesTest {
             captureException { createJob(job.copy(companyId = "missing")) },
         )
         createJob(job)
-        val updatedJob = updateJob(job.copy(status = JobStatus.INTERVIEWING, createdAt = 15, updatedAt = 20))
+        val updatedJob = updateJob(job.copy(status = JobStatus.INTERVIEWING, createdAt = 15, updatedAt = 18))
         assertEquals(job.createdAt, updatedJob.createdAt)
         assertEquals(job.updatedAt, updatedJob.updatedAt)
         assertEquals(1, GetJobsUseCase(jobs)().size)
         deleteJob(job.id)
         deleteCompany(company.id)
         assertTrue(companies.getAll().isEmpty())
+    }
+
+    @Test
+    fun companyUpdatesRejectNamesAlreadyOwnedByAnotherCompany() = runBlocking {
+        val firstCompany = company()
+        val secondCompany = Company("company-2", "Other", createdAt = 10, updatedAt = 20)
+        companies.save(firstCompany)
+        companies.save(secondCompany)
+        val updateCompany = UpdateCompanyUseCase(companies)
+
+        assertEquals(secondCompany, updateCompany(secondCompany.copy(name = "Other")))
+        assertIs<DomainException.BusinessRuleViolation>(
+            captureException { updateCompany(secondCompany.copy(name = "  ACME  ")) },
+        )
+        assertIs<DomainException.EntityNotFound>(
+            captureException { updateCompany(secondCompany.copy(id = "missing")) },
+        )
+    }
+
+    @Test
+    fun jobApplicationRulesAreEnforcedOnCreateAndUpdate() = runBlocking {
+        val company = company()
+        companies.save(company)
+        val createJob = CreateJobUseCase(jobs, companies)
+        val updateJob = UpdateJobUseCase(jobs, companies)
+        val job = Job(
+            id = "job-1",
+            title = "Designer",
+            companyId = company.id,
+            status = JobStatus.APPLIED,
+            appliedAt = 30,
+            followUpAt = 30,
+            createdAt = 10,
+            updatedAt = 20,
+        )
+
+        assertIs<DomainException.BusinessRuleViolation>(
+            captureException { createJob(job.copy(appliedAt = null)) },
+        )
+        assertEquals(job, createJob(job))
+        assertIs<DomainException.BusinessRuleViolation>(
+            captureException { updateJob(job.copy(status = JobStatus.INTERVIEWING, appliedAt = null)) },
+        )
+        assertIs<DomainException.EntityNotFound>(
+            captureException { updateJob(job.copy(companyId = "missing")) },
+        )
     }
 
     @Test
