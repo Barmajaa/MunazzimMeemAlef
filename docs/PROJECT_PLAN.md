@@ -447,13 +447,13 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Cross-Platform Testing
 
-- [ ] Test Application on Windows for this release candidate
+- [x] Test Application on Windows for this release candidate
 - [ ] Test Application on Linux for this release candidate
-- [ ] Verify Database Compatibility
-- [ ] Verify File System Operations
-- [ ] Verify Application Startup
+- [x] Verify Database Compatibility
+- [x] Verify File System Operations
+- [x] Verify Application Startup
 - [ ] Verify Application Shutdown
-- [ ] Verify Window Behavior
+- [x] Verify Window Behavior
 
 ## Quality Assurance
 
@@ -498,7 +498,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ### Windows
 
 - [x] Configure Windows Packaging — MSI target and Windows icon are configured.
-- [x] Generate Windows Distribution — MSI built and extracted for package-content review.
+- [x] Generate Windows Distribution — Windows 1.0.0 MSI rebuilt and extracted for package-content review.
 - [x] Verify Application Installer — rebuilt MSI contains the app `LICENSE` in its JAR, excludes bundled font files, embeds the Windows launcher icon, and includes the required `java.sql` runtime module.
 - [x] Test Installation — per-user MSI installed successfully in an isolated path; the existing user database remained unchanged.
 - [x] Test Application Launch — the installed launcher initialized an isolated 102,400-byte database without `DriverManager` errors.
@@ -516,11 +516,11 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Release Verification
 
-- [ ] Test Clean Installation
+- [x] Test Clean Installation
 - [ ] Test Application Upgrade
 - [ ] Verify Data Persistence
 - [ ] Verify Default Settings
-- [ ] Verify Application Startup
+- [x] Verify Application Startup
 - [ ] Verify Core Features
 - [ ] Verify Release Artifacts
 

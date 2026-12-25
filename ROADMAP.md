@@ -26,7 +26,7 @@ The candidate scope is the desktop application currently present in the reposito
 - [x] Update the README, changelog, roadmap, and draft release notes.
 - [x] Review build metadata and existing Windows icon wiring.
 - [x] Run Gradle `check` with JDK `25`, forcing `:shared:jvmTest` to execute; build and inspect a fresh Linux x64 validation DEB.
-- [ ] Rebuild and inspect the Windows MSI after the font-resource exclusion.
+- [x] Rebuild and inspect the Windows MSI after the font-resource exclusion.
 - [x] Validate the packaged Windows launcher icon (32×32) and generated Linux PNG (256×256).
 - [x] Select and add the application MIT license; record the font license source and keep the font files out of the JVM distribution artifact.
 - [ ] Review third-party dependency licenses and distribution obligations; the runtime dependency graph was resolved, but no complete license inventory/sign-off was obtained.
@@ -49,5 +49,5 @@ These ideas appear in the project plan but are outside the current release scope
 
 - Data is stored locally; cloud synchronization and collaboration are not implemented.
 - Minimum supported operating-system versions and package architectures have not been established; the latest validation package was Linux `amd64` only.
-- The application uses MIT. Thmanyah font files are no longer used by the UI and the JVM JAR excludes them; the fresh validation DEB passed verification. The existing MSI remains stale and still exposes font files, so do not distribute it.
+- The application uses MIT. Thmanyah font files are no longer used by the UI and the JVM JAR excludes them; the fresh validation DEB passed verification. The Windows 1.0.0 MSI was rebuilt and contains no font-file payload.
 - MSI and DEB build artifacts are unpublished; installation, launch, upgrade, and uninstall tests are incomplete. The fresh DEB is version `1.0.5` for validation only, not the `1.0.0` release. Its package metadata reports `Maintainer: Barmajaa <Unknown>`; a valid maintainer contact is required before release. Third-party dependency license obligations and repository-administrator font review also remain open.

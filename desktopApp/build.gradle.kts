@@ -79,9 +79,10 @@ tasks.matching { it.name == "packageMsi" || it.name == "packageDeb" }.configureE
 }
 
 tasks.matching { it.name == "createRuntimeImage" }.configureEach {
+    val runtimeImageDirectory = layout.buildDirectory.dir("compose/tmp/main/runtime")
     doLast {
         if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
-            val runtimeImage = project.layout.buildDirectory.dir("compose/tmp/main/runtime").get().asFile.toPath()
+            val runtimeImage = runtimeImageDirectory.get().asFile.toPath()
             val paths = Files.walk(runtimeImage)
             try {
                 paths.filter { Files.isSymbolicLink(it) }.forEach { link ->
