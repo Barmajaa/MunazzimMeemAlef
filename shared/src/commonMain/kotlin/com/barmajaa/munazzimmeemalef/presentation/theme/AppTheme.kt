@@ -18,18 +18,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.barmajaa.munazzimmeemalef.resources.Res
-import com.barmajaa.munazzimmeemalef.resources.thmanyahsans_Black
-import com.barmajaa.munazzimmeemalef.resources.thmanyahsans_Bold
-import com.barmajaa.munazzimmeemalef.resources.thmanyahsans_Light
-import com.barmajaa.munazzimmeemalef.resources.thmanyahsans_Medium
-import com.barmajaa.munazzimmeemalef.resources.thmanyahsans_Regular
-import com.barmajaa.munazzimmeemalef.resources.thmanyahserifdisplay_Black
-import com.barmajaa.munazzimmeemalef.resources.thmanyahserifdisplay_Bold
-import com.barmajaa.munazzimmeemalef.resources.thmanyahserifdisplay_Light
-import com.barmajaa.munazzimmeemalef.resources.thmanyahserifdisplay_Medium
-import com.barmajaa.munazzimmeemalef.resources.thmanyahserifdisplay_Regular
-import org.jetbrains.compose.resources.Font
 
 enum class AppThemeMode(val label: String) {
     System("حسب النظام"),
@@ -210,36 +198,24 @@ private fun TextStyle.withAppFont(
 
 @Composable
 private fun appTypography(): Typography {
-    val thmanyahSans = FontFamily(
-        Font(Res.font.thmanyahsans_Light, FontWeight.Light),
-        Font(Res.font.thmanyahsans_Regular, FontWeight.Normal),
-        Font(Res.font.thmanyahsans_Medium, FontWeight.Medium),
-        Font(Res.font.thmanyahsans_Bold, FontWeight.Bold),
-        Font(Res.font.thmanyahsans_Black, FontWeight.Black),
-    )
-    val thmanyahSerifDisplay = FontFamily(
-        Font(Res.font.thmanyahserifdisplay_Light, FontWeight.Light),
-        Font(Res.font.thmanyahserifdisplay_Regular, FontWeight.Normal),
-        Font(Res.font.thmanyahserifdisplay_Medium, FontWeight.Medium),
-        Font(Res.font.thmanyahserifdisplay_Bold, FontWeight.Bold),
-        Font(Res.font.thmanyahserifdisplay_Black, FontWeight.Black),
-    )
+    val platformSansSerif = FontFamily.SansSerif
+    val platformSerif = FontFamily.Serif
     return Typography().let { defaults ->
         defaults.copy(
-            displayLarge = defaults.displayLarge.withAppFont(36.sp, FontWeight.Bold, thmanyahSerifDisplay),
-            displayMedium = defaults.displayMedium.withAppFont(32.sp, FontWeight.Bold, thmanyahSerifDisplay),
-            headlineLarge = defaults.headlineLarge.withAppFont(28.sp, FontWeight.SemiBold, thmanyahSerifDisplay),
-            headlineMedium = defaults.headlineMedium.withAppFont(24.sp, FontWeight.SemiBold, thmanyahSans),
-            headlineSmall = defaults.headlineSmall.withAppFont(20.sp, FontWeight.SemiBold, thmanyahSans),
-            titleLarge = defaults.titleLarge.withAppFont(18.sp, FontWeight.SemiBold, thmanyahSans),
-            titleMedium = defaults.titleMedium.withAppFont(16.sp, FontWeight.Medium, thmanyahSans),
-            titleSmall = defaults.titleSmall.withAppFont(14.sp, FontWeight.Medium, thmanyahSans),
-            bodyLarge = defaults.bodyLarge.withAppFont(16.sp, FontWeight.Normal, thmanyahSans),
-            bodyMedium = defaults.bodyMedium.withAppFont(14.sp, FontWeight.Normal, thmanyahSans),
-            bodySmall = defaults.bodySmall.withAppFont(12.sp, FontWeight.Normal, thmanyahSans),
-            labelLarge = defaults.labelLarge.withAppFont(14.sp, FontWeight.Medium, thmanyahSans),
-            labelMedium = defaults.labelMedium.withAppFont(12.sp, FontWeight.Medium, thmanyahSans),
-            labelSmall = defaults.labelSmall.withAppFont(11.sp, FontWeight.Medium, thmanyahSans),
+            displayLarge = defaults.displayLarge.withAppFont(36.sp, FontWeight.Bold, platformSerif),
+            displayMedium = defaults.displayMedium.withAppFont(32.sp, FontWeight.Bold, platformSerif),
+            headlineLarge = defaults.headlineLarge.withAppFont(28.sp, FontWeight.SemiBold, platformSerif),
+            headlineMedium = defaults.headlineMedium.withAppFont(24.sp, FontWeight.SemiBold, platformSansSerif),
+            headlineSmall = defaults.headlineSmall.withAppFont(20.sp, FontWeight.SemiBold, platformSansSerif),
+            titleLarge = defaults.titleLarge.withAppFont(18.sp, FontWeight.SemiBold, platformSansSerif),
+            titleMedium = defaults.titleMedium.withAppFont(16.sp, FontWeight.Medium, platformSansSerif),
+            titleSmall = defaults.titleSmall.withAppFont(14.sp, FontWeight.Medium, platformSansSerif),
+            bodyLarge = defaults.bodyLarge.withAppFont(16.sp, FontWeight.Normal, platformSansSerif),
+            bodyMedium = defaults.bodyMedium.withAppFont(14.sp, FontWeight.Normal, platformSansSerif),
+            bodySmall = defaults.bodySmall.withAppFont(12.sp, FontWeight.Normal, platformSansSerif),
+            labelLarge = defaults.labelLarge.withAppFont(14.sp, FontWeight.Medium, platformSansSerif),
+            labelMedium = defaults.labelMedium.withAppFont(12.sp, FontWeight.Medium, platformSansSerif),
+            labelSmall = defaults.labelSmall.withAppFont(11.sp, FontWeight.Medium, platformSansSerif),
         )
     }
 }

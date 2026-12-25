@@ -6,7 +6,7 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 
 ### Changed
 
-- Bundle Thmanyah Sans and Serif Display OTF weights as Compose resources and use them throughout the application typography.
+- Use platform-provided sans-serif and serif families, and exclude bundled font resources from JVM distribution artifacts.
 - Generate the Linux DEB package icon from the existing Windows ICO during packaging.
 
 ### Added

@@ -109,9 +109,9 @@ language.
 
 ### 3.1 Font Families
 
-- Arabic and interface text: Thmanyah Sans, bundled as Compose font resources.
-- Display and main screen headings: Thmanyah Serif Display, bundled as Compose font resources.
-- Both families include Light, Regular, Medium, Bold, and Black OTF weights in `shared/src/commonMain/composeResources/font/`.
+- Arabic and interface text: the platform-provided sans-serif family.
+- Display and main screen headings: the platform-provided serif family.
+- The operating system selects the actual typeface and Arabic fallback, so rendering can differ between platforms. Thmanyah font files remain in repository resources but are excluded from JVM distribution artifacts.
 
 ### 3.2 Font Weights
 
@@ -121,7 +121,7 @@ language.
 - Bold: 700
 - Black: 900
 
-Font use is based on Thmanyah's email response (ticket `539417`) and is subject to the [published online font license](https://font.thmanyah.com/licenses); this URL is the license reference, and no separate license file is required. Before further distribution, a documented internal compliance review must identify the applicable version, review current and historical repository font copies with repository administrators, and verify that release packages do not permit independent font extraction or access. Internal review does not waive the published terms. Do not imply Thmanyah's endorsement or affiliation.
+Thmanyah's email response (ticket `539417`) permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); no separate license attachment is required. The applicable version and repository-administrator review have not been established. The JVM artifact excludes the font resources, but the previously inspected MSI has not been rebuilt and still exposes them. Do not distribute that package or imply Thmanyah's endorsement or affiliation.
 
 ### 3.3 Typography Scale
 

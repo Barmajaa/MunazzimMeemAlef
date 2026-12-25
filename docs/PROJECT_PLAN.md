@@ -475,19 +475,21 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ## Release Preparation
 
 - [x] Finalize Release Scope — candidate scope documented for version 1.0.0.
-- [ ] Verify Release Requirements — Gradle checks and package-content checks pass; supported targets, font and dependency license reviews, and installation/launch/upgrade/uninstall checks remain.
-  - [ ] Review third-party dependency licenses and distribution obligations.
+- [ ] Verify Release Requirements — Gradle checks and fresh Linux DEB font-content verification pass; Windows MSI rebuild/content checks, supported targets, font/dependency license reviews, and installation/launch/upgrade/uninstall checks remain.
+  - [ ] Review third-party dependency licenses and distribution obligations; the runtime graph resolves, but the automated report task failed and no complete notice review was produced.
 - [x] Update Version Number — confirmed the configured target is already 1.0.0; no different target was supplied.
 - [x] Update CHANGELOG.md — added a clearly marked, unreleased 1.0.0 draft.
 - [x] Update README.md — replaced template text with verified project and setup information.
 - [x] Update ROADMAP.md — recorded release readiness and remaining blockers.
 - [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
+  - [ ] Provide a valid Debian maintainer contact; the validation DEB currently reports `Maintainer: Barmajaa <Unknown>`.
 - [x] Review Application Icon — the extracted MSI launcher has a 32×32 icon, and the DEB contains the generated 256×256 PNG.
-- [ ] Verify License Information — application MIT license is documented; Thmanyah Sans and Serif Display are bundled as Compose font resources. Ticket `539417` permits app use subject to the [official online license](https://font.thmanyah.com/licenses); no separate license file is required. Record an internal compliance sign-off that identifies the applicable version, reviews current and historical repository font copies (including commit `4937ce9`) with repository administrators, and verifies release packages do not permit independent font extraction or access before further distribution. Internal sign-off does not waive the published terms.
+- [ ] Verify License Information — the app uses platform font families; the source font files remain in the repository and JVM artifacts exclude them. Ticket `539417` permits app use subject to the [official online license](https://font.thmanyah.com/licenses); no separate license file is required. Record an internal compliance sign-off that identifies the applicable version and reviews current and historical repository font copies (including commit `4937ce9`) with repository administrators. Internal sign-off does not waive the published terms.
   - [x] Inspect current source and Compose font resources and compare historical font paths with commit `4937ce9`; no differences were found.
   - [ ] Establish the applicable license version and complete repository-administrator review.
-  - [x] Inspect actual MSI and DEB package contents; both expose all 10 OTF files in the `shared-jvm` JAR, confirming independent access and extraction.
-  - [ ] Make release packages prevent independent font extraction or access; the inspected packages do not meet this requirement.
+  - [x] Inspect the earlier MSI/DEB package contents; both exposed all 10 OTF files in the `shared-jvm` JAR.
+  - [x] Exclude font resources from the shared JVM JAR and make MSI/DEB packaging depend on the font verifier; the fresh Linux validation DEB passed.
+  - [ ] Rebuild and inspect the release-version MSI and DEB; the old MSI remains extractable until rebuilt.
 - [x] Record Font License Source — the official website URL and review date are recorded in `resources/fonts/Thmanyah-Font-Family/NOTICE.md`; no separate license attachment is required, and internal compliance review remains outstanding.
 - [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
 
@@ -497,7 +499,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 - [x] Configure Windows Packaging — MSI target and Windows icon are configured.
 - [x] Generate Windows Distribution — MSI built and extracted for package-content review.
-- [x] Verify Application Installer — package metadata, app `LICENSE`, font resources, and embedded launcher icon inspected; installation and launch remain unverified.
+- [x] Verify Application Installer — earlier MSI metadata, app `LICENSE`, font resources, and embedded launcher icon inspected; its exposed fonts require a rebuild before distribution.
 - [ ] Test Installation — the installer attempt was blocked by Windows access/permission restrictions.
 - [ ] Test Application Launch
 - [ ] Test Application Uninstallation
@@ -505,9 +507,9 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ### Linux
 
 - [x] Configure Linux Packaging — DEB target is configured.
-- [x] Generate Linux Distribution — DEB artifact built and inspected; a fresh rebuild is currently blocked because Ubuntu has no JDK installed.
+- [x] Generate Linux Distribution — fresh Linux x64 validation DEB (`appVersion=1.0.5`) built and inspected; it is not the `1.0.0` release artifact.
 - [x] Select Supported Package Formats — MSI for Windows and DEB for Linux.
-- [x] Verify Application Package — package contents, MIT copyright notice, font resources, and generated icon inspected.
+- [x] Verify Application Package — validation DEB contents, MIT copyright notice, generated icon, and absence of font payload verified; third-party license review remains open.
 - [ ] Test Installation — Ubuntu requires interactive `sudo` authentication, unavailable in this environment.
 - [ ] Test Application Launch
 - [ ] Test Application Uninstallation

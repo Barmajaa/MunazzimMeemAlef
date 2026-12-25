@@ -2,7 +2,7 @@
 
 **Status:** Draft; not approved or published.  
 **Release date:** TBD.  
-**Version source:** `appVersion=1.0.0` in `gradle.properties`; MSI and DEB build artifacts exist but are unpublished, and no Git release tag was found.
+**Version source:** `appVersion=1.0.0` in `gradle.properties`; the `1.0.5` DEB is a validation build only. MSI and DEB artifacts are unpublished, and no Git release tag was found.
 
 ## Overview
 
@@ -22,14 +22,14 @@ Munazzim Meem Alef is an offline-first desktop workspace for personal tasks, ide
 - Windows installer: MSI.
 - Linux package: DEB.
 
-MSI and DEB artifacts have been built and their contents inspected for this draft; neither has been installed or smoke-tested.
+A Linux x64 validation DEB built with `appVersion=1.0.5` was inspected after adding the font-resource exclusion; it is not the `1.0.0` release artifact. The existing MSI has not been rebuilt after that change. Neither format has been installed or smoke-tested on a supported target.
 
 ## Release Blockers
 
-- Gradle `check` and `:shared:jvmTest` pass with JDK `25`; the MSI and DEB artifacts were built and inspected. A fresh DEB rebuild is currently blocked because the Ubuntu environment has no JDK and Docker is unavailable.
-- Thmanyah Sans and Serif Display are bundled as Compose resources. Both inspected packages expose all 10 OTF files directly in the `shared-jvm` JAR, so independent extraction is possible and the font-license packaging requirement is not met. The applicable version and repository-administrator review remain unresolved. Ticket `539417` permits app use subject to the [official online font license](https://font.thmanyah.com/licenses); no separate license file is required. Internal review does not waive the published terms. Do not distribute or imply Thmanyah's endorsement or affiliation.
-- The application MIT license is included in both app JARs, and the DEB includes its MIT copyright notice. Third-party dependency license compatibility and distribution obligations have not been fully reviewed and remain a release blocker.
-- The extracted MSI launcher contains a 32×32 icon, and the DEB contains the generated 256×256 PNG. Supported OS versions and architectures are undefined; installation, launch, upgrade, and uninstall checks remain outstanding. The Windows installation attempt was blocked by access restrictions, and Ubuntu installation requires interactive `sudo` authentication.
+- Gradle `check` and `:shared:jvmTest` pass with JDK `25` when forced to rerun. The fresh Linux x64 validation DEB passed packaging and font-resource verification; Windows MSI has not been rebuilt after the font change. The DEB's `1.0.5` version is for validation only.
+- The UI now uses platform sans-serif and serif families; the JVM artifact excludes font-resource paths and common font extensions. The fresh DEB has no font payload, but the previously inspected MSI still exposes the old OTF files. The applicable license version and repository-administrator review remain unresolved. Ticket `539417` permits app use subject to the [official online font license](https://font.thmanyah.com/licenses); no separate license file is required. Internal review does not waive the published terms. Do not distribute old packages or imply Thmanyah's endorsement or affiliation.
+- The application MIT license is included and the DEB contains its copyright notice. Third-party dependency license compatibility and distribution obligations have not been fully reviewed and remain a release blocker; the automated report task could not be generated because the report plugin failed.
+- The extracted MSI launcher contains a 32×32 icon, and the validation DEB contains the generated 256×256 PNG. Minimum supported OS versions and architectures are undefined; installation, launch, upgrade, and uninstall checks remain outstanding. The DEB metadata also needs a valid maintainer contact (`Maintainer: Barmajaa <Unknown>` was generated).
 - Commit `4937ce9` containing Thmanyah font binaries is present in `origin/main`. Review current and historical font binaries with repository administrators before further repository or release distribution; do not rewrite history without that review.
 
 Do not publish these notes or tag `v1.0.0` until the blockers above are resolved and the release requirements are verified.

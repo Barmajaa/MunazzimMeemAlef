@@ -73,6 +73,10 @@ tasks.matching { it.name == "packageDeb" }.configureEach {
     dependsOn(generateLinuxPackageIcon)
 }
 
+tasks.matching { it.name == "packageMsi" || it.name == "packageDeb" }.configureEach {
+    dependsOn(":shared:verifyNoBundledFontFiles")
+}
+
 compose.desktop {
     application {
         mainClass = "com.barmajaa.munazzimmeemalef.MainKt"
