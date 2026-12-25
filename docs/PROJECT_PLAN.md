@@ -447,13 +447,13 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Cross-Platform Testing
 
-- [x] Test Application on Windows
-- [x] Test Application on Linux
-- [x] Verify Database Compatibility
-- [x] Verify File System Operations
-- [x] Verify Application Startup
-- [x] Verify Application Shutdown
-- [x] Verify Window Behavior
+- [ ] Test Application on Windows for this release candidate
+- [ ] Test Application on Linux for this release candidate
+- [ ] Verify Database Compatibility
+- [ ] Verify File System Operations
+- [ ] Verify Application Startup
+- [ ] Verify Application Shutdown
+- [ ] Verify Window Behavior
 
 ## Quality Assurance
 
@@ -481,8 +481,8 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Update README.md — replaced template text with verified project and setup information.
 - [x] Update ROADMAP.md — recorded release readiness and remaining blockers.
 - [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
-- [x] Review Application Icon — Windows ICO structure is valid (256×256 PNG), but visual/package validation is outstanding and Linux has no configured package icon.
-- [ ] Verify License Information — application license is unset; bundled font distribution needs review.
+- [x] Review Application Icon — Windows ICO structure is valid (256×256 PNG); Gradle generates the Linux PNG, but validation in both packages is outstanding.
+- [ ] Verify License Information — application MIT license is documented; Thmanyah Sans and Serif Display are bundled as Compose font resources. Email ticket `539417` permits app use subject to the published license, but written confirmation is still required that bundling/distributing binaries complies with its restrictions. Review commit `4937ce9` and current font resources with the rights holder and repository administrators before further distribution.
 - [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
 
 ## Build and Packaging

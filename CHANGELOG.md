@@ -4,7 +4,14 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 
 ## [Unreleased]
 
-No changes recorded after the `1.0.0` release candidate draft.
+### Changed
+
+- Bundle Thmanyah Sans and Serif Display OTF weights as Compose resources and use them throughout the application typography.
+- Generate the Linux DEB package icon from the existing Windows ICO during packaging.
+
+### Added
+
+- Add the application's MIT license.
 
 ## [1.0.0] - Draft (not released; date TBD)
 

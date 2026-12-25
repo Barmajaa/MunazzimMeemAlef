@@ -1,3 +1,7 @@
+import java.io.ByteArrayInputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import javax.imageio.ImageIO
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -24,6 +28,36 @@ tasks.processResources {
     from(rootProject.file("designs/MunazzimMeemAlef.ico"))
 }
 
+val linuxPackageIcon = layout.buildDirectory.file("generated/distribution/MunazzimMeemAlef.png")
+val generateLinuxPackageIcon = tasks.register("generateLinuxPackageIcon") {
+    val sourceIcon = rootProject.file("designs/MunazzimMeemAlef.ico")
+    inputs.file(sourceIcon)
+    outputs.file(linuxPackageIcon)
+
+    doLast {
+        val iconBytes = sourceIcon.readBytes()
+        val icon = ByteBuffer.wrap(iconBytes).order(ByteOrder.LITTLE_ENDIAN)
+        require(iconBytes.size >= 22 && icon.getShort(0) == 0.toShort() && icon.getShort(2) == 1.toShort())
+        require((icon.getShort(4).toInt() and 0xFFFF) > 0) { "MunazzimMeemAlef.ico contains no images" }
+
+        val imageSize = icon.getInt(14)
+        val imageOffset = icon.getInt(18)
+        require(imageSize > 0 && imageOffset >= 22 && imageOffset + imageSize <= iconBytes.size) {
+            "MunazzimMeemAlef.ico contains an invalid image entry"
+        }
+        val image = checkNotNull(ImageIO.read(ByteArrayInputStream(iconBytes, imageOffset, imageSize))) {
+            "MunazzimMeemAlef.ico does not contain a supported image"
+        }
+        val outputFile = linuxPackageIcon.get().asFile
+        outputFile.parentFile.mkdirs()
+        check(ImageIO.write(image, "png", outputFile)) { "Could not write the Linux package icon" }
+    }
+}
+
+tasks.matching { it.name == "packageDeb" }.configureEach {
+    dependsOn(generateLinuxPackageIcon)
+}
+
 compose.desktop {
     application {
         mainClass = "com.barmajaa.munazzimmeemalef.MainKt"
@@ -47,6 +81,7 @@ compose.desktop {
 
             linux {
                 packageName = "munazzim-meem-alef"
+                iconFile.set(linuxPackageIcon)
                 shortcut = true
                 appCategory = "Office"
             }

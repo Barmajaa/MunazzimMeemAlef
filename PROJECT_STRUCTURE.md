@@ -7,7 +7,7 @@ flowchart TD
     root["MunazzimMeemAlef/"]
 
     root --> projectFiles["Project and Gradle configuration"]
-    projectFiles --> rootDocs["README.md · PROJECT_STRUCTURE.md · DATABASE_SCHEMA.md · CHANGELOG.md · ROADMAP.md"]
+    projectFiles --> rootDocs["README.md · LICENSE · PROJECT_STRUCTURE.md · DATABASE_SCHEMA.md · CHANGELOG.md · ROADMAP.md"]
     projectFiles --> rootSettings["settings.gradle.kts · build.gradle.kts · gradle.properties"]
     projectFiles --> rootTools[".gitignore · MunazzimMeemAlef.iml · gradlew · gradlew.bat"]
     projectFiles --> gradleConfig["gradle/"]
@@ -41,7 +41,7 @@ flowchart TD
     sqlDelight --> snapshots["databases/ · versioned schema snapshots"]
     commonMain --> composeResources["composeResources/"]
     composeResources --> resourceDrawable["drawable/ · app icon"]
-    composeResources --> resourceFonts["font/ · Thmanyah OTF fonts"]
+    composeResources --> resourceFont["font/ · Thmanyah Sans and Serif Display OTF weights"]
     composeResources --> resourceValues["values/strings.xml"]
 
     jvmMain --> jvmDatabase["data/database/ · SQLite JDBC driver"]
@@ -55,7 +55,7 @@ flowchart TD
     docs --> designDocs["design/DESIGN_SYSTEM.md"]
 
     root --> designs["designs/ · application icons"]
-    root --> resources["resources/fonts/ · Thmanyah font family and licenses"]
+    root --> resources["resources/fonts/ · Thmanyah font source files, license, and reference documents"]
     root --> localDatabase["munazzim.db · local database file"]
     root --> releases["releases/v1.0.0/ · draft release notes; unpublished"]
 ```

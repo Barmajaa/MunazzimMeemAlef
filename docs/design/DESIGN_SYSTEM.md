@@ -109,10 +109,9 @@ language.
 
 ### 3.1 Font Families
 
-- Arabic and interface text: Thmanyah Sans.
-- Display and main screen headings: Thmanyah Serif Display.
-- Long-form reading: Thmanyah Serif Text.
-- Fallback: Sans-serif.
+- Arabic and interface text: Thmanyah Sans, bundled as Compose font resources.
+- Display and main screen headings: Thmanyah Serif Display, bundled as Compose font resources.
+- Both families include Light, Regular, Medium, Bold, and Black OTF weights in `shared/src/commonMain/composeResources/font/`.
 
 ### 3.2 Font Weights
 
@@ -122,7 +121,7 @@ language.
 - Bold: 700
 - Black: 900
 
-Use the nearest available family weight for intermediate styles such as SemiBold.
+Font use is based on Thmanyah's email response (ticket `539417`) and is subject to the [published font license](https://font.thmanyah.com/licenses). Because the font binaries are packaged as app resources, confirm that this distribution form complies with the license's redistribution and extraction restrictions before release. Do not imply Thmanyah's endorsement or affiliation.
 
 ### 3.3 Typography Scale
 

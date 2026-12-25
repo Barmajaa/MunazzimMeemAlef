@@ -26,8 +26,9 @@ The candidate scope is the desktop application currently present in the reposito
 - [x] Update the README, changelog, roadmap, and draft release notes.
 - [x] Review build metadata and existing Windows icon wiring.
 - [ ] Run the test suite and build with the required JDK `25`.
-- [ ] Reconcile pending SVG and nested font-archive changes; validate the Windows icon in a package and configure/verify a Linux package icon.
-- [ ] Select and add the application license; verify distribution of the separately licensed Thmanyah fonts.
+- [ ] Build both packages and validate the Windows ICO and generated Linux PNG in their installers.
+- [x] Select and add the application MIT license; configure Thmanyah Sans and Serif Display as Compose OTF font resources.
+- [ ] Confirm that bundling and distributing the Thmanyah font binaries complies with the published license; the email approval (ticket `539417`) permits app use subject to that license. Review historical font blobs in commit `4937ce9` with the rights holder and repository administrators before further distribution.
 - [ ] Define supported OS versions and architectures; build, install, launch, upgrade, and uninstall each package.
 - [ ] Publish artifacts, release notes, and a Git tag only after all release gates pass.
 
@@ -46,5 +47,5 @@ These ideas appear in the project plan but are outside the current release scope
 
 - Data is stored locally; cloud synchronization and collaboration are not implemented.
 - Minimum supported operating-system versions and package architectures have not been established.
-- The application license is undecided. The Thmanyah font license is separate and must be checked against how font files are included in source and packaged builds.
+- The application uses MIT; Thmanyah Sans and Serif Display are bundled as Compose OTF font resources. Confirm packaging and distribution rights under the official font license before release; license and reference documents are retained under `resources/fonts/Thmanyah-Font-Family/`.
 - Release artifacts and installation tests are not present in the repository.

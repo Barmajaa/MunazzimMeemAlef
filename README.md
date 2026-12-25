@@ -21,7 +21,7 @@ Munazzim Meem Alef is a Kotlin desktop application built with Compose Multiplatf
 
 ## Release Scope
 
-The current `1.0.0` candidate covers the desktop workflows listed above. Windows MSI and Linux DEB packaging are configured, but release artifacts have not been built or verified. The Windows icon is configured; a Linux package icon is not. Minimum operating-system versions and supported architectures have not yet been established. Do not treat this candidate as ready to distribute until the outstanding items in the [release notes](releases/v1.0.0/RELEASE_NOTES.md) are cleared.
+The current `1.0.0` candidate covers the desktop workflows listed above. Windows MSI and Linux DEB packaging are configured, but release artifacts have not been built or verified. The Windows ICO is configured, and Gradle generates a PNG from it for Linux packaging; package-level icon validation remains. Minimum operating-system versions and supported architectures have not yet been established. Do not treat this candidate as ready to distribute until the outstanding items in the [release notes](releases/v1.0.0/RELEASE_NOTES.md) are cleared.
 
 ## Technology
 
@@ -80,4 +80,4 @@ The application uses a local SQLite database; there is no cloud account or synch
 
 ## License
 
-The license for the application itself has not been selected, and this repository does not include an application `LICENSE` file. Redistribution must wait until the project license is decided and documented. The Thmanyah font files have a separate license in `resources/fonts/Thmanyah-Font-Family/LICENSE.pdf`; their inclusion and packaging must be checked against that license before release.
+The application is licensed under the [MIT License](LICENSE). Thmanyah Sans is used for interface text and Thmanyah Serif Display for major headings; both families' OTF weights are included as Compose resources under `shared/src/commonMain/composeResources/font/`. Thmanyah's email response (ticket `539417`) permits app use subject to the [published font license](https://font.thmanyah.com/licenses). Since the app packages font binaries, confirm with Thmanyah that this packaging and distribution, including the license's extraction restrictions, are permitted before release; do not imply endorsement or affiliation. The license and reference documents are retained under `resources/fonts/Thmanyah-Font-Family/`.

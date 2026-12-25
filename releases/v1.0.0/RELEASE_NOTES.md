@@ -26,10 +26,10 @@ These package formats are configured in Gradle but have not been built, installe
 
 ## Release Blockers
 
-- The test/build command could not run in the current environment because Java is unavailable and `JAVA_HOME` is invalid. The project requires JDK `25`.
-- Some staged SVG drawable and nested `Thmanyah-Font-Family` entries under `shared/src/commonMain/composeResources` are deleted from the current checkout; reconcile those changes before building. The ten flat OTF resources referenced by `AppTheme` are present. None of these resource changes were altered during this preparation.
-- Review the staged font archive and macOS metadata files (`__MACOSX`, `._*`, and `.DS_Store`) before including them in a release. The Thmanyah font license is separate and restricts redistribution and independent extraction.
-- Choose and document the application's own license; no application `LICENSE` file is present.
-- The Windows ICO has a valid 256×256 embedded PNG structure, but visual/package validation remains; no Linux package icon is configured. Define supported OS versions and architectures, and complete clean-install, launch, upgrade, and uninstall checks.
+- Tests and builds have not run because JDK `25` is unavailable in the current environment.
+- Thmanyah Sans and Serif Display OTF weights are bundled as Compose resources and used by the application. The email confirmation (ticket `539417`) permits app use subject to the [published font license](https://font.thmanyah.com/licenses); written confirmation that this binary packaging and distribution complies with the license's redistribution and extraction restrictions is still required. Do not imply Thmanyah's endorsement or affiliation.
+- The application MIT license is in `LICENSE`; third-party dependencies remain subject to their own licenses.
+- The Windows ICO structure was reviewed, and the DEB task now generates its PNG icon from that ICO; package-level visual validation remains. Supported OS versions and architectures are undefined; clean-install, launch, upgrade, and uninstall checks remain outstanding.
+- Commit `4937ce9` containing Thmanyah font binaries is present in `origin/main`. Review the current and historical font binaries with the rights holder and repository administrators before further repository or release distribution; do not rewrite history without that review.
 
 Do not publish these notes or tag `v1.0.0` until the blockers above are resolved and the release requirements are verified.
