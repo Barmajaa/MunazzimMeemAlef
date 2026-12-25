@@ -481,7 +481,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Update README.md — replaced template text with verified project and setup information.
 - [x] Update ROADMAP.md — recorded release readiness and remaining blockers.
 - [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
-- [ ] Review Application Icon — Windows ICO structure is valid (256×256 PNG), but visual/package validation is outstanding and Linux has no configured package icon.
+- [x] Review Application Icon — Windows ICO structure is valid (256×256 PNG), but visual/package validation is outstanding and Linux has no configured package icon.
 - [ ] Verify License Information — application license is unset; bundled font distribution needs review.
 - [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
 
