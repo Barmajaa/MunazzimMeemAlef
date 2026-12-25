@@ -41,7 +41,7 @@ internal fun AppText(
     val renderedText = if (localized) {
         localizedAppText(text, LocalAppLanguage.current)
     } else {
-        text
+        normalizeDigits(text, LocalAppLanguage.current)
     }
     MaterialText(
         text = renderedText,
@@ -65,11 +65,17 @@ internal fun AppText(
 }
 
 internal fun localizedAppText(text: String, language: AppLanguage): String {
-    if (language == AppLanguage.Arabic) return text
-
-    val translated = englishTranslations[text] ?: translateDynamicText(text) ?: text
-    return translated.toWesternDigits()
+    val easternSource = text.toEasternDigits()
+    val localized = if (language == AppLanguage.Arabic) {
+        easternSource
+    } else {
+        (englishTranslations[easternSource] ?: translateDynamicText(easternSource) ?: easternSource).toWesternDigits()
+    }
+    return localized
 }
+
+private fun normalizeDigits(text: String, language: AppLanguage): String =
+    if (language == AppLanguage.Arabic) text.toEasternDigits() else text.toWesternDigits()
 
 private fun translateDynamicText(text: String): String? {
     val deletedItem = Regex("^سيُحذف «(.+)» نهائيًا\\.$").matchEntire(text)
@@ -132,14 +138,6 @@ private fun translateDynamicText(text: String): String? {
 
     return null
 }
-
-private fun String.toWesternDigits(): String = map { character ->
-    when (character) {
-        in '٠'..'٩' -> '0' + (character - '٠')
-        in '۰'..'۹' -> '0' + (character - '۰')
-        else -> character
-    }
-}.joinToString("")
 
 private val englishTranslations = mapOf(
     "مرحبًا بك" to "Welcome",

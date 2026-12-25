@@ -830,6 +830,7 @@ private fun TimeEntryDialog(
     onSave: (String, Long, Long?, String) -> Unit,
 ) {
     val entryKey = entry?.id ?: "new"
+    val isEnglish = LocalAppLanguage.current == AppLanguage.English
     val date = gregorianDateTimeForTimestamp(selectedDate).date
     val datePrefix = "${date.year.toString().padStart(4, '0')}-${date.month.toString().padStart(2, '0')}-${date.day.toString().padStart(2, '0')}"
     val now = currentTimeMillis()
@@ -844,10 +845,10 @@ private fun TimeEntryDialog(
     }
     var taskId by remember(entryKey) { mutableStateOf(entry?.taskId ?: tasks.firstOrNull()?.id) }
     var startInput by remember(entryKey) {
-        mutableStateOf(entry?.let { formatGregorianDateTimeInput(it.startedAt) } ?: formatGregorianDateTimeInput(defaultStart))
+        mutableStateOf(entry?.let { formatGregorianDateTimeInput(it.startedAt, isEnglish) } ?: formatGregorianDateTimeInput(defaultStart, isEnglish))
     }
     var endInput by remember(entryKey) {
-        mutableStateOf(entry?.endedAt?.let(::formatGregorianDateTimeInput) ?: if (entry == null) formatGregorianDateTimeInput(defaultEnd) else "")
+        mutableStateOf(entry?.endedAt?.let { formatGregorianDateTimeInput(it, isEnglish) } ?: if (entry == null) formatGregorianDateTimeInput(defaultEnd, isEnglish) else "")
     }
     var note by remember(entryKey) { mutableStateOf(entry?.note.orEmpty()) }
     var validationError by remember(entryKey) { mutableStateOf<String?>(null) }
@@ -1011,9 +1012,9 @@ private fun formatDuration(durationMillis: Long, isEnglish: Boolean): String {
     val minutes = totalMinutes % 60L
     if (isEnglish) {
         return if (hours > 0) {
-            "${hours}h ${minutes.toString().padStart(2, '0')}m"
+            "${hours.toDisplayDigits(true)}h ${minutes.toDisplayDigits(true).padStart(2, '0')}m"
         } else {
-            "${minutes} min"
+            "${minutes.toDisplayDigits(true)} min"
         }
     }
     return if (hours > 0) {

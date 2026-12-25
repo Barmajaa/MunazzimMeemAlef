@@ -109,9 +109,11 @@ language.
 
 ### 3.1 Font Families
 
-- Arabic and interface text: the platform-provided sans-serif family.
-- Display and main screen headings: the platform-provided serif family.
-- The operating system selects the actual typeface and Arabic fallback, so rendering can differ between platforms. Thmanyah font files remain in repository resources but are excluded from JVM distribution artifacts.
+- Arabic and interface text: Thmanyah Sans.
+- Main headings and display text: Thmanyah Serif Display.
+- Long-form and body text: Thmanyah Serif Text.
+- Use only Thmanyah Light, Regular, Medium, Bold, and Black weights. Do not introduce platform, system, or third-party font families.
+- Use Eastern Arabic digits (`٠`–`٩`) in Arabic and Western digits (`0`–`9`) in English. Input fields and previously saved user content normalize digits according to the active language.
 
 ### 3.2 Font Weights
 
@@ -121,7 +123,7 @@ language.
 - Bold: 700
 - Black: 900
 
-Thmanyah's email response (ticket `539417`) permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); no separate license attachment is required. The applicable version and repository-administrator review have not been established. The JVM artifact excludes the font resources, but the previously inspected MSI has not been rebuilt and still exposes them. Do not distribute that package or imply Thmanyah's endorsement or affiliation.
+Thmanyah's email response (ticket `539417`) permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); no separate license attachment is required. The applicable version and repository-administrator review have not been established. The UI packages the 15 Thmanyah OTF resources. Do not distribute or imply Thmanyah's endorsement or affiliation until the internal compliance review is complete.
 
 ### 3.3 Typography Scale
 

@@ -41,7 +41,7 @@ flowchart TD
     sqlDelight --> snapshots["databases/ · versioned schema snapshots"]
     commonMain --> composeResources["composeResources/"]
     composeResources --> resourceDrawable["drawable/ · app icon"]
-    composeResources --> resourceFont["font/ · source font assets, excluded from JVM distribution artifacts"]
+    composeResources --> resourceFont["font/ · Thmanyah Sans, Serif Display, and Serif Text in all five weights"]
     composeResources --> resourceValues["values/strings.xml"]
 
     jvmMain --> jvmDatabase["data/database/ · SQLite JDBC driver"]
@@ -55,7 +55,7 @@ flowchart TD
     docs --> designDocs["design/DESIGN_SYSTEM.md"]
 
     root --> designs["designs/ · application icons"]
-    root --> resources["resources/fonts/ · Thmanyah font source files; NOTICE.md links to the official online license; repository copies remain under review"]
+    root --> resources["resources/fonts/ · Thmanyah font license notice"]
     root --> localDatabase["munazzim.db · local database file"]
     root --> releases["releases/v1.0.0/ · draft release notes; unpublished"]
 ```

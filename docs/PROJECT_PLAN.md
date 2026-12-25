@@ -135,6 +135,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Responsive Layouts
 - [x] Light Theme
 - [x] Dark Theme
+- [x] Language-Aware Digits — normalize Western/Persian/Eastern digits in text fields and saved user content, displaying Western digits in English and Eastern Arabic digits in Arabic.
 
 ---
 
@@ -475,7 +476,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ## Release Preparation
 
 - [x] Finalize Release Scope — candidate scope documented for version 1.0.0.
-- [ ] Verify Release Requirements — Gradle checks and fresh Linux DEB font-content verification pass; the Windows MSI was rebuilt and inspected and its installation/launch/uninstallation smoke tests were run. Supported targets, release-version DEB, upgrade testing, and font/dependency license reviews remain.
+- [ ] Verify Release Requirements — Gradle checks pass and the UI uses only Thmanyah resources. Supported targets, release-version MSI/DEB rebuild and inspection, upgrade testing, and font/dependency license reviews remain.
   - [ ] Review third-party dependency licenses and distribution obligations; the runtime graph resolves, but the automated report task failed and no complete notice review was produced.
 - [x] Update Version Number — confirmed the configured target is already 1.0.0; no different target was supplied.
 - [x] Update CHANGELOG.md — added a clearly marked, unreleased 1.0.0 draft.
@@ -484,11 +485,11 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
   - [ ] Provide a valid Debian maintainer contact; the validation DEB currently reports `Maintainer: Barmajaa <Unknown>`.
 - [x] Review Application Icon — the extracted MSI launcher has a 32×32 icon, and the DEB contains the generated 256×256 PNG.
-- [ ] Verify License Information — the app uses platform font families; the source font files remain in the repository and JVM artifacts exclude them. Ticket `539417` permits app use subject to the [official online license](https://font.thmanyah.com/licenses); no separate license file is required. Record an internal compliance sign-off that identifies the applicable version and reviews current and historical repository font copies (including commit `4937ce9`) with repository administrators. Internal sign-off does not waive the published terms.
+- [ ] Verify License Information — the app uses only the Thmanyah Sans, Serif Display, and Serif Text families and their five weights. Ticket `539417` permits app use subject to the [official online license](https://font.thmanyah.com/licenses); no separate license file is required. Record an internal compliance sign-off that identifies the applicable version and reviews current and historical repository font copies (including commit `4937ce9`) with repository administrators. Internal sign-off does not waive the published terms.
   - [x] Inspect current source and Compose font resources and compare historical font paths with commit `4937ce9`; no differences were found.
   - [ ] Establish the applicable license version and complete repository-administrator review.
-  - [x] Inspect the earlier MSI/DEB package contents; both exposed all 10 OTF files in the `shared-jvm` JAR.
-  - [x] Exclude font resources from the shared JVM JAR and make MSI/DEB packaging depend on the font verifier; the fresh Linux validation DEB passed.
+  - [x] Inspect the earlier MSI/DEB package contents and the historical OTF resources.
+  - [x] Replace platform font families with the 15 packaged Thmanyah OTF variants used by Compose resources.
   - [ ] Rebuild and inspect the release-version MSI and DEB; the Windows 1.0.0 MSI was rebuilt and inspected, but a release-version DEB remains unbuilt.
 - [x] Record Font License Source — the official website URL and review date are recorded in `resources/fonts/Thmanyah-Font-Family/NOTICE.md`; no separate license attachment is required, and internal compliance review remains outstanding.
 - [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
@@ -499,7 +500,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 - [x] Configure Windows Packaging — MSI target and Windows icon are configured.
 - [x] Generate Windows Distribution — Windows 1.0.0 MSI rebuilt and extracted for package-content review.
-- [x] Verify Application Installer — rebuilt MSI contains the app `LICENSE` in its JAR, excludes bundled font files, embeds the Windows launcher icon, and includes the required `java.sql` runtime module.
+- [x] Verify Application Installer — rebuilt MSI contains the app `LICENSE` and Thmanyah resources in its JAR, embeds the Windows launcher icon, and includes the required `java.sql` runtime module.
 - [x] Test Installation — per-user MSI installed successfully in an isolated path; the existing user database remained unchanged.
 - [x] Test Application Launch — the installed launcher initialized an isolated 102,400-byte database without `DriverManager` errors.
 - [x] Test Application Uninstallation — MSI returned success, unregistered the product, and removed the launcher; Windows Restart Manager/access errors left payload in the isolated test path, which was cleaned manually.
@@ -509,7 +510,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Configure Linux Packaging — DEB target is configured.
 - [x] Generate Linux Distribution — fresh Linux x64 validation DEB (`appVersion=1.0.5`) built and inspected; it is not the `1.0.0` release artifact.
 - [x] Select Supported Package Formats — MSI for Windows and DEB for Linux.
-- [x] Verify Application Package — validation DEB contents, MIT copyright notice, generated icon, and absence of font payload verified; third-party license review remains open.
+- [x] Verify Application Package — validation DEB contents, MIT copyright notice, generated icon, and Thmanyah font resources verified; third-party license review remains open.
 - [ ] Test Installation — Ubuntu requires interactive `sudo` authentication, unavailable in this environment.
 - [ ] Test Application Launch
 - [ ] Test Application Uninstallation

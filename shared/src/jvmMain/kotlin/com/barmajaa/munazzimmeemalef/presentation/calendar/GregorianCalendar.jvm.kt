@@ -43,9 +43,16 @@ internal actual fun timestampForGregorianDateTime(value: String): Long? = try {
     null
 }
 
-internal actual fun formatGregorianDateTimeInput(timestamp: Long): String {
+internal actual fun formatGregorianDateTimeInput(timestamp: Long, isEnglish: Boolean): String {
     val dateTime = LocalDateTime.ofInstant(java.time.Instant.ofEpochMilli(timestamp), localZone)
-    return dateTime.format(dateTimeInputFormatter)
+    val formatted = dateTime.format(dateTimeInputFormatter)
+    return if (isEnglish) {
+        formatted
+    } else {
+        formatted.map { char ->
+            if (char in '0'..'9') '٠' + (char - '0') else char
+        }.joinToString("")
+    }
 }
 
 internal actual fun gregorianDaysInMonth(year: Int, month: Int): Int = try {

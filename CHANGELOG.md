@@ -6,7 +6,8 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 
 ### Changed
 
-- Use platform-provided sans-serif and serif families, and exclude bundled font resources from JVM distribution artifacts.
+- Display Eastern Arabic digits in Arabic and Western digits in English, normalizing entered digits and existing saved text according to the active language.
+- Use only the Thmanyah Sans, Serif Display, and Serif Text families and their Light, Regular, Medium, Bold, and Black variants throughout the UI.
 - Generate the Linux DEB package icon from the existing Windows ICO during packaging.
 
 ### Added

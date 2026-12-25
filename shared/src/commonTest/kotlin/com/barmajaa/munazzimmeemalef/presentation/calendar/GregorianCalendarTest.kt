@@ -10,7 +10,8 @@ class GregorianCalendarTest {
     fun localDateTimeInputRoundTripsAndRejectsInvalidDates() {
         val timestamp = timestampForGregorianDateTime("2024-02-29 13:45")!!
 
-        assertEquals("2024-02-29 13:45", formatGregorianDateTimeInput(timestamp))
+        assertEquals("2024-02-29 13:45", formatGregorianDateTimeInput(timestamp, true))
+        assertEquals("٢٠٢٤-٠٢-٢٩ ١٣:٤٥", formatGregorianDateTimeInput(timestamp, false))
         assertEquals(GregorianDate(2024, 2, 29), gregorianDateTimeForTimestamp(timestamp).date)
         assertEquals(timestamp, timestampForGregorianDateTime("٢٠٢٤-٠٢-٢٩ ١٣:٤٥"))
         assertNull(timestampForGregorianDateTime("2023-02-29 13:45"))

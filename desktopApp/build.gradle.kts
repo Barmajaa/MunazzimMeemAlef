@@ -74,10 +74,6 @@ tasks.matching { it.name == "packageDeb" }.configureEach {
     dependsOn(generateLinuxPackageIcon)
 }
 
-tasks.matching { it.name == "packageMsi" || it.name == "packageDeb" }.configureEach {
-    dependsOn(":shared:verifyNoBundledFontFiles")
-}
-
 tasks.matching { it.name == "createRuntimeImage" }.configureEach {
     val runtimeImageDirectory = layout.buildDirectory.dir("compose/tmp/main/runtime")
     doLast {

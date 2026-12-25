@@ -26,4 +26,10 @@ class AppTextTest {
         assertEquals("المهام", localizedAppText("المهام", AppLanguage.Arabic))
         assertEquals("Build my own planner", localizedAppText("Build my own planner", AppLanguage.English))
     }
+
+    @Test
+    fun normalizesSavedUserContentDigitsByLanguage() {
+        assertEquals("المهمة رقم ١٢٣", localizedAppText("المهمة رقم 123", AppLanguage.Arabic))
+        assertEquals("Task 123", localizedAppText("Task ١٢٣", AppLanguage.English))
+    }
 }

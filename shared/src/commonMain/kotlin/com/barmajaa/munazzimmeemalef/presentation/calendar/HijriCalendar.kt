@@ -82,9 +82,10 @@ internal fun Int.toArabicIndicDigits(): String = toString().map { digit ->
 
 internal fun Int.toDisplayDigits(isEnglish: Boolean): String = if (isEnglish) toString() else toArabicIndicDigits()
 
-internal fun Long.toDisplayDigits(isEnglish: Boolean): String = if (isEnglish) toString() else toString().map { digit ->
-    if (digit in '0'..'9') '٠' + (digit - '0') else digit
-}.joinToString("")
+internal fun Long.toDisplayDigits(isEnglish: Boolean): String =
+    if (isEnglish) toString() else toString().map { digit ->
+        if (digit in '0'..'9') '٠' + (digit - '0') else digit
+    }.joinToString("")
 
 internal fun Char.toWesternDigit(): Char = when (this) {
     in '٠'..'٩' -> '0' + (this - '٠')

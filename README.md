@@ -21,7 +21,7 @@ Munazzim Meem Alef is a Kotlin desktop application built with Compose Multiplatf
 
 ## Release Scope
 
-The current `1.0.0` candidate covers the desktop workflows listed above. Windows MSI and Linux DEB packaging are configured. Gradle `check` passed with `:shared:jvmTest` executed, and a fresh Linux x64 validation DEB (`appVersion=1.0.5`) was inspected after adding the font-resource exclusion. The Windows 1.0.0 MSI was rebuilt and inspected, and its install, launch, and uninstall smoke tests passed. That validation DEB is not the `1.0.0` release artifact. Minimum supported OS versions, supported architectures, Linux package checks, upgrade testing, and license reviews remain to be established. Do not distribute until the outstanding items in the [release notes](releases/v1.0.0/RELEASE_NOTES.md) are cleared.
+The current `1.0.0` candidate covers the desktop workflows listed above. Windows MSI and Linux DEB packaging are configured. The UI uses only the Thmanyah Sans, Serif Display, and Serif Text families. Minimum supported OS versions, supported architectures, Linux package checks, upgrade testing, and license reviews remain to be established. Do not distribute until the outstanding items in the [release notes](releases/v1.0.0/RELEASE_NOTES.md) are cleared.
 
 ## Technology
 
@@ -59,7 +59,7 @@ Build the Debian package with:
 ./gradlew :desktopApp:packageDeb
 ```
 
-The Linux DEB task was verified in the Ubuntu/WSL build environment. The Windows MSI was rebuilt and inspected after the font-resource exclusion. The DEB built with `appVersion=1.0.5` was a validation artifact only. Linux package installation and runtime behavior remain untested, and the 1.0.0 DEB has not been built.
+The Linux DEB task was verified in the Ubuntu/WSL build environment. The Windows MSI was rebuilt and inspected with the Thmanyah font resources. The DEB built with `appVersion=1.0.5` was a validation artifact only. Linux package installation and runtime behavior remain untested, and the 1.0.0 DEB has not been built.
 
 ## Data and Privacy
 
@@ -80,4 +80,4 @@ The application uses a local SQLite database; there is no cloud account or synch
 
 ## License
 
-The application is licensed under the [MIT License](LICENSE). The UI now uses platform-provided sans-serif and serif families. Thmanyah font source files remain in the repository, but the JVM JAR excludes font resources and a verification task fails if font files are present. A fresh Linux validation DEB and the rebuilt Windows 1.0.0 MSI passed font-payload inspection. Ticket `539417` permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); the applicable license version and repository-administrator review remain unresolved. Do not distribute until those reviews are complete or imply Thmanyah's endorsement or affiliation. The [font license record](resources/fonts/Thmanyah-Font-Family/NOTICE.md) records the official URL and review date.
+The application is licensed under the [MIT License](LICENSE). The UI uses only the Thmanyah Sans, Serif Display, and Serif Text families in Light, Regular, Medium, Bold, and Black weights. Ticket `539417` permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); the applicable license version and repository-administrator review remain unresolved. Internal approval is required before distribution and must not imply Thmanyah's endorsement or affiliation. The [font license record](resources/fonts/Thmanyah-Font-Family/NOTICE.md) records the official URL and review date.

@@ -19,6 +19,8 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.input.ImeAction
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
+import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 
 @Composable
 fun AppTextField(
@@ -38,9 +40,14 @@ fun AppTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     textDirection: TextDirection? = null,
 ) {
+    val language = LocalAppLanguage.current
+    val displayedValue = if (language == AppLanguage.Arabic) value.toEasternDigits() else value.toWesternDigits()
     OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = displayedValue,
+        onValueChange = {
+            val normalized = if (language == AppLanguage.Arabic) it.toEasternDigits() else it.toWesternDigits()
+            onValueChange(normalized)
+        },
         modifier = modifier
             .heightIn(min = AppDimensions.inputHeight)
             .then(

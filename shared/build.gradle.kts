@@ -1,41 +1,8 @@
-import java.util.zip.ZipFile
-import org.gradle.api.DefaultTask
-import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.tasks.InputFile
-import org.gradle.api.tasks.TaskAction
-import org.gradle.api.tasks.bundling.Jar
-
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.sqldelight)
-}
-
-abstract class VerifyNoBundledFontFiles : DefaultTask() {
-    @get:InputFile
-    abstract val archiveFile: RegularFileProperty
-
-    @TaskAction
-    fun verify() {
-        val archive = archiveFile.get().asFile
-        val bundledFonts = ZipFile(archive).use { zip ->
-            zip.entries().asSequence()
-                .map { it.name }
-                .filter { entry ->
-                    val normalizedEntry = entry.lowercase()
-                    !normalizedEntry.endsWith("/") && (
-                        "/font/" in normalizedEntry ||
-                            listOf(".otf", ".woff", ".woff2", ".ttf", ".ttc", ".otc")
-                                .any(normalizedEntry::endsWith)
-                        )
-                }
-                .toList()
-        }
-        check(bundledFonts.isEmpty()) {
-            "Font resources must not be distributed in ${archive.name}: ${bundledFonts.joinToString()}"
-        }
-    }
 }
 
 kotlin {
@@ -84,20 +51,4 @@ sqldelight {
 compose.resources {
     publicResClass = true
     packageOfResClass = "com.barmajaa.munazzimmeemalef.resources"
-}
-
-tasks.withType<Jar>().configureEach {
-    exclude("**/font/**", "**/*.otf", "**/*.woff", "**/*.woff2", "**/*.ttf", "**/*.ttc", "**/*.otc")
-}
-
-val jvmJar = tasks.named<Jar>("jvmJar")
-val verifyNoBundledFontFiles = tasks.register<VerifyNoBundledFontFiles>("verifyNoBundledFontFiles") {
-    group = "verification"
-    description = "Verifies that proprietary font files are not included in the shared JVM artifact."
-    dependsOn(jvmJar)
-    archiveFile.set(jvmJar.flatMap { it.archiveFile })
-}
-
-tasks.named("check") {
-    dependsOn(verifyNoBundledFontFiles)
 }

@@ -20,7 +20,7 @@ internal expect fun timestampForGregorianDate(year: Int, month: Int, day: Int): 
 
 internal expect fun timestampForGregorianDateTime(value: String): Long?
 
-internal expect fun formatGregorianDateTimeInput(timestamp: Long): String
+internal expect fun formatGregorianDateTimeInput(timestamp: Long, isEnglish: Boolean): String
 
 internal expect fun gregorianDaysInMonth(year: Int, month: Int): Int
 
