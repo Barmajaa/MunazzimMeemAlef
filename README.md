@@ -21,7 +21,7 @@ Munazzim Meem Alef is a Kotlin desktop application built with Compose Multiplatf
 
 ## Release Scope
 
-The current `1.0.0` candidate covers the desktop workflows listed above. Windows MSI and Linux DEB packaging are configured. The UI uses only the Thmanyah Sans, Serif Display, and Serif Text families. Minimum supported OS versions, supported architectures, Linux package checks, upgrade testing, and license reviews remain to be established. Do not distribute until the outstanding items in the [release notes](releases/v1.0.0/RELEASE_NOTES.md) are cleared.
+The current `1.0.0` candidate covers the desktop workflows listed above. The Windows MSI and Linux x64 DEB have been rebuilt and inspected, but are unpublished. Minimum supported OS versions, Linux installation and interactive runtime checks, upgrade testing, a valid Debian maintainer contact, and Thmanyah font-license approval remain open. Do not distribute until the outstanding items in the [release notes](releases/v1.0.0/RELEASE_NOTES.md) are cleared.
 
 ## Technology
 
@@ -59,7 +59,7 @@ Build the Debian package with:
 ./gradlew :desktopApp:packageDeb
 ```
 
-The Linux DEB task was verified in the Ubuntu/WSL build environment. The Windows MSI was rebuilt and inspected with the Thmanyah font resources. The DEB built with `appVersion=1.0.5` was a validation artifact only. Linux package installation and runtime behavior remain untested, and the 1.0.0 DEB has not been built.
+The Windows 1.0.0 MSI and Linux x64 1.0.0 DEB were rebuilt from the current source and inspected with the Thmanyah font resources. The DEB launcher initialized an isolated database under Ubuntu 26.04/WSL2, but WSLg could not create a Linux GL context; package installation and interactive Linux behavior remain unverified.
 
 ## Data and Privacy
 

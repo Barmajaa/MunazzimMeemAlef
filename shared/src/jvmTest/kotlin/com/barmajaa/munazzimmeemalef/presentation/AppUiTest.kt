@@ -78,6 +78,19 @@ class AppUiTest {
     }
 
     @Test
+    fun freshProfileUsesArabicHomeAndSystemThemeDefaults() {
+        val services = createFixture().services
+        assertTrue(runBlocking { services.settings.getAll().isEmpty() })
+        setApplicationContent(services)
+
+        composeRule.onNodeWithText("مرحبًا بك").assertIsDisplayed()
+        composeRule.onNodeWithText("مساحة عمل شخصية").assertIsDisplayed()
+        composeRule.onAllNodesWithText("الإعدادات")[0].performClick()
+        composeRule.onNodeWithText("العربية").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("المظهر حسب النظام").assertIsSelected()
+    }
+
+    @Test
     fun taskFormValidatesRequiredTitleAndSavesValidInput() {
         val services = createFixture().services
         setApplicationContent(services)

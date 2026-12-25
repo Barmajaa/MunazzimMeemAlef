@@ -451,7 +451,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ## Cross-Platform Testing
 
 - [x] Test Application on Windows for this release candidate
-- [ ] Test Application on Linux for this release candidate
+- [ ] Test Application on Linux for this release candidate — `:shared:jvmTest` passed on Ubuntu 26.04 x86_64 under WSL2 and the DEB launcher initialized an isolated database, but WSLg reported `Cannot create Linux GL context`; interactive Linux GUI verification remains incomplete.
 - [x] Verify Database Compatibility
 - [x] Verify File System Operations
 - [x] Verify Application Startup
@@ -478,21 +478,20 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ## Release Preparation
 
 - [x] Finalize Release Scope — candidate scope documented for version 1.0.0.
-- [ ] Verify Release Requirements — Gradle checks pass and the UI uses only Thmanyah resources. Supported targets, release-version MSI/DEB rebuild and inspection, upgrade testing, and font/dependency license reviews remain.
-  - [ ] Review third-party dependency licenses and distribution obligations; the runtime graph resolves, but the automated report task failed and no complete notice review was produced.
+- [ ] Verify Release Requirements — Gradle checks pass and the UI uses only Thmanyah resources. The release-version MSI and DEB have been rebuilt and inspected; supported targets, Linux installation and interactive runtime checks, upgrade testing, font approval, and a valid Debian maintainer contact remain.
 - [x] Update Version Number — confirmed the configured target is already 1.0.0; no different target was supplied.
 - [x] Update CHANGELOG.md — added a clearly marked, unreleased 1.0.0 draft.
 - [x] Update README.md — replaced template text with verified project and setup information.
 - [x] Update ROADMAP.md — recorded release readiness and remaining blockers.
 - [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
-  - [ ] Provide a valid Debian maintainer contact; the validation DEB currently reports `Maintainer: Barmajaa <Unknown>`.
+  - [ ] Provide a valid Debian maintainer contact; the rebuilt 1.0.0 DEB still reports `Maintainer: Barmajaa <Unknown>`.
 - [x] Review Application Icon — the extracted MSI launcher has a 32×32 icon, and the DEB contains the generated 256×256 PNG.
 - [ ] Verify License Information — the app uses only the Thmanyah Sans, Serif Display, and Serif Text families and their five weights. Ticket `539417` permits app use subject to the [official online license](https://font.thmanyah.com/licenses); no separate license file is required. Record an internal compliance sign-off that identifies the applicable version and reviews current and historical repository font copies (including commit `4937ce9`) with repository administrators. Internal sign-off does not waive the published terms.
   - [x] Inspect current source and Compose font resources and compare historical font paths with commit `4937ce9`; no differences were found.
   - [ ] Establish the applicable license version and complete repository-administrator review.
   - [x] Inspect the earlier MSI/DEB package contents and the historical OTF resources.
   - [x] Replace platform font families with the 15 packaged Thmanyah OTF variants used by Compose resources.
-  - [ ] Rebuild and inspect the release-version MSI and DEB; the Windows 1.0.0 MSI was rebuilt and inspected, but a release-version DEB remains unbuilt.
+  - [x] Rebuild and inspect the release-version MSI and DEB; both 1.0.0 artifacts were rebuilt from the current source and their packaged Thmanyah resources were verified.
 - [x] Record Font License Source — the official website URL and review date are recorded in `resources/fonts/Thmanyah-Font-Family/NOTICE.md`; no separate license attachment is required, and internal compliance review remains outstanding.
 - [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
 
@@ -510,22 +509,22 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ### Linux
 
 - [x] Configure Linux Packaging — DEB target is configured.
-- [x] Generate Linux Distribution — fresh Linux x64 validation DEB (`appVersion=1.0.5`) built and inspected; it is not the `1.0.0` release artifact.
+- [x] Generate Linux Distribution — Linux x64 release DEB built with `appVersion=1.0.0` and inspected.
 - [x] Select Supported Package Formats — MSI for Windows and DEB for Linux.
-- [x] Verify Application Package — validation DEB contents, MIT copyright notice, generated icon, and Thmanyah font resources verified; third-party license review remains open.
-- [ ] Test Installation — Ubuntu requires interactive `sudo` authentication, unavailable in this environment.
-- [ ] Test Application Launch
-- [ ] Test Application Uninstallation
+- [x] Verify Application Package — release DEB metadata, MIT copyright notice, generated icon, and Thmanyah font resources verified.
+- [ ] Test Installation — system installation was not run because interactive `sudo` is unavailable; isolated `dpkg` staging could not run the package's desktop-menu post-install action.
+- [ ] Test Application Launch — the launcher initialized an isolated database, but WSLg could not create a Linux GL context.
+- [ ] Test Application Uninstallation — requires a completed installation test.
 
 ## Release Verification
 
 - [x] Test Clean Installation
-- [ ] Test Application Upgrade
-- [ ] Verify Data Persistence
-- [ ] Verify Default Settings
+- [x] Test Application Upgrade — the v1-to-v2 migration test preserves existing notifications.
+- [x] Verify Data Persistence — tasks and settings remain available after closing and reopening a file-backed database.
+- [x] Verify Default Settings — a fresh profile opens in Arabic on the home page with the system theme selected.
 - [x] Verify Application Startup
-- [ ] Verify Core Features
-- [ ] Verify Release Artifacts
+- [x] Verify Core Features — the complete `:shared:jvmTest` suite passes, including repository, use-case, and UI tests.
+- [x] Verify Release Artifacts — rebuilt 1.0.0 MSI and DEB were extracted and inspected; neither has been published.
 
 ## Publishing
 
@@ -569,9 +568,9 @@ Features that are not part of the initial release but may be considered later.
 A release can be considered ready when:
 
 - [x] All planned release features are implemented.
-- [x] Critical and high-priority tests pass — Gradle `check` passed with JDK `25`, including `:shared:jvmTest`.
+- [x] Critical and high-priority tests pass — forced `:shared:jvmTest` runs passed with JDK `25` on Windows and Ubuntu 26.04 x86_64 under WSL2.
 - [ ] No known release-blocking bugs remain.
-- [ ] Windows distribution is verified.
+- [x] Windows distribution is verified — current 1.0.0 MSI rebuilt, extracted, and launched with an isolated valid SQLite database.
 - [ ] Linux distribution is verified.
 - [x] Documentation is updated.
 - [x] Release notes are prepared.

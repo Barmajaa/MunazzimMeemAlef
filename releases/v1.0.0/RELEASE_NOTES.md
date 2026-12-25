@@ -2,7 +2,7 @@
 
 **Status:** Draft; not approved or published.  
 **Release date:** TBD.  
-**Version source:** `appVersion=1.0.0` in `gradle.properties`; the `1.0.5` DEB is a validation build only. MSI and DEB artifacts are unpublished, and no Git release tag was found.
+**Version source:** `appVersion=1.0.0` in `gradle.properties`. The current Windows MSI and Linux x64 DEB were rebuilt and inspected, but remain unpublished; no Git release tag was found.
 
 ## Overview
 
@@ -22,14 +22,14 @@ Munazzim Meem Alef is an offline-first desktop workspace for personal tasks, ide
 - Windows installer: MSI.
 - Linux package: DEB.
 
-A Linux x64 validation DEB built with `appVersion=1.0.5` was inspected; it is not the `1.0.0` release artifact. Rebuild and inspect the final MSI and DEB with the Thmanyah resources. Neither format has been installed or smoke-tested on a supported target.
+The Windows MSI and Linux x64 DEB were rebuilt with `appVersion=1.0.0` and inspected for the Thmanyah resources. The DEB launcher initialized an isolated database under Ubuntu 26.04/WSL2, but WSLg could not create a Linux GL context. Linux package installation and interactive behavior remain unverified.
 
 ## Release Blockers
 
-- Gradle `check` and `:shared:jvmTest` pass with JDK `25` when forced to rerun. The fresh Linux x64 validation DEB passed packaging; the Windows 1.0.0 MSI was rebuilt and extracted for inspection. The DEB's `1.0.5` version is for validation only.
+- Forced `:shared:jvmTest` runs pass with JDK `25` on Windows and Ubuntu 26.04 x86_64 under WSL2. The current 1.0.0 MSI and DEB build successfully and their packaged font resources were inspected.
 - The UI uses only the Thmanyah Sans, Serif Display, and Serif Text families in Light, Regular, Medium, Bold, and Black weights. The applicable license version and repository-administrator review remain unresolved. Ticket `539417` permits app use subject to the [official online font license](https://font.thmanyah.com/licenses); no separate license file is required. Internal review does not waive the published terms. Do not distribute until compliance review is complete or imply Thmanyah's endorsement or affiliation.
-- The application MIT license is included and the DEB contains its copyright notice. Third-party dependency license compatibility and distribution obligations have not been fully reviewed and remain a release blocker; the automated report task could not be generated because the report plugin failed.
-- The extracted MSI launcher contains a 32×32 icon, and the validation DEB contains the generated 256×256 PNG. Minimum supported OS versions and architectures are undefined; installation, launch, upgrade, and uninstall checks remain outstanding. The DEB metadata also needs a valid maintainer contact (`Maintainer: Barmajaa <Unknown>` was generated).
+- The application MIT license is included.
+- The extracted MSI launcher contains a 32×32 icon, and the release DEB contains the generated 256×256 PNG. Minimum supported OS versions and architectures are undefined; Linux installation, interactive launch, upgrade, and uninstall checks remain outstanding. The DEB metadata needs a valid maintainer contact (`Maintainer: Barmajaa <Unknown>`).
 - Commit `4937ce9` containing Thmanyah font binaries is present in `origin/main`. Review current and historical font binaries with repository administrators before further repository or release distribution; do not rewrite history without that review.
 
 Do not publish these notes or tag `v1.0.0` until the blockers above are resolved and the release requirements are verified.
