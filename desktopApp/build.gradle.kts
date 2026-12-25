@@ -1,6 +1,7 @@
 import java.io.ByteArrayInputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.file.Files
 import javax.imageio.ImageIO
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.RegularFileProperty
@@ -77,12 +78,35 @@ tasks.matching { it.name == "packageMsi" || it.name == "packageDeb" }.configureE
     dependsOn(":shared:verifyNoBundledFontFiles")
 }
 
+tasks.matching { it.name == "createRuntimeImage" }.configureEach {
+    doLast {
+        if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
+            val runtimeImage = project.layout.buildDirectory.dir("compose/tmp/main/runtime").get().asFile.toPath()
+            val paths = Files.walk(runtimeImage)
+            try {
+                paths.filter { Files.isSymbolicLink(it) }.forEach { link ->
+                    val target = link.parent.resolve(Files.readSymbolicLink(link)).normalize()
+                    check(target.startsWith(runtimeImage) && Files.isRegularFile(target)) {
+                        "Unexpected jlink symlink: $link"
+                    }
+                    val content = Files.readAllBytes(target)
+                    Files.delete(link)
+                    Files.write(link, content)
+                }
+            } finally {
+                paths.close()
+            }
+        }
+    }
+}
+
 compose.desktop {
     application {
         mainClass = "com.barmajaa.munazzimmeemalef.MainKt"
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
+            modules("java.sql")
             packageName = "MunazzimMeemAlef"
             packageVersion = project.version.toString()
             description = "Offline-first productivity planner for tasks, ideas, career opportunities, and time tracking"
@@ -90,6 +114,7 @@ compose.desktop {
             licenseFile.set(rootProject.file("LICENSE"))
 
             windows {
+                perUserInstall = true
                 iconFile.set(
                     rootProject.layout.projectDirectory.file(
                         "designs/MunazzimMeemAlef.ico",

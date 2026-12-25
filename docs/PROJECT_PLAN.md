@@ -475,7 +475,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ## Release Preparation
 
 - [x] Finalize Release Scope — candidate scope documented for version 1.0.0.
-- [ ] Verify Release Requirements — Gradle checks and fresh Linux DEB font-content verification pass; Windows MSI rebuild/content checks, supported targets, font/dependency license reviews, and installation/launch/upgrade/uninstall checks remain.
+- [ ] Verify Release Requirements — Gradle checks and fresh Linux DEB font-content verification pass; the Windows MSI was rebuilt and inspected and its installation/launch/uninstallation smoke tests were run. Supported targets, release-version DEB, upgrade testing, and font/dependency license reviews remain.
   - [ ] Review third-party dependency licenses and distribution obligations; the runtime graph resolves, but the automated report task failed and no complete notice review was produced.
 - [x] Update Version Number — confirmed the configured target is already 1.0.0; no different target was supplied.
 - [x] Update CHANGELOG.md — added a clearly marked, unreleased 1.0.0 draft.
@@ -489,7 +489,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
   - [ ] Establish the applicable license version and complete repository-administrator review.
   - [x] Inspect the earlier MSI/DEB package contents; both exposed all 10 OTF files in the `shared-jvm` JAR.
   - [x] Exclude font resources from the shared JVM JAR and make MSI/DEB packaging depend on the font verifier; the fresh Linux validation DEB passed.
-  - [ ] Rebuild and inspect the release-version MSI and DEB; the old MSI remains extractable until rebuilt.
+  - [ ] Rebuild and inspect the release-version MSI and DEB; the Windows 1.0.0 MSI was rebuilt and inspected, but a release-version DEB remains unbuilt.
 - [x] Record Font License Source — the official website URL and review date are recorded in `resources/fonts/Thmanyah-Font-Family/NOTICE.md`; no separate license attachment is required, and internal compliance review remains outstanding.
 - [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
 
@@ -499,10 +499,10 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 - [x] Configure Windows Packaging — MSI target and Windows icon are configured.
 - [x] Generate Windows Distribution — MSI built and extracted for package-content review.
-- [x] Verify Application Installer — earlier MSI metadata, app `LICENSE`, font resources, and embedded launcher icon inspected; its exposed fonts require a rebuild before distribution.
-- [ ] Test Installation — the installer attempt was blocked by Windows access/permission restrictions.
-- [ ] Test Application Launch
-- [ ] Test Application Uninstallation
+- [x] Verify Application Installer — rebuilt MSI contains the app `LICENSE` in its JAR, excludes bundled font files, embeds the Windows launcher icon, and includes the required `java.sql` runtime module.
+- [x] Test Installation — per-user MSI installed successfully in an isolated path; the existing user database remained unchanged.
+- [x] Test Application Launch — the installed launcher initialized an isolated 102,400-byte database without `DriverManager` errors.
+- [x] Test Application Uninstallation — MSI returned success, unregistered the product, and removed the launcher; Windows Restart Manager/access errors left payload in the isolated test path, which was cleaned manually.
 
 ### Linux
 
