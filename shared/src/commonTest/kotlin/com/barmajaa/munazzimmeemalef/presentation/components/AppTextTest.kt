@@ -9,6 +9,10 @@ class AppTextTest {
     fun translatesInterfaceLabelsIntoEnglish() {
         assertEquals("Tasks", localizedAppText("المهام", AppLanguage.English))
         assertEquals("In progress", localizedAppText("قيد التنفيذ", AppLanguage.English))
+        assertEquals("Task", localizedAppText("مهمة", AppLanguage.English))
+        assertEquals("Idea", localizedAppText("فكرة", AppLanguage.English))
+        assertEquals("Career opportunity", localizedAppText("فرصة مهنية", AppLanguage.English))
+        assertEquals("Company", localizedAppText("شركة", AppLanguage.English))
     }
 
     @Test

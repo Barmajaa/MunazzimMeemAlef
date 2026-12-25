@@ -366,38 +366,38 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Repositories
 
-- [ ] Create Task Repository
-- [ ] Create Idea Repository
-- [ ] Create Job Repository
-- [ ] Create Company Repository
-- [ ] Create Time Entry Repository
-- [ ] Create Notification Repository
+- [x] Create Task Repository
+- [x] Create Idea Repository
+- [x] Create Job Repository
+- [x] Create Company Repository
+- [x] Create Time Entry Repository
+- [x] Create Notification Repository
 - [x] Create Settings Repository
-- [ ] Implement CRUD Operations
-- [ ] Implement Search Operations
-- [ ] Implement Filtering Operations
-- [ ] Implement Sorting Operations
+- [x] Implement CRUD Operations
+- [x] Implement Search Operations
+- [x] Implement Filtering Operations
+- [x] Implement Sorting Operations
 
 ### Business Logic and Use Cases
 
-- [ ] Implement Create Task Use Case
-- [ ] Implement Update Task Use Case
-- [ ] Implement Delete Task Use Case
-- [ ] Implement Get Tasks Use Case
-- [ ] Implement Create Idea Use Case
-- [ ] Implement Update Idea Use Case
-- [ ] Implement Delete Idea Use Case
-- [ ] Implement Create Job Use Case
-- [ ] Implement Update Job Use Case
-- [ ] Implement Delete Job Use Case
-- [ ] Implement Create Company Use Case
-- [ ] Implement Update Company Use Case
-- [ ] Implement Delete Company Use Case
-- [ ] Implement Time Tracking Use Cases
-- [ ] Implement Dashboard Data Aggregation
-- [ ] Implement Search and Filtering Logic
-- [ ] Implement Input Validation
-- [ ] Implement Business Rules
+- [x] Implement Create Task Use Case
+- [x] Implement Update Task Use Case
+- [x] Implement Delete Task Use Case
+- [x] Implement Get Tasks Use Case
+- [x] Implement Create Idea Use Case
+- [x] Implement Update Idea Use Case
+- [x] Implement Delete Idea Use Case
+- [x] Implement Create Job Use Case
+- [x] Implement Update Job Use Case
+- [x] Implement Delete Job Use Case
+- [x] Implement Create Company Use Case
+- [x] Implement Update Company Use Case
+- [x] Implement Delete Company Use Case
+- [x] Implement Time Tracking Use Cases
+- [x] Implement Dashboard Data Aggregation
+- [x] Implement Search and Filtering Logic
+- [x] Implement Input Validation
+- [x] Implement Business Rules
 
 ### Application Services
 

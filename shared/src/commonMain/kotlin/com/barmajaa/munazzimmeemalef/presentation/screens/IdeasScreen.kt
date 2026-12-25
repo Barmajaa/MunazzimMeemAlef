@@ -39,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import com.barmajaa.munazzimmeemalef.domain.model.Idea
 import com.barmajaa.munazzimmeemalef.domain.model.IdeaStatus
 import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
+import com.barmajaa.munazzimmeemalef.domain.usecase.CreateIdeaUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.DeleteIdeaUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.UpdateIdeaUseCase
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
@@ -81,6 +84,9 @@ internal fun IdeasScreen(repository: IdeaRepository) {
     var ideaToDelete by remember { mutableStateOf<Idea?>(null) }
     val shortcutFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    val createIdea = remember(repository) { CreateIdeaUseCase(repository) }
+    val updateIdea = remember(repository) { UpdateIdeaUseCase(repository) }
+    val deleteIdeaUseCase = remember(repository) { DeleteIdeaUseCase(repository) }
 
     fun refreshIdeas() {
         scope.launch {
@@ -103,7 +109,7 @@ internal fun IdeasScreen(repository: IdeaRepository) {
             operationSuccess = null
             try {
                 val isUpdate = ideas.any { it.id == idea.id }
-                repository.save(idea)
+                if (isUpdate) updateIdea(idea) else createIdea(idea)
                 ideas = repository.getAll()
                 operationSuccess = if (isUpdate) "تم تحديث الفكرة." else "تمت إضافة الفكرة."
                 onSuccess()
@@ -121,7 +127,7 @@ internal fun IdeasScreen(repository: IdeaRepository) {
             operationError = null
             operationSuccess = null
             try {
-                repository.delete(idea.id)
+                deleteIdeaUseCase(idea.id)
                 ideas = repository.getAll()
                 if (selectedIdeaId == idea.id) selectedIdeaId = null
                 if (selectedCategory.equals(idea.category, ignoreCase = true) &&

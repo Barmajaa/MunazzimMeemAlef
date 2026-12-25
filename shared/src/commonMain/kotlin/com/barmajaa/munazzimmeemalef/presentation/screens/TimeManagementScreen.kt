@@ -44,6 +44,12 @@ import com.barmajaa.munazzimmeemalef.domain.model.Task
 import com.barmajaa.munazzimmeemalef.domain.model.TimeEntry
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TimeEntryRepository
+import com.barmajaa.munazzimmeemalef.domain.usecase.DeleteTimeEntryUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.GetTasksUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.GetTimeEntriesUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.SaveTimeEntryUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.StartTimeTrackingUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.StopTimeTrackingUseCase
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
 import com.barmajaa.munazzimmeemalef.presentation.calendar.GregorianDate
 import com.barmajaa.munazzimmeemalef.presentation.calendar.formatGregorianDateTimeInput
@@ -122,6 +128,16 @@ internal fun TimeManagementScreen(
     var entryToDelete by remember { mutableStateOf<TimeEntry?>(null) }
     val shortcutFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    val getTasks = remember(taskRepository) { GetTasksUseCase(taskRepository) }
+    val getTimeEntries = remember(timeEntryRepository) { GetTimeEntriesUseCase(timeEntryRepository) }
+    val startTimeTracking = remember(taskRepository, timeEntryRepository) {
+        StartTimeTrackingUseCase(taskRepository, timeEntryRepository)
+    }
+    val saveTimeEntry = remember(taskRepository, timeEntryRepository) {
+        SaveTimeEntryUseCase(taskRepository, timeEntryRepository)
+    }
+    val stopTimeTracking = remember(timeEntryRepository) { StopTimeTrackingUseCase(timeEntryRepository) }
+    val deleteTimeEntry = remember(timeEntryRepository) { DeleteTimeEntryUseCase(timeEntryRepository) }
 
     LaunchedEffect(shortcutFocusRequester) {
         shortcutFocusRequester.requestFocus()
@@ -131,8 +147,8 @@ internal fun TimeManagementScreen(
         isLoading = true
         loadError = null
         try {
-            tasks = taskRepository.getAll()
-            entries = timeEntryRepository.getAll()
+            tasks = getTasks()
+            entries = getTimeEntries()
             if (selectedTaskId == null || tasks.none { it.id == selectedTaskId }) {
                 selectedTaskId = tasks.firstOrNull()?.id
             }
@@ -157,7 +173,7 @@ internal fun TimeManagementScreen(
             operationSuccess = null
             try {
                 operation()
-                entries = timeEntryRepository.getAll()
+                entries = getTimeEntries()
                 operationSuccess = successMessage
                 onSuccess()
             } catch (_: Exception) {
@@ -172,7 +188,7 @@ internal fun TimeManagementScreen(
         val taskId = selectedTaskId ?: return
         val startedAt = currentTimeMillis()
         runEntryOperation(successMessage = "بدأ تتبع الوقت.") {
-            timeEntryRepository.save(
+            startTimeTracking(
                 TimeEntry(
                     id = "time-${Random.nextLong()}-${startedAt}",
                     taskId = taskId,
@@ -195,7 +211,7 @@ internal fun TimeManagementScreen(
         )
         runEntryOperation(
             successMessage = "تم حفظ إدخال الوقت.",
-            operation = { timeEntryRepository.save(entry) },
+            operation = { saveTimeEntry(entry) },
             onSuccess = {
                 editorVisible = false
                 entryBeingEdited = null
@@ -254,7 +270,7 @@ internal fun TimeManagementScreen(
                 onStartTracking = ::startTracking,
                 onStopTracking = { id ->
                     runEntryOperation(successMessage = "تم إيقاف تتبع الوقت.") {
-                        timeEntryRepository.finish(id, currentTimeMillis())
+                        stopTimeTracking(id, currentTimeMillis())
                     }
                 },
                 onAddManualEntry = {
@@ -296,7 +312,7 @@ internal fun TimeManagementScreen(
                 onDelete = { entryToDelete = it },
                 onFinish = { id ->
                     runEntryOperation(successMessage = "تم إيقاف تتبع الوقت.") {
-                        timeEntryRepository.finish(id, currentTimeMillis())
+                        stopTimeTracking(id, currentTimeMillis())
                     }
                 },
             )
@@ -327,7 +343,7 @@ internal fun TimeManagementScreen(
             entryToDelete?.let { entry ->
                 runEntryOperation(
                     successMessage = "تم حذف إدخال الوقت.",
-                    operation = { timeEntryRepository.delete(entry.id) },
+                    operation = { deleteTimeEntry(entry.id) },
                     onSuccess = { entryToDelete = null },
                 )
             }

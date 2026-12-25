@@ -42,7 +42,12 @@ import androidx.compose.ui.unit.dp
 import com.barmajaa.munazzimmeemalef.domain.model.Task
 import com.barmajaa.munazzimmeemalef.domain.model.TaskPriority
 import com.barmajaa.munazzimmeemalef.domain.model.TaskStatus
+import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
+import com.barmajaa.munazzimmeemalef.domain.usecase.CreateTaskUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.DeleteTaskUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.GetTasksUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.UpdateTaskUseCase
 import com.barmajaa.munazzimmeemalef.platform.currentTimeMillis
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateField
 import com.barmajaa.munazzimmeemalef.presentation.calendar.HijriDateText
@@ -69,7 +74,7 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 @Composable
-internal fun TasksScreen(repository: TaskRepository) {
+internal fun TasksScreen(repository: TaskRepository, companyRepository: CompanyRepository) {
     var tasks by remember { mutableStateOf(emptyList<Task>()) }
     var isLoading by remember { mutableStateOf(true) }
     var isSaving by remember { mutableStateOf(false) }
@@ -87,13 +92,17 @@ internal fun TasksScreen(repository: TaskRepository) {
     var taskToDelete by remember { mutableStateOf<Task?>(null) }
     val shortcutFocusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    val getTasks = remember(repository) { GetTasksUseCase(repository) }
+    val createTask = remember(repository, companyRepository) { CreateTaskUseCase(repository, companyRepository) }
+    val updateTask = remember(repository, companyRepository) { UpdateTaskUseCase(repository, companyRepository) }
+    val deleteTaskUseCase = remember(repository) { DeleteTaskUseCase(repository) }
 
     fun refreshTasks() {
         scope.launch {
             isLoading = true
             loadError = null
             try {
-                tasks = repository.getAll()
+                tasks = getTasks()
             } catch (exception: Exception) {
                 loadError = "تعذّر تحميل المهام. يُرجى المحاولة مجددًا."
             } finally {
@@ -109,8 +118,8 @@ internal fun TasksScreen(repository: TaskRepository) {
             operationSuccess = null
             try {
                 val isUpdate = tasks.any { it.id == task.id }
-                repository.save(task)
-                tasks = repository.getAll()
+                if (isUpdate) updateTask(task) else createTask(task)
+                tasks = getTasks()
                 operationSuccess = if (isUpdate) "تم تحديث المهمة." else "تمت إضافة المهمة."
                 onSuccess()
             } catch (exception: Exception) {
@@ -127,8 +136,8 @@ internal fun TasksScreen(repository: TaskRepository) {
             operationError = null
             operationSuccess = null
             try {
-                repository.delete(task.id)
-                tasks = repository.getAll()
+                deleteTaskUseCase(task.id)
+                tasks = getTasks()
                 if (selectedTaskId == task.id) selectedTaskId = null
                 taskToDelete = null
                 operationSuccess = "تم حذف المهمة."

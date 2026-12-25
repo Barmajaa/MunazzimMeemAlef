@@ -29,6 +29,12 @@ import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.IdeaRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
+import com.barmajaa.munazzimmeemalef.domain.usecase.CompanySearchCriteria
+import com.barmajaa.munazzimmeemalef.domain.usecase.IdeaSearchCriteria
+import com.barmajaa.munazzimmeemalef.domain.usecase.JobSearchCriteria
+import com.barmajaa.munazzimmeemalef.domain.usecase.SearchAndFilterUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.TaskSearchCriteria
+import com.barmajaa.munazzimmeemalef.domain.usecase.TaskSortOrder as DomainTaskSortOrder
 import com.barmajaa.munazzimmeemalef.presentation.components.AppCard
 import com.barmajaa.munazzimmeemalef.presentation.components.AppErrorState
 import com.barmajaa.munazzimmeemalef.presentation.components.AppLoadingState
@@ -58,22 +64,25 @@ internal fun GlobalSearchScreen(
     var isLoading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val search = remember(taskRepository, ideaRepository, jobRepository, companyRepository) {
+        SearchAndFilterUseCase(taskRepository, ideaRepository, jobRepository, companyRepository)
+    }
 
     fun loadResults() {
         scope.launch {
             isLoading = true
             loadError = null
             try {
-                val companies = companyRepository.getAll()
+                val companies = search.companies(CompanySearchCriteria())
                 val companyNames = companies.associate { it.id to it.name }
                 results = buildList {
-                    taskRepository.getAll().forEach { task ->
+                    search.tasks(TaskSearchCriteria(sortBy = DomainTaskSortOrder.RecentlyUpdated)).forEach { task ->
                         add(task.toSearchResult(task.companyId?.let(companyNames::get), isEnglish))
                     }
-                    ideaRepository.getAll().forEach { idea ->
+                    search.ideas(IdeaSearchCriteria()).forEach { idea ->
                         add(idea.toSearchResult(isEnglish))
                     }
-                    jobRepository.getAll().forEach { job ->
+                    search.jobs(JobSearchCriteria()).forEach { job ->
                         add(job.toSearchResult(job.companyId?.let(companyNames::get), isEnglish))
                     }
                     companies.forEach { company ->
