@@ -55,7 +55,7 @@
 
 ## Project Structure
 
-[Describe the main directories and their purposes.]
+See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for the standalone Mermaid diagram of the project layout.
 
 ## Documentation
 
