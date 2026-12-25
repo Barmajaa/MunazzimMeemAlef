@@ -60,4 +60,29 @@ class DatabaseIntegrationTest {
             databaseManager.close()
         }
     }
+
+    @Test
+    fun databaseTransactionRollsBackChangesWhenAnOperationFails() {
+        val driver = JdbcSqliteDriver(
+            url = JdbcSqliteDriver.IN_MEMORY,
+            properties = Properties().apply { setProperty("foreign_keys", "true") },
+            schema = AppDatabase.Schema,
+        )
+        val databaseManager = DatabaseManager(driver)
+        try {
+            val database = databaseManager.database
+            database.appDatabaseQueries.insertCompany("company-1", "Acme", null, null, null, 1, 1)
+
+            assertFailsWith<IllegalStateException> {
+                database.transaction {
+                    database.appDatabaseQueries.deleteCompany("company-1")
+                    error("Force the transaction to roll back")
+                }
+            }
+
+            assertEquals("Acme", database.appDatabaseQueries.selectCompanyById("company-1").executeAsOne().name)
+        } finally {
+            databaseManager.close()
+        }
+    }
 }

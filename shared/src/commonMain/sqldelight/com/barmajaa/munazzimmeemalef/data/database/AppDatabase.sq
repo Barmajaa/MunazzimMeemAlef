@@ -75,6 +75,7 @@ CREATE INDEX job_status_updated_at ON job(status, updated_at);
 CREATE INDEX job_company_id ON job(company_id);
 CREATE INDEX time_entry_task_started_at ON time_entry(task_id, started_at);
 CREATE INDEX notification_created_at ON notification(created_at);
+CREATE INDEX notification_read_at_created_at ON notification(read_at, created_at DESC);
 
 selectAllCompanies:
 SELECT id, name, website, industry, notes, created_at AS createdAt, updated_at AS updatedAt

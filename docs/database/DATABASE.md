@@ -38,7 +38,7 @@ IDs are supplied by the application as non-empty strings. Timestamps are Unix ep
 values. Foreign keys from tasks and jobs to companies use `ON DELETE SET NULL`; task deletion cascades to its time
 entries.
 Indexes cover task due-date/status views, company associations, recent ideas/jobs, task time entries, and notification
-chronology.
+chronology and read status.
 
 ## Domain Models and Validation
 
@@ -59,11 +59,10 @@ outside the model layer.
 
 Use the generated SQLDelight query APIs from the data layer; do not execute SQL from Compose UI, presentation, or domain
 code. The `.sq` schema file contains named select, insert, update, delete, and upsert statements for the entity types.
-Repository interfaces use suspending functions so persistence can be called asynchronously; implementations must move
-blocking JDBC work off the UI thread. The task repository is implemented in
-`shared/src/commonMain/kotlin/com/barmajaa/munazzimmeemalef/data/repository/SqlDelightTaskRepository.kt`; it maps
-generated SQLDelight rows to domain tasks and performs database work on `Dispatchers.IO`. Implementations for the
-remaining repository contracts and application use cases are part of later development.
+Repository interfaces use suspending functions so persistence can be called asynchronously; each SQLDelight repository
+maps generated rows to domain models and performs blocking JDBC work on `Dispatchers.IO`. CRUD and entity-specific
+operations are implemented for tasks, ideas, jobs, companies, time entries, notifications, and settings. The
+application-data repository provides summaries and clears user data atomically while preserving settings.
 
 Repository interfaces are defined for tasks, ideas, jobs, companies, time entries, notifications, and settings. The
 contracts express entity-level operations without leaking SQLite, generated row types, or driver details.
@@ -71,8 +70,9 @@ contracts express entity-level operations without leaking SQLite, generated row 
 ## Initialization and Migrations
 
 The JVM driver passes `AppDatabase.Schema` to SQLDelight's `JdbcSqliteDriver`. SQLDelight creates a new database from
-the current schema and applies versioned `.sqm` migrations when opening an older database. The current schema is version
-1; the initial definition is the baseline, so there is no migration from a previous application version yet.
+the current schema and applies versioned `.sqm` migrations when opening an older database. Version 1 is the initial
+schema snapshot; `migrations/1.sqm` upgrades it to version 2 by adding an index for unread-notification queries without
+changing or deleting stored rows.
 
 When changing a released schema:
 
@@ -85,10 +85,11 @@ When changing a released schema:
    migration.
 
 `verifyMigrations` is enabled in the Gradle configuration. Keep each migration transactional through the driver and do
-not place explicit `BEGIN`/`COMMIT` statements in migration files.
+not place explicit `BEGIN`/`COMMIT` statements in migration files. Multi-statement application operations use
+`AppDatabase.transaction`; the integration tests verify rollback when an operation fails.
 
 ## Future Considerations
 
-Backup/restore, cloud synchronization, and multi-device conflict resolution are intentionally out of scope for this
-local
-database setup. Add a platform-specific driver and its tests if another Kotlin Multiplatform target is introduced.
+Cloud synchronization and multi-device conflict resolution are outside this local database's scope. Backup and restore
+are implemented for the JVM desktop target; add a platform-specific driver and corresponding data-management behavior if
+another Kotlin Multiplatform target is introduced.
