@@ -100,6 +100,7 @@ tasks.matching { it.name == "createRuntimeImage" }.configureEach {
 compose.desktop {
     application {
         mainClass = "com.barmajaa.munazzimmeemalef.MainKt"
+        jvmArgs += listOf("--enable-native-access=ALL-UNNAMED")
 
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Deb)
