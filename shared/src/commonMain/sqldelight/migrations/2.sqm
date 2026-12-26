@@ -1,0 +1,12 @@
+CREATE TABLE task_project (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0),
+    name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 200),
+    company_id TEXT REFERENCES company(id) ON DELETE SET NULL,
+    methodology TEXT NOT NULL CHECK (methodology IN ('KANBAN', 'SCRUM', 'TIMEBOXING', 'GTD', 'MOSCOW', 'EISENHOWER_MATRIX')),
+    created_at INTEGER NOT NULL CHECK (created_at >= 0),
+    updated_at INTEGER NOT NULL CHECK (updated_at >= created_at)
+);
+
+ALTER TABLE task ADD COLUMN task_project_id TEXT REFERENCES task_project(id) ON DELETE SET NULL;
+
+CREATE INDEX task_task_project_id ON task(task_project_id);

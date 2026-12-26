@@ -49,6 +49,7 @@ class SettingsRepositoryIntegrationTest {
                 null,
                 "company-1",
                 null,
+                null,
                 1,
                 1,
             )

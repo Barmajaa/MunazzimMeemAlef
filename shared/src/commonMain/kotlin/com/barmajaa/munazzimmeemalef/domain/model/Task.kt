@@ -22,6 +22,7 @@ data class Task(
     val priority: TaskPriority = TaskPriority.MEDIUM,
     val category: String? = null,
     val companyId: String? = null,
+    val taskProjectId: String? = null,
     val dueAt: Long? = null,
     val createdAt: Long,
     val updatedAt: Long,
@@ -32,6 +33,7 @@ data class Task(
         require(description == null || description.length <= 5000)
         require(category == null || category.length <= 120)
         require(companyId == null || companyId.isNotBlank())
+        require(taskProjectId == null || taskProjectId.isNotBlank())
         require(dueAt == null || dueAt >= 0)
         require(createdAt >= 0 && updatedAt >= createdAt)
     }

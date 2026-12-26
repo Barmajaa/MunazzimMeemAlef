@@ -26,6 +26,7 @@ import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightJobRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightNotificationRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightSettingsRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
+import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskProjectRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTimeEntryRepository
 import com.barmajaa.munazzimmeemalef.domain.model.AppSetting
 import com.barmajaa.munazzimmeemalef.domain.model.AppSettingKey
@@ -171,6 +172,7 @@ class AppWindowFrameTest {
         val db = manager.database
         return ApplicationServices(
             taskRepository = SqlDelightTaskRepository(db),
+            taskProjectRepository = SqlDelightTaskProjectRepository(db),
             ideaRepository = SqlDelightIdeaRepository(db),
             jobRepository = SqlDelightJobRepository(db),
             companyRepository = SqlDelightCompanyRepository(db),

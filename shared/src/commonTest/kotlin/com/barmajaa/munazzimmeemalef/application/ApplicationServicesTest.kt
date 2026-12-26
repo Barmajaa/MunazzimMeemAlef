@@ -12,6 +12,7 @@ import com.barmajaa.munazzimmeemalef.domain.model.Idea
 import com.barmajaa.munazzimmeemalef.domain.model.Job
 import com.barmajaa.munazzimmeemalef.domain.model.Notification
 import com.barmajaa.munazzimmeemalef.domain.model.Task
+import com.barmajaa.munazzimmeemalef.domain.model.TaskProject
 import com.barmajaa.munazzimmeemalef.domain.model.TimeEntry
 import com.barmajaa.munazzimmeemalef.domain.repository.ApplicationDataRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
@@ -20,6 +21,7 @@ import com.barmajaa.munazzimmeemalef.domain.repository.JobRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.NotificationRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.SettingsRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
+import com.barmajaa.munazzimmeemalef.domain.repository.TaskProjectRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TimeEntryRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
@@ -33,6 +35,7 @@ class ApplicationServicesTest {
     @Test
     fun applicationServicesCoordinateEntityWorkflows() = runBlocking {
         val taskRepository = MemoryTaskRepository()
+        val taskProjectRepository = MemoryTaskProjectRepository()
         val ideaRepository = MemoryIdeaRepository()
         val jobRepository = MemoryJobRepository()
         val companyRepository = MemoryCompanyRepository()
@@ -42,6 +45,7 @@ class ApplicationServicesTest {
         val applicationDataRepository = MemoryApplicationDataRepository()
         val services = ApplicationServices(
             taskRepository = taskRepository,
+            taskProjectRepository = taskProjectRepository,
             ideaRepository = ideaRepository,
             jobRepository = jobRepository,
             companyRepository = companyRepository,
@@ -55,15 +59,38 @@ class ApplicationServicesTest {
         val company = Company("company-1", "Acme", createdAt = 1, updatedAt = 1)
         services.companies.create(company)
         assertEquals(company, services.companies.findById(company.id))
-        val task = Task("task-1", "Prepare release", companyId = company.id, createdAt = 1, updatedAt = 1)
+        val idea = Idea("idea-1", "Learn pottery", createdAt = 1, updatedAt = 1)
+        services.ideas.create(idea)
+        val taskProject = TaskProject(
+            "project-1",
+            "Release",
+            company.id,
+            ideaId = idea.id,
+            createdAt = 1,
+            updatedAt = 1,
+        )
+        services.taskProjects.create(taskProject)
+        assertEquals(taskProject, services.taskProjects.findById(taskProject.id))
+        assertIs<DomainException.EntityNotFound>(captureException {
+            services.taskProjects.create(taskProject.copy(id = "project-2", ideaId = "missing-idea"))
+        })
+        val task = Task(
+            "task-1",
+            "Prepare release",
+            companyId = company.id,
+            taskProjectId = taskProject.id,
+            createdAt = 1,
+            updatedAt = 1,
+        )
         services.tasks.create(task)
         assertEquals(listOf(task), services.tasks.getAll())
+        assertIs<DomainException.EntityNotFound>(captureException {
+            services.tasks.create(task.copy(id = "task-3", taskProjectId = "missing-project"))
+        })
         assertIs<DomainException.EntityNotFound>(captureException {
             services.tasks.create(task.copy(id = "task-2", companyId = "missing"))
         })
 
-        val idea = Idea("idea-1", "Learn pottery", createdAt = 1, updatedAt = 1)
-        services.ideas.create(idea)
         assertEquals(idea, services.ideas.findById(idea.id))
         val job = Job("job-1", "Designer", companyId = company.id, createdAt = 1, updatedAt = 1)
         services.jobs.create(job)
@@ -143,6 +170,14 @@ private class MemoryTaskRepository : TaskRepository {
     override suspend fun getAll() = values.values.toList()
     override suspend fun findById(id: String) = values[id]
     override suspend fun save(task: Task) { values[task.id] = task }
+    override suspend fun delete(id: String) { values.remove(id) }
+}
+
+private class MemoryTaskProjectRepository : TaskProjectRepository {
+    private val values = linkedMapOf<String, TaskProject>()
+    override suspend fun getAll() = values.values.toList()
+    override suspend fun findById(id: String) = values[id]
+    override suspend fun save(taskProject: TaskProject) { values[taskProject.id] = taskProject }
     override suspend fun delete(id: String) { values.remove(id) }
 }
 

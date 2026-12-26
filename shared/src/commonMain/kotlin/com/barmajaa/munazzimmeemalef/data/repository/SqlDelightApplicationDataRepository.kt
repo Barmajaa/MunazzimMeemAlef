@@ -27,6 +27,7 @@ class SqlDelightApplicationDataRepository(
                 val queries = database.appDatabaseQueries
                 queries.deleteAllTimeEntries()
                 queries.deleteAllTasks()
+                queries.deleteAllTaskProjects()
                 queries.deleteAllJobs()
                 queries.deleteAllIdeas()
                 queries.deleteAllCompanies()

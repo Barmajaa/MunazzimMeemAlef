@@ -5,5 +5,4 @@ object AppSettingKey {
     const val Language = "language"
     const val DefaultRoute = "default_route"
     const val SidebarCollapsed = "sidebar_collapsed"
-    const val TaskManagementMethodology = "task_management_methodology"
 }

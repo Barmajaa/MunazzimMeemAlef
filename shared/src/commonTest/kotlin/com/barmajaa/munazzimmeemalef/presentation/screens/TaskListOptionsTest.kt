@@ -1,5 +1,7 @@
 package com.barmajaa.munazzimmeemalef.presentation.screens
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import com.barmajaa.munazzimmeemalef.domain.model.Task
 import com.barmajaa.munazzimmeemalef.domain.model.TaskPriority
 import com.barmajaa.munazzimmeemalef.domain.model.TaskStatus
@@ -85,5 +87,16 @@ class TaskListOptionsTest {
     @Test
     fun taskDatesFormatAsHijriCalendarDates() {
         assertEquals("\u2066٢٢-١٠-١٣٨٩ هـ\u2069", formatTaskDate(0))
+    }
+
+    @Test
+    fun taskDropPositionResolvesToContainingStatusColumn() {
+        val dropTargets = mapOf(
+            TaskStatus.TODO to Rect(0f, 0f, 100f, 200f),
+            TaskStatus.IN_PROGRESS to Rect(110f, 0f, 210f, 200f),
+        )
+
+        assertEquals(TaskStatus.IN_PROGRESS, taskStatusAt(Offset(150f, 100f), dropTargets))
+        assertEquals(null, taskStatusAt(Offset(105f, 100f), dropTargets))
     }
 }

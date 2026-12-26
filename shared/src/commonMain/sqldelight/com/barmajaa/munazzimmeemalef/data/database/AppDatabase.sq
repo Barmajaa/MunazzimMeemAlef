@@ -8,6 +8,16 @@ CREATE TABLE company (
     updated_at INTEGER NOT NULL CHECK (updated_at >= created_at)
 );
 
+CREATE TABLE task_project (
+    id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0),
+    name TEXT NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 200),
+    company_id TEXT REFERENCES company(id) ON DELETE SET NULL,
+    methodology TEXT NOT NULL CHECK (methodology IN ('KANBAN', 'SCRUM', 'TIMEBOXING', 'GTD', 'MOSCOW', 'EISENHOWER_MATRIX')),
+    created_at INTEGER NOT NULL CHECK (created_at >= 0),
+    updated_at INTEGER NOT NULL CHECK (updated_at >= created_at),
+    idea_id TEXT REFERENCES idea(id) ON DELETE SET NULL
+);
+
 CREATE TABLE task (
     id TEXT NOT NULL PRIMARY KEY CHECK (length(trim(id)) > 0),
     title TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 200),
@@ -18,7 +28,8 @@ CREATE TABLE task (
     company_id TEXT REFERENCES company(id) ON DELETE SET NULL,
     due_at INTEGER CHECK (due_at IS NULL OR due_at >= 0),
     created_at INTEGER NOT NULL CHECK (created_at >= 0),
-    updated_at INTEGER NOT NULL CHECK (updated_at >= created_at)
+    updated_at INTEGER NOT NULL CHECK (updated_at >= created_at),
+    task_project_id TEXT REFERENCES task_project(id) ON DELETE SET NULL
 );
 
 CREATE TABLE idea (
@@ -70,6 +81,8 @@ CREATE TABLE app_setting (
 
 CREATE INDEX task_status_due_at ON task(status, due_at);
 CREATE INDEX task_company_id ON task(company_id);
+CREATE INDEX task_task_project_id ON task(task_project_id);
+CREATE INDEX task_project_idea_id ON task_project(idea_id);
 CREATE INDEX idea_status_updated_at ON idea(status, updated_at);
 CREATE INDEX job_status_updated_at ON job(status, updated_at);
 CREATE INDEX job_company_id ON job(company_id);
@@ -105,19 +118,44 @@ UPDATE company SET name = ?, website = ?, industry = ?, notes = ?, updated_at = 
 deleteCompany:
 DELETE FROM company WHERE id = ?;
 
+selectAllTaskProjects:
+SELECT id, name, company_id AS companyId, idea_id AS ideaId, methodology,
+       created_at AS createdAt, updated_at AS updatedAt
+FROM task_project ORDER BY name COLLATE NOCASE;
+
+selectTaskProjectById:
+SELECT id, name, company_id AS companyId, idea_id AS ideaId, methodology,
+       created_at AS createdAt, updated_at AS updatedAt
+FROM task_project WHERE id = ?;
+
+upsertTaskProject:
+INSERT INTO task_project(id, name, company_id, idea_id, methodology, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(id) DO UPDATE SET
+    name = excluded.name,
+    company_id = excluded.company_id,
+    idea_id = excluded.idea_id,
+    methodology = excluded.methodology,
+    updated_at = excluded.updated_at;
+
+deleteTaskProject:
+DELETE FROM task_project WHERE id = ?;
+
 selectAllTasks:
 SELECT id, title, description, status, priority, category, company_id AS companyId,
+       task_project_id AS taskProjectId,
        due_at AS dueAt, created_at AS createdAt, updated_at AS updatedAt
 FROM task ORDER BY created_at DESC;
 
 selectTaskById:
 SELECT id, title, description, status, priority, category, company_id AS companyId,
+       task_project_id AS taskProjectId,
        due_at AS dueAt, created_at AS createdAt, updated_at AS updatedAt
 FROM task WHERE id = ?;
 
 upsertTask:
-INSERT INTO task(id, title, description, status, priority, category, company_id, due_at, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+INSERT INTO task(id, title, description, status, priority, category, company_id, task_project_id, due_at, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT(id) DO UPDATE SET
     title = excluded.title,
     description = excluded.description,
@@ -125,16 +163,17 @@ ON CONFLICT(id) DO UPDATE SET
     priority = excluded.priority,
     category = excluded.category,
     company_id = excluded.company_id,
+    task_project_id = excluded.task_project_id,
     due_at = excluded.due_at,
     updated_at = excluded.updated_at;
 
 insertTask:
-INSERT INTO task(id, title, description, status, priority, category, company_id, due_at, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO task(id, title, description, status, priority, category, company_id, task_project_id, due_at, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 updateTask:
 UPDATE task
-SET title = ?, description = ?, status = ?, priority = ?, category = ?, company_id = ?, due_at = ?, updated_at = ?
+SET title = ?, description = ?, status = ?, priority = ?, category = ?, company_id = ?, task_project_id = ?, due_at = ?, updated_at = ?
 WHERE id = ?;
 
 deleteTask:
@@ -291,6 +330,9 @@ DELETE FROM time_entry;
 
 deleteAllTasks:
 DELETE FROM task;
+
+deleteAllTaskProjects:
+DELETE FROM task_project;
 
 deleteAllJobs:
 DELETE FROM job;

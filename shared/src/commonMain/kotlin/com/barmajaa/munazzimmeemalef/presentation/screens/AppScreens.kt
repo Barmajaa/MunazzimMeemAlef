@@ -75,7 +75,13 @@ internal fun AppScreen(
                 searchService = services.search,
                 onNavigate = onNavigate,
             )
-            AppRoute.Tasks -> TasksScreen(repository = services.tasks, companyRepository = services.companies)
+            AppRoute.Tasks -> TasksScreen(
+                repository = services.tasks,
+                companyRepository = services.companies,
+                ideaRepository = services.ideas,
+                taskProjectRepository = services.taskProjects,
+                isEnglish = language == AppLanguage.English,
+            )
             AppRoute.Ideas -> IdeasScreen(repository = services.ideas)
             AppRoute.Jobs -> JobsScreen(repository = services.jobs, companyRepository = services.companies)
             AppRoute.Calendar -> HijriCalendarScreen(taskService = services.tasks, jobService = services.jobs)

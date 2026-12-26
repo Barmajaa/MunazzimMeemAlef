@@ -1,5 +1,7 @@
 package com.barmajaa.munazzimmeemalef.presentation.screens
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import com.barmajaa.munazzimmeemalef.domain.model.Task
 import com.barmajaa.munazzimmeemalef.domain.model.TaskPriority
 import com.barmajaa.munazzimmeemalef.domain.model.TaskStatus
@@ -48,3 +50,6 @@ internal fun filterAndSortTasks(
 }
 
 internal fun formatTaskDate(timestamp: Long): String = formatHijriDate(timestamp)
+
+internal fun taskStatusAt(position: Offset, dropTargets: Map<TaskStatus, Rect>): TaskStatus? =
+    dropTargets.entries.firstOrNull { (_, bounds) -> bounds.contains(position) }?.key

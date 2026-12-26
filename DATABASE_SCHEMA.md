@@ -6,6 +6,9 @@ This entity-relationship diagram reflects the SQLDelight schema defined in `shar
 erDiagram
     COMPANY o|--o{ TASK : "optionally associated with"
     COMPANY o|--o{ JOB : "optionally associated with"
+    COMPANY o|--o{ TASK_PROJECT : "optionally associated with"
+    IDEA o|--o{ TASK_PROJECT : "optionally associated with"
+    TASK_PROJECT o|--o{ TASK : "optionally contains"
     TASK ||--o{ TIME_ENTRY : "has"
 
     COMPANY {
@@ -18,6 +21,16 @@ erDiagram
         INTEGER updated_at
     }
 
+    TASK_PROJECT {
+        TEXT id PK
+        TEXT name
+        TEXT company_id FK "nullable"
+        TEXT methodology
+        INTEGER created_at
+        INTEGER updated_at
+        TEXT idea_id FK "nullable"
+    }
+
     TASK {
         TEXT id PK
         TEXT title
@@ -26,6 +39,7 @@ erDiagram
         TEXT priority
         TEXT category "nullable"
         TEXT company_id FK "nullable"
+        TEXT task_project_id FK "nullable"
         INTEGER due_at "nullable"
         INTEGER created_at
         INTEGER updated_at
@@ -79,4 +93,4 @@ erDiagram
     }
 ```
 
-`company_id` references use `ON DELETE SET NULL`; deleting a task cascades to its `time_entry` rows. Timestamps are Unix epoch milliseconds stored as SQLite `INTEGER` values. Required columns are non-null unless marked `nullable`.
+`company_id`, `idea_id`, and `task_project_id` references use `ON DELETE SET NULL`; deleting a task cascades to its `time_entry` rows. Task projects store their selected management methodology and may be linked independently to a company and an idea. Timestamps are Unix epoch milliseconds stored as SQLite `INTEGER` values. Required columns are non-null unless marked `nullable`.

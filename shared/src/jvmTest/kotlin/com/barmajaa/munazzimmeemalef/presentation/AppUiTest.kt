@@ -17,12 +17,14 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
@@ -39,15 +41,21 @@ import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightJobRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightNotificationRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightSettingsRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
+import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskProjectRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTimeEntryRepository
 import com.barmajaa.munazzimmeemalef.domain.model.AppSetting
 import com.barmajaa.munazzimmeemalef.domain.model.AppSettingKey
+import com.barmajaa.munazzimmeemalef.domain.model.Company
+import com.barmajaa.munazzimmeemalef.domain.model.Idea
 import com.barmajaa.munazzimmeemalef.domain.model.Task
 import com.barmajaa.munazzimmeemalef.domain.model.TaskManagementMethodology
+import com.barmajaa.munazzimmeemalef.domain.model.TaskPriority
+import com.barmajaa.munazzimmeemalef.domain.model.TaskProject
 import com.barmajaa.munazzimmeemalef.domain.model.TaskStatus
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import java.util.Properties
 import kotlinx.coroutines.runBlocking
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.After
 import org.junit.Rule
@@ -90,7 +98,7 @@ class AppUiTest {
         composeRule.onAllNodesWithText("الإعدادات")[0].performClick()
         composeRule.onNodeWithText("العربية").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("المظهر حسب النظام").assertIsSelected()
-        composeRule.onNodeWithContentDescription("كانبان").assertIsDisplayed()
+        assertTrue(composeRule.onAllNodesWithText("كانبان").fetchSemanticsNodes().isEmpty())
     }
 
     @Test
@@ -168,6 +176,173 @@ class AppUiTest {
     }
 
     @Test
+    fun draggingTaskToAnotherBoardColumnUpdatesItsStatus() {
+        val services = createFixture().services
+        seedTask(services, Task(id = "drag-task", title = "Move this task", createdAt = 1, updatedAt = 1))
+        setApplicationContent(services)
+        openTasks()
+
+        val dragHandle = composeRule.onNodeWithContentDescription(
+            "اسحب المهمة لنقلها إلى حالة أخرى",
+            useUnmergedTree = true,
+        )
+        val handleBounds = dragHandle.fetchSemanticsNode().boundsInRoot
+        val targetBounds = composeRule.onNodeWithText("قيد التنفيذ").fetchSemanticsNode().boundsInRoot
+        dragHandle.performTouchInput {
+            down(center)
+            moveTo(center + targetBounds.center - handleBounds.center, delayMillis = 200)
+            up()
+        }
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { services.tasks.getAll().any { it.id == "drag-task" && it.status == TaskStatus.IN_PROGRESS } }
+        }
+    }
+
+    @Test
+    fun taskPriorityBadgeStaysOnOneLineInNarrowBoardCards() {
+        val services = createFixture().services
+        seedTask(
+            services,
+            Task(
+                id = "priority-task",
+                title = "مهمة باختبار الأولوية",
+                priority = TaskPriority.MEDIUM,
+                createdAt = 1,
+                updatedAt = 1,
+            ),
+        )
+        setApplicationContent(services)
+        openTasks()
+
+        val priorityBounds = composeRule.onNodeWithText("متوسطة", useUnmergedTree = true)
+            .fetchSemanticsNode()
+            .boundsInRoot
+        assertTrue(
+            priorityBounds.height <= with(composeRule.density) { 40.dp.toPx() },
+            "Priority badge text height was ${priorityBounds.height}px",
+        )
+    }
+
+    @Test
+    fun taskProjectUsesSelectedCompanyAndMethodologyForItsTasksAndBoard() {
+        val services = createFixture().services
+        runBlocking {
+            services.companies.create(Company("company-1", "Acme", createdAt = 1, updatedAt = 1))
+            services.ideas.create(Idea("idea-1", "فكرة الإطلاق", createdAt = 1, updatedAt = 1))
+        }
+        setApplicationContent(services)
+        openTasks()
+
+        composeRule.onNodeWithText("مشروع مهام جديد").performClick()
+        composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("إطلاق المنتج")
+        composeRule.onNodeWithContentDescription("بلا ارتباط بشركة").performClick()
+        composeRule.onNodeWithText("شركة موجودة").performClick()
+        composeRule.onNodeWithContentDescription("Acme").performClick()
+        composeRule.onAllNodesWithText("Acme")[1].performClick()
+        composeRule.onNodeWithContentDescription("بلا ارتباط بفكرة").performClick()
+        composeRule.onNodeWithText("فكرة موجودة").performClick()
+        composeRule.onAllNodesWithContentDescription("كانبان")[1].performClick()
+        composeRule.onNodeWithText("سكرم").performClick()
+        composeRule.onNodeWithText("إنشاء مشروع المهام").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { services.taskProjects.getAll().any { it.name == "إطلاق المنتج" } }
+        }
+        val taskProject = runBlocking { services.taskProjects.getAll().single() }
+        assertTrue(taskProject.companyId == "company-1")
+        assertTrue(taskProject.ideaId == "idea-1")
+        assertTrue(taskProject.methodology == TaskManagementMethodology.SCRUM)
+        composeRule.onNodeWithText("إطلاق المنتج — فكرة الإطلاق — Acme").assertExists()
+        assertTrue(composeRule.onAllNodesWithText("قائمة الأعمال").fetchSemanticsNodes().isNotEmpty())
+
+        composeRule.onNodeWithText("إضافة مهمة").performClick()
+        composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("تجهيز الإصدار")
+        composeRule.onNodeWithText("حفظ المهمة").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { services.tasks.getAll().any { it.title == "تجهيز الإصدار" } }
+        }
+
+        val task = runBlocking { services.tasks.getAll().single() }
+        assertTrue(task.taskProjectId == taskProject.id)
+        assertTrue(task.companyId == "company-1")
+    }
+
+    @Test
+    fun taskProjectCanCreateACompanyOrRemainUnlinked() {
+        val services = createFixture().services
+        setApplicationContent(services)
+        openTasks()
+
+        composeRule.onNodeWithText("مشروع مهام جديد").performClick()
+        composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("مشروع مع شركة جديدة")
+        composeRule.onNodeWithContentDescription("بلا ارتباط بشركة").performClick()
+        composeRule.onNodeWithText("شركة جديدة").performClick()
+        composeRule.onAllNodes(hasSetTextAction())[2].performTextInput("شركة ناشئة")
+        composeRule.onNodeWithText("إنشاء مشروع المهام").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { services.taskProjects.getAll().any { it.name == "مشروع مع شركة جديدة" } }
+        }
+
+        composeRule.onNodeWithText("مشروع مهام جديد").performClick()
+        composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("مشروع مستقل")
+        composeRule.onNodeWithText("إنشاء مشروع المهام").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { services.taskProjects.getAll().size == 2 }
+        }
+
+        val projects = runBlocking { services.taskProjects.getAll() }
+        val companyProject = projects.single { it.name == "مشروع مع شركة جديدة" }
+        assertTrue(companyProject.companyId != null)
+        assertTrue(runBlocking { services.companies.getAll().single().name == "شركة ناشئة" })
+        assertTrue(projects.single { it.name == "مشروع مستقل" }.companyId == null)
+    }
+
+    @Test
+    fun taskProjectCanBeLinkedToAnIdeaWithoutACompany() {
+        val services = createFixture().services
+        runBlocking {
+            services.ideas.create(Idea("idea-1", "فكرة الإطلاق", createdAt = 1, updatedAt = 1))
+        }
+        setApplicationContent(services)
+        openTasks()
+
+        composeRule.onNodeWithText("مشروع مهام جديد").performClick()
+        composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("مشروع الفكرة")
+        composeRule.onNodeWithContentDescription("بلا ارتباط بفكرة").performClick()
+        composeRule.onNodeWithText("فكرة موجودة").performClick()
+        composeRule.onNodeWithText("إنشاء مشروع المهام").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { services.taskProjects.getAll().any { it.name == "مشروع الفكرة" } }
+        }
+
+        val taskProject = runBlocking { services.taskProjects.getAll().single() }
+        assertEquals("idea-1", taskProject.ideaId)
+        assertEquals(null, taskProject.companyId)
+    }
+
+    @Test
+    fun taskProjectCanCreateAndLinkANewIdea() {
+        val services = createFixture().services
+        setApplicationContent(services)
+        openTasks()
+
+        composeRule.onNodeWithText("مشروع مهام جديد").performClick()
+        composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("مشروع فكرة جديدة")
+        composeRule.onNodeWithContentDescription("بلا ارتباط بفكرة").performClick()
+        composeRule.onNodeWithText("فكرة جديدة").performClick()
+        composeRule.onAllNodes(hasSetTextAction())[2].performTextInput("فكرة جديدة للمشروع")
+        composeRule.onNodeWithText("إنشاء مشروع المهام").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { services.taskProjects.getAll().any { it.name == "مشروع فكرة جديدة" } }
+        }
+        val taskProject = runBlocking { services.taskProjects.getAll().single() }
+        val idea = runBlocking { services.ideas.findById(taskProject.ideaId.orEmpty()) }
+        assertEquals("فكرة جديدة للمشروع", idea?.title)
+    }
+
+    @Test
     fun themePreferenceUpdatesTheApplicationTheme() {
         val services = createFixture().services
         runBlocking {
@@ -185,38 +360,48 @@ class AppUiTest {
     }
 
     @Test
-    fun taskManagementMethodologyCanBeSelectedAndSaved() {
+    fun unlinkedTaskMethodologyCanBeChangedWithoutAnAppSetting() {
         val services = createFixture().services
         setApplicationContent(services)
-        composeRule.onAllNodesWithText("الإعدادات")[0].performClick()
+        openTasks()
 
-        composeRule.onNodeWithText("إدارة المهام").assertIsDisplayed()
+        composeRule.onNodeWithText("منهجية المهام غير المرتبطة").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("كانبان").performClick()
         composeRule.onNodeWithText("مصفوفة أيزنهاور").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            runBlocking {
-                services.settings.findByKey(AppSettingKey.TaskManagementMethodology)?.value ==
-                    TaskManagementMethodology.EISENHOWER_MATRIX.name
-            }
-        }
-        composeRule.onNodeWithContentDescription("مصفوفة أيزنهاور").assertIsDisplayed()
+        composeRule.onNodeWithText("عاجل ومهم").assertIsDisplayed()
+        composeRule.onAllNodesWithText("الإعدادات")[0].performClick()
+        assertTrue(composeRule.onAllNodesWithText("إدارة المهام").fetchSemanticsNodes().isEmpty())
+        assertEquals(null, runBlocking { services.settings.findByKey("task_management_methodology") })
     }
 
     @Test
-    fun taskManagementMethodologyLoadsFromSavedSettings() {
+    fun taskProjectMethodologyChangesOnlyInItsSettings() {
         val services = createFixture().services
         runBlocking {
-            services.settings.save(
-                AppSetting(
-                    AppSettingKey.TaskManagementMethodology,
-                    TaskManagementMethodology.MOSCOW.name,
+            services.taskProjects.create(
+                TaskProject(
+                    id = "project-1",
+                    name = "مشروع خاص",
+                    methodology = TaskManagementMethodology.SCRUM,
+                    createdAt = 1,
                     updatedAt = 1,
                 ),
             )
         }
         setApplicationContent(services)
-        composeRule.onAllNodesWithText("الإعدادات")[0].performClick()
-        composeRule.onNodeWithContentDescription("منهجية MoSCoW").assertIsDisplayed()
+        openTasks()
+
+        composeRule.onNodeWithText("المهام غير المرتبطة بمشروع").performClick()
+        composeRule.onNodeWithText("مشروع خاص").performClick()
+        composeRule.onNodeWithText("إعدادات المشروع").performClick()
+        composeRule.onNodeWithContentDescription("سكرم").performClick()
+        composeRule.onNodeWithText("منهجية MoSCoW").performClick()
+        composeRule.onNodeWithText("حفظ إعدادات المشروع").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking {
+                services.taskProjects.findById("project-1")?.methodology == TaskManagementMethodology.MOSCOW
+            }
+        }
     }
 
     @Test
@@ -259,6 +444,7 @@ class AppUiTest {
             databaseManager = databaseManager,
             services = ApplicationServices(
                 taskRepository = SqlDelightTaskRepository(database),
+                taskProjectRepository = SqlDelightTaskProjectRepository(database),
                 ideaRepository = SqlDelightIdeaRepository(database),
                 jobRepository = SqlDelightJobRepository(database),
                 companyRepository = SqlDelightCompanyRepository(database),

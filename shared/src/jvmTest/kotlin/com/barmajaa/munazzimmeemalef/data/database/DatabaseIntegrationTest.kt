@@ -30,6 +30,7 @@ class DatabaseIntegrationTest {
                     null,
                     "missing-company",
                     null,
+                    null,
                     1,
                     1,
                 )
@@ -44,6 +45,7 @@ class DatabaseIntegrationTest {
                 "HIGH",
                 null,
                 "company-1",
+                null,
                 null,
                 1,
                 1,

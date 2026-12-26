@@ -1,0 +1,5 @@
+ALTER TABLE task_project ADD COLUMN idea_id TEXT REFERENCES idea(id) ON DELETE SET NULL;
+
+CREATE INDEX task_project_idea_id ON task_project(idea_id);
+
+DELETE FROM app_setting WHERE key = 'task_management_methodology';

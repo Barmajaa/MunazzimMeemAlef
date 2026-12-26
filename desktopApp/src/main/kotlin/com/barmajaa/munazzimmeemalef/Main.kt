@@ -26,6 +26,7 @@ import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightJobRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightNotificationRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightSettingsRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskRepository
+import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTaskProjectRepository
 import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTimeEntryRepository
 import com.barmajaa.munazzimmeemalef.presentation.App
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
@@ -43,6 +44,7 @@ fun main() {
         val databaseManager = remember { DatabaseManager() }
         val companyRepository = remember { SqlDelightCompanyRepository(databaseManager.database) }
         val taskRepository = remember { SqlDelightTaskRepository(databaseManager.database) }
+        val taskProjectRepository = remember { SqlDelightTaskProjectRepository(databaseManager.database) }
         val ideaRepository = remember { SqlDelightIdeaRepository(databaseManager.database) }
         val jobRepository = remember { SqlDelightJobRepository(databaseManager.database) }
         val notificationRepository = remember { SqlDelightNotificationRepository(databaseManager.database) }
@@ -52,6 +54,7 @@ fun main() {
         val services = remember {
             ApplicationServices(
                 taskRepository = taskRepository,
+                taskProjectRepository = taskProjectRepository,
                 ideaRepository = ideaRepository,
                 jobRepository = jobRepository,
                 companyRepository = companyRepository,
