@@ -88,9 +88,9 @@ internal fun restoreDatabaseBackupFrom(source: File, databaseFile: File) {
         try {
             connection.autoCommit = false
             connection.createStatement().use { statement ->
-                listOf("time_entry", "task", "job", "idea", "company", "notification", "app_setting")
+                listOf("time_entry", "task", "task_project", "job", "idea", "company", "notification", "app_setting")
                     .forEach { table -> statement.executeUpdate("DELETE FROM main.$table") }
-                listOf("company", "task", "idea", "job", "time_entry", "notification", "app_setting")
+                listOf("company", "idea", "task_project", "task", "job", "time_entry", "notification", "app_setting")
                     .forEach { table ->
                         statement.executeUpdate("INSERT INTO main.$table SELECT * FROM imported.$table")
                     }
@@ -178,7 +178,16 @@ private fun validateBackup(file: File) {
             statement.executeQuery("PRAGMA integrity_check").use { result ->
                 check(result.next() && result.getString(1) == "ok") { "ملف النسخة الاحتياطية غير صالح." }
             }
-            val expectedTables = setOf("company", "task", "idea", "job", "time_entry", "notification", "app_setting")
+            val expectedTables = setOf(
+                "company",
+                "task_project",
+                "task",
+                "idea",
+                "job",
+                "time_entry",
+                "notification",
+                "app_setting",
+            )
             statement.executeQuery(
                 "SELECT name FROM sqlite_master WHERE type = 'table'",
             ).use { result ->

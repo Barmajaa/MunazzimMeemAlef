@@ -40,6 +40,22 @@ class DatabaseBackupTest {
     }
 
     @Test
+    fun restoreReplacesTaskProjectsFromValidatedBackup() = withTemporaryDirectory { directory ->
+        val sourceDatabase = File(directory, "source.db")
+        val targetDatabase = File(directory, "target.db")
+        val backupFile = File(directory, "backup.db")
+        createDatabase(sourceDatabase, "Restored company")
+        createDatabase(targetDatabase, "Existing company")
+        insertTaskProject(sourceDatabase, "restored-project", "Restored project", "company-restored-company")
+        insertTaskProject(targetDatabase, "existing-project", "Existing project", "company-existing-company")
+        createDatabaseBackup(sourceDatabase, backupFile)
+
+        restoreDatabaseBackupFrom(backupFile, targetDatabase)
+
+        assertEquals(listOf("Restored project"), findTaskProjectNames(targetDatabase))
+    }
+
+    @Test
     fun restoreRejectsBackupWithBrokenForeignKeyWithoutChangingDatabase() = withTemporaryDirectory { directory ->
         val targetDatabase = File(directory, "target.db")
         val backupFile = File(directory, "backup.db")
@@ -105,6 +121,30 @@ class DatabaseBackupTest {
             statement.executeQuery("SELECT name FROM company LIMIT 1").use { result ->
                 assertTrue(result.next())
                 result.getString(1)
+            }
+        }
+    }
+
+    private fun insertTaskProject(file: File, id: String, name: String, companyId: String) {
+        DriverManager.getConnection(databaseUrl(file)).use { connection ->
+            connection.prepareStatement(
+                "INSERT INTO task_project(id, name, company_id, methodology, created_at, updated_at) " +
+                    "VALUES (?, ?, ?, 'KANBAN', 1, 1)",
+            ).use { statement ->
+                statement.setString(1, id)
+                statement.setString(2, name)
+                statement.setString(3, companyId)
+                statement.executeUpdate()
+            }
+        }
+    }
+
+    private fun findTaskProjectNames(file: File): List<String> = DriverManager.getConnection(databaseUrl(file)).use { connection ->
+        connection.createStatement().use { statement ->
+            statement.executeQuery("SELECT name FROM task_project ORDER BY name").use { result ->
+                buildList {
+                    while (result.next()) add(result.getString(1))
+                }
             }
         }
     }

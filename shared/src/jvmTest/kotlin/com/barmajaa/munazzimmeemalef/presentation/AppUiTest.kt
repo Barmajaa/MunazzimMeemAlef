@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -273,6 +275,11 @@ class AppUiTest {
         val services = createFixture().services
         setApplicationContent(services)
         openTasks()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            listOf("جارٍ تحميل المهام…", "Loading tasks…").all { label ->
+                composeRule.onAllNodesWithText(label).fetchSemanticsNodes().isEmpty()
+            }
+        }
 
         composeRule.onNodeWithText("مشروع مهام جديد").performClick()
         composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("مشروع دورة الحياة")
@@ -295,7 +302,19 @@ class AppUiTest {
         assertTrue(generatedTasks.all { it.category == "بحث وتصميم تجربة المستخدم" })
 
         val taskToComplete = generatedTasks.first()
-        composeRule.onNodeWithContentDescription("إنجاز المهمة: ${taskToComplete.title}").performClick()
+        composeRule.onRoot().performTouchInput { swipeUp() }
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText(taskToComplete.title).fetchSemanticsNodes().isNotEmpty()
+        }
+        val completeTaskControl = composeRule.onNodeWithContentDescription(
+            "إنجاز المهمة: ${taskToComplete.title}",
+            useUnmergedTree = true,
+        )
+        completeTaskControl.performScrollTo()
+        completeTaskControl.assertExists()
+        completeTaskControl.assertIsDisplayed()
+        completeTaskControl.assertIsEnabled()
+        completeTaskControl.performClick()
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runBlocking { services.tasks.findById(taskToComplete.id)?.status == TaskStatus.DONE }
         }

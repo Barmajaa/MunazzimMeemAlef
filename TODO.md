@@ -25,6 +25,7 @@ This file tracks completed feature work, the requested GitHub documentation setu
 
 - [x] Add an optional, selectable project lifecycle task template with bilingual phases, categorized project tasks, and atomic batch creation.
 - [x] Correct suspend project validation during batch task creation.
+- [x] Keep lifecycle-task completion UI coverage aligned with the app and board scroll containers.
 
 ## Open release work
 

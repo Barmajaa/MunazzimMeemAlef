@@ -174,7 +174,7 @@ fun <T> AppDropdownMenu(
     val language = LocalAppLanguage.current
     val selectedLabel = selectedItem?.let(itemLabel)
     val displayedLabel = when {
-        selectedLabel != null && localizeItemLabel(selectedItem!!) -> localizedAppText(selectedLabel, language)
+        selectedLabel != null && localizeItemLabel(selectedItem) -> localizedAppText(selectedLabel, language)
         selectedLabel != null -> selectedLabel
         else -> localizedAppText(placeholder, language)
     }
