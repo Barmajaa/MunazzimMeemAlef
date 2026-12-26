@@ -62,6 +62,7 @@ import com.barmajaa.munazzimmeemalef.application.service.TaskService
 import com.barmajaa.munazzimmeemalef.application.service.TaskProjectService
 import com.barmajaa.munazzimmeemalef.domain.model.Company
 import com.barmajaa.munazzimmeemalef.domain.model.Idea
+import com.barmajaa.munazzimmeemalef.domain.model.ProjectLifecycleTemplate
 import com.barmajaa.munazzimmeemalef.domain.model.Task
 import com.barmajaa.munazzimmeemalef.domain.model.TaskManagementMethodology
 import com.barmajaa.munazzimmeemalef.domain.model.TaskPriority
@@ -199,20 +200,63 @@ internal fun TasksScreen(
                     createdAt = now,
                     updatedAt = now,
                 )
+                val lifecycleTasks = if (existingTaskProject == null && input.includeLifecyclePlan) {
+                    ProjectLifecycleTemplate.phases
+                        .filter { it.id in input.lifecyclePhaseIds }
+                        .flatMapIndexed { phaseIndex, phase ->
+                            phase.tasks.mapIndexed { taskIndex, taskTemplate ->
+                                Task(
+                                    id = "task-$now-${Random.nextInt()}-$phaseIndex-$taskIndex",
+                                    title = if (isEnglish) taskTemplate.titleEnglish else taskTemplate.titleArabic,
+                                    category = if (isEnglish) phase.titleEnglish else phase.titleArabic,
+                                    companyId = taskProject.companyId,
+                                    taskProjectId = taskProject.id,
+                                    createdAt = now,
+                                    updatedAt = now,
+                                )
+                            }
+                        }
+                } else {
+                    emptyList()
+                }
                 if (existingTaskProject == null) {
                     taskProjectRepository.create(taskProject)
                 } else {
                     taskProjectRepository.update(taskProject)
                 }
+                if (lifecycleTasks.isNotEmpty()) {
+                    try {
+                        repository.createAll(lifecycleTasks)
+                    } catch (exception: Exception) {
+                        exception.rethrowIfCancellation()
+                        taskProjects = taskProjectRepository.getAll()
+                        selectedTaskProjectId = taskProject.id
+                        selectedStatus = null
+                        selectedPriority = null
+                        selectedCategory = null
+                        taskProjectFormVisible = false
+                        taskProjectBeingEdited = null
+                        operationError = "تم إنشاء المشروع، لكن تعذّر إنشاء مهام خطة دورة الحياة. يمكنك إضافتها يدويًا."
+                        return@launch
+                    }
+                }
+                tasks = repository.getAll()
                 taskProjects = taskProjectRepository.getAll()
                 companies = companyRepository.getAll()
                 ideas = ideaRepository.getAll()
                 selectedTaskProjectId = taskProject.id
+                selectedStatus = null
+                selectedPriority = null
+                selectedCategory = null
                 isBoardView = true
                 taskProjectFormVisible = false
                 taskProjectBeingEdited = null
                 operationSuccess = if (existingTaskProject == null) {
-                    "تم إنشاء مشروع المهام."
+                    if (lifecycleTasks.isEmpty()) {
+                        "تم إنشاء مشروع المهام."
+                    } else {
+                        "تم إنشاء مشروع المهام وإضافة مهام خطة دورة الحياة."
+                    }
                 } else {
                     "تم تحديث إعدادات مشروع المهام."
                 }
@@ -706,6 +750,10 @@ private fun TaskProjectFormDialog(
     var methodology by remember(taskProject?.id) {
         mutableStateOf(taskProject?.methodology ?: TaskManagementMethodology.KANBAN)
     }
+    var includeLifecyclePlan by remember(taskProject?.id) { mutableStateOf(false) }
+    var lifecyclePhaseIds by remember(taskProject?.id) {
+        mutableStateOf(ProjectLifecycleTemplate.recommendedPhaseIds)
+    }
     var validationError by remember { mutableStateOf<String?>(null) }
     val companyAssociationOptions = buildList {
         add(TaskProjectAssociationOption.Unlinked)
@@ -816,6 +864,16 @@ private fun TaskProjectFormDialog(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (!isEditing) {
+                    ProjectLifecycleTemplateSelector(
+                        isEnglish = isEnglish,
+                        enabled = !saving,
+                        included = includeLifecyclePlan,
+                        selectedPhaseIds = lifecyclePhaseIds,
+                        onIncludedChange = { includeLifecyclePlan = it },
+                        onSelectedPhaseIdsChange = { lifecyclePhaseIds = it },
+                    )
+                }
             }
         },
         confirmButton = {
@@ -850,6 +908,8 @@ private fun TaskProjectFormDialog(
                                 ideaId = ideaId,
                                 newIdeaTitle = newIdeaTitle,
                                 methodology = methodology,
+                                includeLifecyclePlan = includeLifecyclePlan,
+                                lifecyclePhaseIds = lifecyclePhaseIds,
                             ),
                         )
                     }
@@ -868,6 +928,100 @@ private fun TaskProjectFormDialog(
             TextButton(enabled = !saving, onClick = onDismiss) { Text("إلغاء") }
         },
     )
+}
+
+@Composable
+private fun ProjectLifecycleTemplateSelector(
+    isEnglish: Boolean,
+    enabled: Boolean,
+    included: Boolean,
+    selectedPhaseIds: Set<String>,
+    onIncludedChange: (Boolean) -> Unit,
+    onSelectedPhaseIdsChange: (Set<String>) -> Unit,
+) {
+    val selectedTaskCount = ProjectLifecycleTemplate.phases
+        .filter { it.id in selectedPhaseIds }
+        .sumOf { it.tasks.size }
+
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(
+                checked = included,
+                onCheckedChange = onIncludedChange,
+                enabled = enabled,
+                modifier = Modifier.semantics {
+                    contentDescription = if (isEnglish) "Add project lifecycle template" else "إضافة قالب دورة حياة المشروع"
+                },
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+                Text(
+                    text = if (isEnglish) "Create lifecycle tasks" else "إنشاء مهام دورة حياة المشروع",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Text(
+                    text = if (isEnglish) {
+                        "Optional: choose only the phases that fit this project."
+                    } else {
+                        "اختياري: اختر المراحل المناسبة لهذا المشروع فقط؛ لا يلزم تطبيق القائمة كاملة."
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (included) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppSpacing.xs)) {
+                TextButton(
+                    enabled = enabled,
+                    onClick = { onSelectedPhaseIdsChange(ProjectLifecycleTemplate.recommendedPhaseIds) },
+                ) {
+                    Text(if (isEnglish) "Recommended" else "المراحل الأساسية")
+                }
+                TextButton(
+                    enabled = enabled,
+                    onClick = { onSelectedPhaseIdsChange(ProjectLifecycleTemplate.phases.map { it.id }.toSet()) },
+                ) {
+                    Text(if (isEnglish) "Select all" else "تحديد الكل")
+                }
+                TextButton(enabled = enabled, onClick = { onSelectedPhaseIdsChange(emptySet()) }) {
+                    Text(if (isEnglish) "Clear" else "مسح التحديد")
+                }
+            }
+            Text(
+                text = if (isEnglish) {
+                    "$selectedTaskCount tasks will be added."
+                } else {
+                    "سيتم إنشاء $selectedTaskCount مهمة من المراحل المحددة."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ProjectLifecycleTemplate.phases.forEach { phase ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(
+                        checked = phase.id in selectedPhaseIds,
+                        onCheckedChange = { checked ->
+                            onSelectedPhaseIdsChange(
+                                if (checked) selectedPhaseIds + phase.id else selectedPhaseIds - phase.id,
+                            )
+                        },
+                        enabled = enabled,
+                        modifier = Modifier.semantics {
+                            contentDescription = if (isEnglish) {
+                                "Select phase: ${phase.titleEnglish}"
+                            } else {
+                                "اختيار المرحلة: ${phase.titleArabic}"
+                            }
+                        },
+                    )
+                    Text(
+                        text = if (isEnglish) phase.titleEnglish else phase.titleArabic,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -1497,6 +1651,8 @@ private data class TaskProjectEditorInput(
     val ideaId: String?,
     val newIdeaTitle: String,
     val methodology: TaskManagementMethodology,
+    val includeLifecyclePlan: Boolean,
+    val lifecyclePhaseIds: Set<String>,
 )
 
 private data class TaskProjectSelection(

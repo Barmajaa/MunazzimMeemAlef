@@ -46,6 +46,18 @@ existing and new profiles, and changing it does not modify existing tasks.
 
 The selected methodology is a planning preference; task records remain available when users change their selection.
 
+### 2.4 Optional Project Lifecycle Template
+
+When creating a task project, users may opt into a bilingual project lifecycle template. It groups generated tasks into
+phases based on the software project lifecycle, from discovery and requirements through implementation, release,
+operations, and handover. The template includes recommended core phases and allows users to select, clear, or include all
+phases before creating the project.
+
+The template is a starting point, not a mandatory checklist. Generated tasks belong to the new project, use their phase
+as the task category, and begin in `To Do`; the existing task board and completion control are used to track them. Leaving
+the option disabled creates an empty project as before. No database migration is needed because project association,
+task categories, and task statuses already represent this workflow.
+
 ## 3. Kanban Board
 
 The project uses the following workflow:

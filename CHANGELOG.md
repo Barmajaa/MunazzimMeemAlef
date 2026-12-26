@@ -13,6 +13,7 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 
 ### Added
 
+- Add an optional bilingual project lifecycle template that creates categorized tasks for selected project phases.
 - Add GitHub contribution, conduct, security, support, funding, license, architecture, deprecation, and FAQ documentation, plus issue and pull request templates.
 - Add a persistent task-planning methodology preference with Kanban, Scrum, Timeboxing, GTD, MoSCoW, and Eisenhower Matrix options.
 - Add the application's MIT license.

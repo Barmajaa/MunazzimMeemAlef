@@ -269,6 +269,39 @@ class AppUiTest {
     }
 
     @Test
+    fun taskProjectCanCreateOnlySelectedLifecycleStagesAndCompleteGeneratedTasks() {
+        val services = createFixture().services
+        setApplicationContent(services)
+        openTasks()
+
+        composeRule.onNodeWithText("مشروع مهام جديد").performClick()
+        composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("مشروع دورة الحياة")
+        composeRule.onNodeWithContentDescription("إضافة قالب دورة حياة المشروع")
+            .performScrollTo()
+            .performClick()
+        composeRule.onNodeWithText("مسح التحديد").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("اختيار المرحلة: بحث وتصميم تجربة المستخدم")
+            .performScrollTo()
+            .performClick()
+        composeRule.onNodeWithText("إنشاء مشروع المهام").performClick()
+
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { services.tasks.getAll().size == 4 }
+        }
+        val project = runBlocking { services.taskProjects.getAll().single() }
+        val generatedTasks = runBlocking { services.tasks.getAll() }
+        assertTrue(generatedTasks.all { it.taskProjectId == project.id })
+        assertTrue(generatedTasks.all { it.status == TaskStatus.TODO })
+        assertTrue(generatedTasks.all { it.category == "بحث وتصميم تجربة المستخدم" })
+
+        val taskToComplete = generatedTasks.first()
+        composeRule.onNodeWithContentDescription("إنجاز المهمة: ${taskToComplete.title}").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { services.tasks.findById(taskToComplete.id)?.status == TaskStatus.DONE }
+        }
+    }
+
+    @Test
     fun taskProjectCanCreateACompanyOrRemainUnlinked() {
         val services = createFixture().services
         setApplicationContent(services)
@@ -283,6 +316,7 @@ class AppUiTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             runBlocking { services.taskProjects.getAll().any { it.name == "مشروع مع شركة جديدة" } }
         }
+        assertTrue(runBlocking { services.tasks.getAll().isEmpty() })
 
         composeRule.onNodeWithText("مشروع مهام جديد").performClick()
         composeRule.onAllNodes(hasSetTextAction())[1].performTextInput("مشروع مستقل")

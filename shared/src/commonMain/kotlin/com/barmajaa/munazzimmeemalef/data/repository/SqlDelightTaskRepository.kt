@@ -49,19 +49,15 @@ class SqlDelightTaskRepository(
 
     override suspend fun save(task: Task) {
         withContext(Dispatchers.IO) {
-            database.appDatabaseQueries.upsertTask(
-                task.id,
-                task.title,
-                task.description,
-                task.status.name,
-                task.priority.name,
-                task.category,
-                task.companyId,
-                task.taskProjectId,
-                task.dueAt,
-                task.createdAt,
-                task.updatedAt,
-            )
+            upsert(task)
+        }
+    }
+
+    override suspend fun saveAll(tasks: List<Task>) {
+        withContext(Dispatchers.IO) {
+            database.transaction {
+                tasks.forEach(::upsert)
+            }
         }
     }
 
@@ -69,5 +65,21 @@ class SqlDelightTaskRepository(
         withContext(Dispatchers.IO) {
             database.appDatabaseQueries.deleteTask(id)
         }
+    }
+
+    private fun upsert(task: Task) {
+        database.appDatabaseQueries.upsertTask(
+            task.id,
+            task.title,
+            task.description,
+            task.status.name,
+            task.priority.name,
+            task.category,
+            task.companyId,
+            task.taskProjectId,
+            task.dueAt,
+            task.createdAt,
+            task.updatedAt,
+        )
     }
 }

@@ -7,6 +7,7 @@ import com.barmajaa.munazzimmeemalef.domain.repository.CompanyRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskRepository
 import com.barmajaa.munazzimmeemalef.domain.repository.TaskProjectRepository
 import com.barmajaa.munazzimmeemalef.domain.usecase.CreateTaskUseCase
+import com.barmajaa.munazzimmeemalef.domain.usecase.CreateTasksUseCase
 import com.barmajaa.munazzimmeemalef.domain.usecase.DeleteTaskUseCase
 import com.barmajaa.munazzimmeemalef.domain.usecase.UpdateTaskUseCase
 
@@ -17,6 +18,7 @@ class TaskService(
     private val errors: ApplicationErrorHandler,
 ) {
     private val createTask = CreateTaskUseCase(repository, companyRepository)
+    private val createTasks = CreateTasksUseCase(repository, companyRepository)
     private val updateTask = UpdateTaskUseCase(repository, companyRepository)
     private val deleteTask = DeleteTaskUseCase(repository)
 
@@ -27,6 +29,13 @@ class TaskService(
     suspend fun create(task: Task): Task = errors.execute("TaskService.create") {
         ensureTaskProjectExists(task)
         createTask(task)
+    }
+
+    suspend fun createAll(tasks: List<Task>): List<Task> = errors.execute("TaskService.createAll") {
+        for (task in tasks) {
+            ensureTaskProjectExists(task)
+        }
+        createTasks(tasks)
     }
 
     suspend fun update(task: Task): Task = errors.execute("TaskService.update") {

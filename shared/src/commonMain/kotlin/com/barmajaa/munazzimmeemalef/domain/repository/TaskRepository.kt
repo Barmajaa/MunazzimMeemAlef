@@ -9,5 +9,9 @@ interface TaskRepository {
 
     suspend fun save(task: Task)
 
+    suspend fun saveAll(tasks: List<Task>) {
+        tasks.forEach { save(it) }
+    }
+
     suspend fun delete(id: String)
 }

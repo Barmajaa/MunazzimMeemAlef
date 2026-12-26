@@ -1,6 +1,6 @@
 # Project TODO
 
-This file tracks the requested GitHub documentation setup and known release work. A checked documentation item means the corresponding file/template is present in this repository; it does not mean every project or release task is complete.
+This file tracks completed feature work, the requested GitHub documentation setup, and known release work. A checked item means that specific work is complete; it does not mean every project or release task is complete.
 
 ## GitHub documentation requested
 
@@ -20,6 +20,11 @@ This file tracks the requested GitHub documentation setup and known release work
 - [x] `ARCHITECTURE.md` — current architecture overview.
 - [x] `DEPRECATION.md` — deprecation status and process.
 - [x] `FAQ.md` — answers to common project questions.
+
+## Completed application work
+
+- [x] Add an optional, selectable project lifecycle task template with bilingual phases, categorized project tasks, and atomic batch creation.
+- [x] Correct suspend project validation during batch task creation.
 
 ## Open release work
 

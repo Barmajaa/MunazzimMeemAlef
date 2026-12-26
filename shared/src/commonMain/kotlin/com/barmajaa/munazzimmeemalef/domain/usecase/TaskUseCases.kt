@@ -23,6 +23,30 @@ class CreateTaskUseCase(
     }
 }
 
+class CreateTasksUseCase(
+    private val taskRepository: TaskRepository,
+    private val companyRepository: CompanyRepository,
+) {
+    suspend operator fun invoke(tasks: List<Task>): List<Task> {
+        if (tasks.isEmpty()) return emptyList()
+        if (tasks.map(Task::id).distinct().size != tasks.size) {
+            throw DomainException.BusinessRuleViolation("Task IDs in a batch must be unique.")
+        }
+        tasks.forEach { task ->
+            if (taskRepository.findById(task.id) != null) {
+                throw DomainException.EntityAlreadyExists("Task", task.id)
+            }
+            task.companyId?.let { companyId ->
+                if (companyRepository.findById(companyId) == null) {
+                    throw DomainException.EntityNotFound("Company", companyId)
+                }
+            }
+        }
+        taskRepository.saveAll(tasks)
+        return tasks
+    }
+}
+
 class UpdateTaskUseCase(
     private val taskRepository: TaskRepository,
     private val companyRepository: CompanyRepository,

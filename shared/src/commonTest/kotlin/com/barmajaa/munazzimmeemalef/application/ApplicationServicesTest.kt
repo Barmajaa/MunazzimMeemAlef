@@ -122,6 +122,33 @@ class ApplicationServicesTest {
     }
 
     @Test
+    fun taskBatchesValidateAllItemsBeforeSaving() = runBlocking {
+        val taskRepository = MemoryTaskRepository()
+        val services = ApplicationServices(
+            taskRepository = taskRepository,
+            taskProjectRepository = MemoryTaskProjectRepository(),
+            ideaRepository = MemoryIdeaRepository(),
+            jobRepository = MemoryJobRepository(),
+            companyRepository = MemoryCompanyRepository(),
+            timeEntryRepository = MemoryTimeEntryRepository(),
+            notificationRepository = MemoryNotificationRepository(),
+            settingsRepository = MemorySettingsRepository(),
+            applicationDataRepository = MemoryApplicationDataRepository(),
+            logger = RecordingLogger(),
+        )
+        val firstTask = Task("task-1", "Task 1", createdAt = 1, updatedAt = 1)
+        val secondTask = Task("task-2", "Task 2", createdAt = 1, updatedAt = 1)
+
+        assertEquals(listOf(firstTask, secondTask), services.tasks.createAll(listOf(firstTask, secondTask)))
+        assertEquals(listOf(firstTask, secondTask), services.tasks.getAll())
+
+        assertIs<DomainException.EntityNotFound>(captureException {
+            services.tasks.createAll(listOf(Task("task-3", "Task 3", companyId = "missing", createdAt = 1, updatedAt = 1)))
+        })
+        assertEquals(listOf(firstTask, secondTask), services.tasks.getAll())
+    }
+
+    @Test
     fun errorHandlerLogsAndWrapsUnexpectedFailuresButPreservesDomainErrorsAndCancellation() = runBlocking {
         val logger = RecordingLogger()
         val errorHandler = ApplicationErrorHandler(logger)
