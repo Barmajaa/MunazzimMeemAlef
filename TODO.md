@@ -1,0 +1,35 @@
+# Project TODO
+
+This file tracks the requested GitHub documentation setup and known release work. A checked documentation item means the corresponding file/template is present in this repository; it does not mean every project or release task is complete.
+
+## GitHub documentation requested
+
+- [x] `README.md` — project overview, build/run guidance, and documentation index.
+- [x] `CONTRIBUTING.md` — development and pull request guidance.
+- [x] `CODE_OF_CONDUCT.md` — participation expectations and reporting route.
+- [x] `LICENSE.md` — summary of application and third-party asset licensing.
+- [x] `CHANGELOG.md` — project change history, including this documentation addition.
+- [x] `SECURITY.md` — private vulnerability reporting and data handling.
+- [x] `SUPPORT.md` — support and issue routing.
+- [x] `FUNDING.md` — current funding status.
+- [x] `.github/ISSUE_TEMPLATE/bug_report.md` — bug report form.
+- [x] `.github/ISSUE_TEMPLATE/feature_request.md` — feature proposal form.
+- [x] `.github/ISSUE_TEMPLATE/custom.md` — general question and feedback form.
+- [x] `PULL_REQUEST_TEMPLATE.md` — pull request checklist.
+- [x] `TODO.md` — completion checklist and open work.
+- [x] `ARCHITECTURE.md` — current architecture overview.
+- [x] `DEPRECATION.md` — deprecation status and process.
+- [x] `FAQ.md` — answers to common project questions.
+
+## Open release work
+
+These items remain open and are tracked in the [roadmap](ROADMAP.md) and [1.0.0 draft release notes](releases/v1.0.0/RELEASE_NOTES.md):
+
+- [ ] Complete repository-administrator review of the applicable Thmanyah font license and current/historical font copies; record compliance approval before distribution.
+- [ ] Define supported operating-system versions and architectures; verify install, launch, upgrade, and uninstall on each supported target.
+- [ ] Set a valid Debian package maintainer contact and complete Linux interactive runtime verification.
+- [ ] Publish release artifacts and notes, and create a Git tag only after all release gates pass.
+
+## Future candidates
+
+Not committed delivery dates: cloud synchronization and multi-device support, advanced reports and integrations, structured import/export beyond database backup, and additional languages or platform targets. See [ROADMAP.md](ROADMAP.md).

@@ -67,6 +67,10 @@ The application uses a local SQLite database; there is no cloud account or synch
 
 ## Documentation
 
+- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Support](SUPPORT.md)
+- [License details](LICENSE.md) · [Funding](FUNDING.md) · [FAQ](FAQ.md)
+- [Architecture overview](ARCHITECTURE.md) · [Deprecation policy](DEPRECATION.md) · [Project TODO](TODO.md)
+- [Pull request template](PULL_REQUEST_TEMPLATE.md) · [Issue templates](.github/ISSUE_TEMPLATE/)
 - [Project structure](PROJECT_STRUCTURE.md)
 - [Project plan](docs/PROJECT_PLAN.md)
 - [Roadmap](ROADMAP.md)
@@ -80,4 +84,4 @@ The application uses a local SQLite database; there is no cloud account or synch
 
 ## License
 
-The application is licensed under the [MIT License](LICENSE). The UI uses only the Thmanyah Sans, Serif Display, and Serif Text families in Light, Regular, Medium, Bold, and Black weights. Ticket `539417` permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); the applicable license version and repository-administrator review remain unresolved. Internal approval is required before distribution and must not imply Thmanyah's endorsement or affiliation. The [font license record](resources/fonts/Thmanyah-Font-Family/NOTICE.md) records the official URL and review date.
+The application is licensed under the [MIT License](LICENSE); see [license details](LICENSE.md). The UI uses only the Thmanyah Sans, Serif Display, and Serif Text families in Light, Regular, Medium, Bold, and Black weights. Ticket `539417` permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); the applicable license version and repository-administrator review remain unresolved. Internal approval is required before distribution and must not imply Thmanyah's endorsement or affiliation. The [font license record](resources/fonts/Thmanyah-Font-Family/NOTICE.md) records the official URL and review date.
