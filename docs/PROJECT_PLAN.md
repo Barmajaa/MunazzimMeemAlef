@@ -104,7 +104,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Task Filters
 - [x] Task Sorting
 - [x] Methodology Management
-    - [x] Set Methodology for Task Management
+    - [x] Select a methodology for each task project
         - [x] Kanban
         - [x] Scrum
         - [x] Timeboxing
@@ -161,7 +161,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Configure Material 3
 - [x] Configure Windows Desktop Target
 - [x] Configure Linux Desktop Target
-- [x] Configure Gradle
+- [x] Configure Gradle — upgrade the wrapper to 9.9.4.
 - [x] Organize Source Code Packages
 - [x] Configure Application Entry Points
 - [x] Configure Application Name and Metadata
@@ -255,6 +255,12 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Implement Task Status Selection
 - [x] Implement Task Due Date Selection
 - [x] Implement Task Categories
+- [x] Implement task projects with persisted methodologies, task/project associations to companies and ideas, and
+  project-reference validation.
+- [x] Implement project-specific Kanban, Scrum, Timeboxing, GTD, MoSCoW, and Eisenhower boards, including drag-and-drop
+  task organization.
+- [x] Add an optional bilingual project lifecycle template with selectable phases and transactional batch task
+  creation.
 
 ### Idea Management
 
@@ -347,6 +353,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ### Domain Models
 
 - [x] Create Task Model
+- [x] Create Task Project Model
 - [x] Create Idea Model
 - [x] Create Job Model
 - [x] Create Company Model
@@ -361,6 +368,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Implement Database Initialization
 - [x] Implement Database Connection Management
 - [x] Implement Task Data Access
+- [x] Implement Task Project Data Access
 - [x] Implement Idea Data Access
 - [x] Implement Job Data Access
 - [x] Implement Company Data Access
@@ -370,11 +378,12 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Implement Database Transactions
 - [x] Implement Database Migrations
 - [x] Implement Data Backup
-- [x] Implement Data Restoration
+- [x] Implement Data Restoration, including validation and restoration of task project records.
 
 ### Repositories
 
 - [x] Create Task Repository
+- [x] Create Task Project Repository
 - [x] Create Idea Repository
 - [x] Create Job Repository
 - [x] Create Company Repository
@@ -410,6 +419,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ### Application Services
 
 - [x] Implement Task Service
+- [x] Implement Task Project Service
 - [x] Implement Idea Service
 - [x] Implement Job Service
 - [x] Implement Company Service
@@ -426,6 +436,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ## Unit Testing
 
 - [x] Test Domain Models
+- [x] Test Task Project Boards and Lifecycle Template Task Creation
 - [x] Test Input Validation
 - [x] Test Business Logic
 - [x] Test Use Cases
@@ -441,7 +452,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Test Repository Integration
 - [x] Test Data Persistence
 - [x] Test Database Migrations
-- [x] Test Data Backup and Restoration
+- [x] Test Data Backup and Restoration, including task project records
 
 ## UI Testing
 
@@ -516,6 +527,13 @@ Tasks should be tracked using the Kanban board and completed according to their 
   `resources/fonts/Thmanyah-Font-Family/NOTICE.md`; no separate license attachment is required, and internal compliance
   review remains outstanding.
 - [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
+
+## Project and Contributor Documentation
+
+- [x] Add contribution, development setup, and pull request guidance.
+- [x] Add Code of Conduct, security, support, funding, and licensing guidance.
+- [x] Add issue templates for bug reports, feature requests, and general feedback.
+- [x] Document architecture, deprecation, FAQs, and project work status; link project guidance from the README.
 
 ## Build and Packaging
 
