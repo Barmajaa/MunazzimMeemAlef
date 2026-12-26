@@ -94,14 +94,6 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Idea Details Screen
 - [x] Add Idea Screen
 - [x] Edit Idea Screen
-- [ ] Methodology Management
-    - [ ] Set Methodology for Task Management
-        - Kanban
-        - Scrum
-        - Timeboxing
-        - GTD
-        - MoSCoW
-        - Eisenhower Matrix
 
 ### Task Management
 
@@ -111,6 +103,14 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Edit Task Screen
 - [x] Task Filters
 - [x] Task Sorting
+- [x] Methodology Management
+    - [x] Set Methodology for Task Management
+        - [x] Kanban
+        - [x] Scrum
+        - [x] Timeboxing
+        - [x] GTD
+        - [x] MoSCoW
+        - [x] Eisenhower Matrix
 
 ### Job Management
 

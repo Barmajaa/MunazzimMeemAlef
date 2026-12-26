@@ -890,7 +890,7 @@ private fun TimeEntryDialog(
                     value = startInput,
                     onValueChange = { startInput = it; validationError = null },
                     label = "وقت البداية",
-                    placeholder = "2026-12-25 09:00",
+                    placeholder = "1448-07-15 09:00",
                     errorMessage = startError,
                     enabled = !saving,
                 )

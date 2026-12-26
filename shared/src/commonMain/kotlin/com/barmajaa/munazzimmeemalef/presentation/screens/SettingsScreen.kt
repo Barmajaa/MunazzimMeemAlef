@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import com.barmajaa.munazzimmeemalef.application.service.SettingsService
 import com.barmajaa.munazzimmeemalef.domain.model.AppSettingKey
 import com.barmajaa.munazzimmeemalef.domain.model.ApplicationDataSummary
+import com.barmajaa.munazzimmeemalef.domain.model.TaskManagementMethodology
 import com.barmajaa.munazzimmeemalef.platform.exportDatabaseBackup
 import com.barmajaa.munazzimmeemalef.platform.restoreDatabaseBackup
 import com.barmajaa.munazzimmeemalef.presentation.components.AppButton
@@ -63,6 +64,9 @@ internal fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val isEnglish = language == AppLanguage.English
     val selectedDefaultRoute = AppRoute.fromPath(settings[AppSettingKey.DefaultRoute].orEmpty())
+    val selectedTaskManagementMethodology = TaskManagementMethodology.fromValue(
+        settings[AppSettingKey.TaskManagementMethodology],
+    )
     val defaultRoutes = AppRoute.entries.filter { it != AppRoute.Settings }
 
     suspend fun refreshDataSummary() {
@@ -153,6 +157,37 @@ internal fun SettingsScreen(
                 selectedItem = selectedDefaultRoute,
                 itemLabel = { it.displayTitle(isEnglish) },
                 onItemSelected = { onSettingChanged(AppSettingKey.DefaultRoute, it.path) },
+            )
+        }
+    }
+
+    SettingsSection(
+        title = if (isEnglish) "Task management" else "إدارة المهام",
+        description = if (isEnglish) {
+            "Choose the approach used to organize and prioritize your tasks."
+        } else {
+            "اختر المنهجية التي تساعدك على تنظيم المهام وترتيب أولوياتها."
+        },
+    ) {
+        SettingsPreference(
+            title = if (isEnglish) "Methodology" else "المنهجية",
+            description = if (isEnglish) {
+                "Your choice is saved on this device and can be changed at any time."
+            } else {
+                "يُحفظ اختيارك على هذا الجهاز ويمكن تغييره في أي وقت."
+            },
+        ) {
+            AppDropdownMenu(
+                items = TaskManagementMethodology.entries,
+                selectedItem = selectedTaskManagementMethodology,
+                itemLabel = { it.displayName(isEnglish) },
+                onItemSelected = { onSettingChanged(AppSettingKey.TaskManagementMethodology, it.name) },
+                localizeItemLabel = { false },
+            )
+            Text(
+                text = selectedTaskManagementMethodology.description(isEnglish),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -344,5 +379,52 @@ private fun SettingsPreference(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         content()
+    }
+}
+
+private fun TaskManagementMethodology.displayName(isEnglish: Boolean): String = when (this) {
+    TaskManagementMethodology.KANBAN -> if (isEnglish) "Kanban" else "كانبان"
+    TaskManagementMethodology.SCRUM -> if (isEnglish) "Scrum" else "سكرم"
+    TaskManagementMethodology.TIMEBOXING -> if (isEnglish) "Timeboxing" else "التحديد الزمني"
+    TaskManagementMethodology.GTD -> if (isEnglish) "GTD" else "إنجاز الأمور (GTD)"
+    TaskManagementMethodology.MOSCOW -> if (isEnglish) "MoSCoW" else "منهجية MoSCoW"
+    TaskManagementMethodology.EISENHOWER_MATRIX -> if (isEnglish) "Eisenhower Matrix" else "مصفوفة أيزنهاور"
+}
+
+private fun TaskManagementMethodology.description(isEnglish: Boolean): String = when (this) {
+    TaskManagementMethodology.KANBAN -> if (isEnglish) {
+        "Visualize tasks by workflow stage and keep work in progress manageable."
+    } else {
+        "اعرض المهام حسب مراحل سير العمل وحافظ على عدد المهام قيد التنفيذ."
+    }
+
+    TaskManagementMethodology.SCRUM -> if (isEnglish) {
+        "Organize work into focused sprints with clear goals and regular reviews."
+    } else {
+        "نظّم العمل في دورات قصيرة بأهداف واضحة ومراجعات دورية."
+    }
+
+    TaskManagementMethodology.TIMEBOXING -> if (isEnglish) {
+        "Reserve fixed time blocks for tasks to create a focused daily schedule."
+    } else {
+        "خصّص فترات زمنية محددة للمهام لبناء جدول يومي مركّز."
+    }
+
+    TaskManagementMethodology.GTD -> if (isEnglish) {
+        "Capture commitments, clarify the next action, and review them regularly."
+    } else {
+        "اجمع الالتزامات وحدد الخطوة التالية وراجعها بانتظام."
+    }
+
+    TaskManagementMethodology.MOSCOW -> if (isEnglish) {
+        "Prioritize work as Must have, Should have, Could have, or Won’t have."
+    } else {
+        "رتّب العمل إلى ضروري، ومهم، واختياري، وغير مطلوب حاليًا."
+    }
+
+    TaskManagementMethodology.EISENHOWER_MATRIX -> if (isEnglish) {
+        "Prioritize tasks by urgency and importance to decide what to do, schedule, delegate, or drop."
+    } else {
+        "رتّب المهام حسب الأهمية والاستعجال لتحديد ما تنفذه أو تجدوله أو تفوضه أو تستبعده."
     }
 }

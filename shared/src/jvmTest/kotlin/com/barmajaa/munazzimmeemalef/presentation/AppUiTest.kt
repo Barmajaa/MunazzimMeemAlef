@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.withKeyDown
@@ -42,6 +43,7 @@ import com.barmajaa.munazzimmeemalef.data.repository.SqlDelightTimeEntryReposito
 import com.barmajaa.munazzimmeemalef.domain.model.AppSetting
 import com.barmajaa.munazzimmeemalef.domain.model.AppSettingKey
 import com.barmajaa.munazzimmeemalef.domain.model.Task
+import com.barmajaa.munazzimmeemalef.domain.model.TaskManagementMethodology
 import com.barmajaa.munazzimmeemalef.domain.model.TaskStatus
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import java.util.Properties
@@ -88,6 +90,7 @@ class AppUiTest {
         composeRule.onAllNodesWithText("الإعدادات")[0].performClick()
         composeRule.onNodeWithText("العربية").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("المظهر حسب النظام").assertIsSelected()
+        composeRule.onNodeWithContentDescription("كانبان").assertIsDisplayed()
     }
 
     @Test
@@ -173,9 +176,47 @@ class AppUiTest {
         setApplicationContent(services)
 
         composeRule.onAllNodesWithText("الإعدادات")[0].performClick()
-        composeRule.onNodeWithContentDescription("المظهر داكن").assertIsNotSelected().performClick()
-        composeRule.onNodeWithContentDescription("المظهر داكن").assertIsSelected()
+        composeRule.onNodeWithContentDescription("المظهر داكن")
+            .performScrollTo()
+            .assertIsNotSelected()
+            .performClick()
+        composeRule.onNodeWithContentDescription("المظهر داكن").performScrollTo().assertIsSelected()
         composeRule.onNodeWithContentDescription("التبديل إلى المظهر الفاتح").assertIsDisplayed()
+    }
+
+    @Test
+    fun taskManagementMethodologyCanBeSelectedAndSaved() {
+        val services = createFixture().services
+        setApplicationContent(services)
+        composeRule.onAllNodesWithText("الإعدادات")[0].performClick()
+
+        composeRule.onNodeWithText("إدارة المهام").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("كانبان").performClick()
+        composeRule.onNodeWithText("مصفوفة أيزنهاور").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            runBlocking {
+                services.settings.findByKey(AppSettingKey.TaskManagementMethodology)?.value ==
+                    TaskManagementMethodology.EISENHOWER_MATRIX.name
+            }
+        }
+        composeRule.onNodeWithContentDescription("مصفوفة أيزنهاور").assertIsDisplayed()
+    }
+
+    @Test
+    fun taskManagementMethodologyLoadsFromSavedSettings() {
+        val services = createFixture().services
+        runBlocking {
+            services.settings.save(
+                AppSetting(
+                    AppSettingKey.TaskManagementMethodology,
+                    TaskManagementMethodology.MOSCOW.name,
+                    updatedAt = 1,
+                ),
+            )
+        }
+        setApplicationContent(services)
+        composeRule.onAllNodesWithText("الإعدادات")[0].performClick()
+        composeRule.onNodeWithContentDescription("منهجية MoSCoW").assertIsDisplayed()
     }
 
     @Test

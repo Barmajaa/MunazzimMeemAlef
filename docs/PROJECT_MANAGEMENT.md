@@ -29,6 +29,23 @@ Since the project is currently developed individually, Kanban is a more practica
 
 The methodology can be reconsidered if the development team grows.
 
+### 2.3 In-App Task Planning Preference
+
+The project's development workflow remains Kanban. Separately, users can choose a preferred task-planning methodology in
+the application's **Settings > Task management** section. The preference is stored locally, defaults to Kanban for
+existing and new profiles, and changing it does not modify existing tasks.
+
+| Methodology | Planning focus |
+|-------------|----------------|
+| `Kanban` | Visualize work by workflow stage and manage work in progress. |
+| `Scrum` | Plan focused iterations around goals and regular reviews. |
+| `Timeboxing` | Reserve fixed time blocks for focused work. |
+| `GTD` | Capture commitments, identify next actions, and review them regularly. |
+| `MoSCoW` | Prioritize items as Must, Should, Could, or Won't have. |
+| `Eisenhower Matrix` | Prioritize by urgency and importance to decide what to do, schedule, delegate, or drop. |
+
+The selected methodology is a planning preference; task records remain available when users change their selection.
+
 ## 3. Kanban Board
 
 The project uses the following workflow:
@@ -124,7 +141,7 @@ WIP limits can be adjusted according to actual development needs.
 
 ## 6. Task Tracking
 
-All project tasks should be tracked using a centralized Kanban board.
+Development tasks for this project should be tracked using a centralized Kanban board.
 
 The selected tool should support:
 

@@ -10,7 +10,7 @@ Munazzim Meem Alef is a Kotlin desktop application built with Compose Multiplatf
 
 ## Features
 
-- Organize tasks by status, priority, category, due date, and optional company; search, filter, and sort task lists.
+- Organize tasks by status, priority, category, due date, and optional company; search, filter, and sort task lists, and choose a planning methodology: Kanban, Scrum, Timeboxing, GTD, MoSCoW, or the Eisenhower Matrix.
 - Capture and organize ideas by status and category.
 - Track career opportunities, application stages, follow-up dates, and associated companies.
 - Review task and career dates in a Hijri calendar and track work time with daily, weekly, and monthly views.

@@ -13,6 +13,7 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 
 ### Added
 
+- Add a persistent task-planning methodology preference with Kanban, Scrum, Timeboxing, GTD, MoSCoW, and Eisenhower Matrix options.
 - Add the application's MIT license.
 
 ## [1.0.0] - Draft (not released; date TBD)
