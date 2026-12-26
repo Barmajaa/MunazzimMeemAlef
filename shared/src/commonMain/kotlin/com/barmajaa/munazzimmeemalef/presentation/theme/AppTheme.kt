@@ -101,6 +101,13 @@ object AppSpacing {
     val huge: Dp = 64.dp
 }
 
+object AppMotion {
+    const val navigationDurationMillis: Int = 200
+    const val navigationExitDurationMillis: Int = 140
+    const val selectionDurationMillis: Int = 160
+    const val layoutDurationMillis: Int = 180
+}
+
 object AppDimensions {
     val windowDefaultWidth: Dp = 1280.dp
     val windowDefaultHeight: Dp = 800.dp
@@ -113,6 +120,7 @@ object AppDimensions {
     val sidebarWidth: Dp = 240.dp
     val collapsedSidebarWidth: Dp = 72.dp
     val sidebarCollapseBreakpoint: Dp = 900.dp
+    val scrollbarHitTargetSize: Dp = 24.dp
     val dashboardWideBreakpoint: Dp = 760.dp
     val settingsWideBreakpoint: Dp = 600.dp
     val actionStackBreakpoint: Dp = 500.dp

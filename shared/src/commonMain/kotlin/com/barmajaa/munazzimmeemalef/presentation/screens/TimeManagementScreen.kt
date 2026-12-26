@@ -12,9 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -66,6 +64,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppFeedbackMessage
 import com.barmajaa.munazzimmeemalef.presentation.components.AppIconButton
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTabs
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTextField
+import com.barmajaa.munazzimmeemalef.presentation.components.AppVerticalScrollArea
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
@@ -871,8 +870,8 @@ private fun TimeEntryDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(if (entry == null) "إضافة إدخال وقت" else "تعديل إدخال الوقت") },
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+            AppVerticalScrollArea(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
                 operationError?.let { AppFeedbackMessage(message = it, isError = true) }

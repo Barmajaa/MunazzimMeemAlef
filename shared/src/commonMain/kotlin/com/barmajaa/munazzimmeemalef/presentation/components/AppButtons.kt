@@ -1,5 +1,10 @@
 package com.barmajaa.munazzimmeemalef.presentation.components
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +27,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppMotion
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
@@ -102,19 +108,29 @@ private fun AppButtonContent(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (loading) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(AppDimensions.smallIconSize),
-                color = LocalContentColor.current,
-                strokeWidth = 2.dp,
-            )
-            Spacer(modifier = Modifier.size(AppSpacing.sm))
-        } else if (leadingIcon != null) {
-            Icon(
-                imageVector = leadingIcon,
-                contentDescription = null,
-                modifier = Modifier.size(AppDimensions.smallIconSize),
-            )
+        AnimatedContent(
+            targetState = loading,
+            transitionSpec = {
+                fadeIn(animationSpec = tween(AppMotion.selectionDurationMillis)) togetherWith
+                    fadeOut(animationSpec = tween(AppMotion.selectionDurationMillis))
+            },
+            label = "button-loading-state",
+        ) { isLoading ->
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(AppDimensions.smallIconSize),
+                    color = LocalContentColor.current,
+                    strokeWidth = 2.dp,
+                )
+            } else if (leadingIcon != null) {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    modifier = Modifier.size(AppDimensions.smallIconSize),
+                )
+            }
+        }
+        if (loading || leadingIcon != null) {
             Spacer(modifier = Modifier.size(AppSpacing.sm))
         }
         Text(text = text)

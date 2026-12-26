@@ -228,6 +228,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Implement Empty States
 - [x] Implement Error States
 - [x] Implement Confirmation Dialogs
+- [x] Add subtle navigation, selection, card-layout, and button-loading motion, with visible custom scrollbars and enlarged drag targets for overflowing content.
 
 ### Dashboard
 

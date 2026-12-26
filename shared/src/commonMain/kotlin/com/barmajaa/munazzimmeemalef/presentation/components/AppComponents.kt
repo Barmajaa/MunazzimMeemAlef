@@ -1,5 +1,7 @@
 package com.barmajaa.munazzimmeemalef.presentation.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +44,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppColors
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppMotion
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppThemeMode
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
@@ -291,6 +294,16 @@ internal fun ThemeModeOption(
 ) {
     val appColors: AppColors = LocalAppColors.current
     val isEnglish = LocalAppLanguage.current == AppLanguage.English
+    val selectedBackground = animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        animationSpec = tween(AppMotion.selectionDurationMillis),
+        label = "theme-option-background",
+    ).value
+    val selectedBorder = animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else appColors.border,
+        animationSpec = tween(AppMotion.selectionDurationMillis),
+        label = "theme-option-border",
+    ).value
     val modeLabel = when (mode) {
         AppThemeMode.System -> if (isEnglish) "System" else mode.label
         AppThemeMode.Light -> if (isEnglish) "Light" else mode.label
@@ -299,12 +312,12 @@ internal fun ThemeModeOption(
     Column(
         modifier = modifier
             .background(
-                if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                selectedBackground,
                 RoundedCornerShape(AppDimensions.controlCornerRadius),
             )
             .border(
                 width = AppDimensions.borderWidth,
-                color = if (selected) MaterialTheme.colorScheme.primary else appColors.border,
+                color = selectedBorder,
                 shape = RoundedCornerShape(AppDimensions.controlCornerRadius),
             )
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)

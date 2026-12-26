@@ -3,7 +3,6 @@ package com.barmajaa.munazzimmeemalef.presentation.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,9 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -83,6 +80,8 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppFeedbackMessage
 import com.barmajaa.munazzimmeemalef.presentation.components.onCreateShortcut
 import com.barmajaa.munazzimmeemalef.presentation.components.AppLoadingState
 import com.barmajaa.munazzimmeemalef.presentation.components.AppSearchBar
+import com.barmajaa.munazzimmeemalef.presentation.components.AppHorizontalScrollArea
+import com.barmajaa.munazzimmeemalef.presentation.components.AppVerticalScrollArea
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTextField
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
 import com.barmajaa.munazzimmeemalef.presentation.components.PageHeader
@@ -771,8 +770,8 @@ private fun TaskProjectFormDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = if (isEditing) "إعدادات مشروع المهام" else "مشروع مهام جديد") },
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).verticalScroll(rememberScrollState()),
+            AppVerticalScrollArea(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
                 error?.let { AppFeedbackMessage(message = it, isError = true) }
@@ -1137,11 +1136,9 @@ private fun TaskBoard(
     val columns = remember(methodology, tasks) { taskBoardColumns(methodology, currentTimeMillis()) }
     var dropTargets by remember { mutableStateOf(emptyMap<String, Rect>()) }
 
-    Row(
-        modifier = Modifier.fillMaxWidth().horizontalScroll(
-            state = rememberScrollState(),
-            enabled = draggedTaskId == null,
-        ),
+    AppHorizontalScrollArea(
+        modifier = Modifier.fillMaxWidth(),
+        enabled = draggedTaskId == null,
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
     ) {
         columns.forEach { column ->
@@ -1512,8 +1509,8 @@ private fun TaskFormDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(if (task == null) "إضافة مهمة" else "تعديل المهمة") },
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
+            AppVerticalScrollArea(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
                     operationError?.let { AppFeedbackMessage(message = it, isError = true) }

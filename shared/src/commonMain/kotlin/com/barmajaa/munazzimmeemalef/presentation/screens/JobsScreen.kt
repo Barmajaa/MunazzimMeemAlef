@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -55,6 +53,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.AppErrorState
 import com.barmajaa.munazzimmeemalef.presentation.components.AppFeedbackMessage
 import com.barmajaa.munazzimmeemalef.presentation.components.AppLoadingState
 import com.barmajaa.munazzimmeemalef.presentation.components.AppSearchBar
+import com.barmajaa.munazzimmeemalef.presentation.components.AppVerticalScrollArea
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTextField
 import com.barmajaa.munazzimmeemalef.presentation.components.onCreateShortcut
 import com.barmajaa.munazzimmeemalef.presentation.components.EmptyState
@@ -712,8 +711,8 @@ private fun JobFormDialog(
         onDismissRequest = { if (!saving) onDismiss() },
         title = { Text(if (job == null) "إضافة فرصة مهنية" else "تعديل الفرصة المهنية") },
         text = {
-            Column(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).verticalScroll(rememberScrollState()),
+            AppVerticalScrollArea(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp),
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.md),
             ) {
                 operationError?.let { AppFeedbackMessage(message = it, isError = true) }

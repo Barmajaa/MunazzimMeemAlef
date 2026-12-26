@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -24,6 +22,7 @@ import com.barmajaa.munazzimmeemalef.application.ApplicationServices
 import com.barmajaa.munazzimmeemalef.domain.model.AppSetting
 import com.barmajaa.munazzimmeemalef.domain.model.AppSettingKey
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTopBar
+import com.barmajaa.munazzimmeemalef.presentation.components.AppVerticalScrollArea
 import com.barmajaa.munazzimmeemalef.presentation.components.AppWindowChromeState
 import com.barmajaa.munazzimmeemalef.presentation.components.AppWindowFrame
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
@@ -136,34 +135,35 @@ fun App(
                                 )
                             },
                         )
-                        BoxWithConstraints(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState()),
+                        AppVerticalScrollArea(
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                            fillViewport = true,
                         ) {
-                            AppScreen(
-                                route = selectedRoute,
-                                services = services,
-                                settings = settings,
-                                settingsLoaded = settingsLoaded,
-                                settingsError = settingsLoadFailed || settingsSaveFailed,
-                                themeMode = themeMode,
-                                language = language,
-                                isSidebarCollapsed = isSidebarCollapsed,
-                                onSettingChanged = ::updateSetting,
-                                onSettingsRestored = ::reloadSettings,
-                                onNavigate = onRouteSelected,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(
-                                        horizontal = if (maxWidth < AppDimensions.sidebarCollapseBreakpoint) {
-                                            AppSpacing.lg
-                                        } else {
-                                            AppSpacing.xxl
-                                        },
-                                        vertical = AppSpacing.xxl,
-                                    ),
-                            )
+                            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                                AppScreen(
+                                    route = selectedRoute,
+                                    services = services,
+                                    settings = settings,
+                                    settingsLoaded = settingsLoaded,
+                                    settingsError = settingsLoadFailed || settingsSaveFailed,
+                                    themeMode = themeMode,
+                                    language = language,
+                                    isSidebarCollapsed = isSidebarCollapsed,
+                                    onSettingChanged = ::updateSetting,
+                                    onSettingsRestored = ::reloadSettings,
+                                    onNavigate = onRouteSelected,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(
+                                            horizontal = if (maxWidth < AppDimensions.sidebarCollapseBreakpoint) {
+                                                AppSpacing.lg
+                                            } else {
+                                                AppSpacing.xxl
+                                            },
+                                            vertical = AppSpacing.xxl,
+                                        ),
+                                )
+                            }
                         }
                     }
                 }

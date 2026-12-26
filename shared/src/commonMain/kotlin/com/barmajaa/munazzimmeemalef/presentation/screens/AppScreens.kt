@@ -1,5 +1,12 @@
 package com.barmajaa.munazzimmeemalef.presentation.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -42,6 +49,7 @@ import com.barmajaa.munazzimmeemalef.presentation.components.SummaryCard
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppMotion
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppThemeMode
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
@@ -62,46 +70,61 @@ internal fun AppScreen(
     onNavigate: (AppRoute) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
+    AnimatedContent(
+        targetState = route,
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(AppSpacing.xxl),
-    ) {
-        when (route) {
-            AppRoute.Home -> HomeScreen(
-                dashboardService = services.dashboard,
-                onNavigate = onNavigate,
-            )
-            AppRoute.Search -> GlobalSearchScreen(
-                searchService = services.search,
-                onNavigate = onNavigate,
-            )
-            AppRoute.Tasks -> TasksScreen(
-                repository = services.tasks,
-                companyRepository = services.companies,
-                ideaRepository = services.ideas,
-                taskProjectRepository = services.taskProjects,
-                isEnglish = language == AppLanguage.English,
-            )
-            AppRoute.Ideas -> IdeasScreen(repository = services.ideas)
-            AppRoute.Jobs -> JobsScreen(repository = services.jobs, companyRepository = services.companies)
-            AppRoute.Calendar -> HijriCalendarScreen(taskService = services.tasks, jobService = services.jobs)
-            AppRoute.TimeManagement -> TimeManagementScreen(
-                timeTrackingService = services.timeTracking,
-                taskService = services.tasks,
-                onNavigateToTasks = { onNavigate(AppRoute.Tasks) },
-            )
-            AppRoute.Notifications -> NotificationsScreen(repository = services.notifications)
-            AppRoute.Settings -> SettingsScreen(
-                settingsService = services.settings,
-                settings = settings,
-                settingsLoaded = settingsLoaded,
-                settingsError = settingsError,
-                themeMode = themeMode,
-                language = language,
-                isSidebarCollapsed = isSidebarCollapsed,
-                onSettingChanged = onSettingChanged,
-                onSettingsRestored = onSettingsRestored,
-            )
+        transitionSpec = {
+            (fadeIn(animationSpec = tween(AppMotion.navigationDurationMillis)) +
+                slideInVertically(
+                    animationSpec = tween(AppMotion.navigationDurationMillis),
+                    initialOffsetY = { height -> height / 48 },
+                )) togetherWith
+                (fadeOut(animationSpec = tween(AppMotion.navigationExitDurationMillis)) +
+                    slideOutVertically(
+                        animationSpec = tween(AppMotion.navigationExitDurationMillis),
+                        targetOffsetY = { height -> -height / 64 },
+                    ))
+        },
+        label = "app-screen-navigation",
+    ) { screenRoute ->
+        Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.xxl)) {
+            when (screenRoute) {
+                AppRoute.Home -> HomeScreen(
+                    dashboardService = services.dashboard,
+                    onNavigate = onNavigate,
+                )
+                AppRoute.Search -> GlobalSearchScreen(
+                    searchService = services.search,
+                    onNavigate = onNavigate,
+                )
+                AppRoute.Tasks -> TasksScreen(
+                    repository = services.tasks,
+                    companyRepository = services.companies,
+                    ideaRepository = services.ideas,
+                    taskProjectRepository = services.taskProjects,
+                    isEnglish = language == AppLanguage.English,
+                )
+                AppRoute.Ideas -> IdeasScreen(repository = services.ideas)
+                AppRoute.Jobs -> JobsScreen(repository = services.jobs, companyRepository = services.companies)
+                AppRoute.Calendar -> HijriCalendarScreen(taskService = services.tasks, jobService = services.jobs)
+                AppRoute.TimeManagement -> TimeManagementScreen(
+                    timeTrackingService = services.timeTracking,
+                    taskService = services.tasks,
+                    onNavigateToTasks = { onNavigate(AppRoute.Tasks) },
+                )
+                AppRoute.Notifications -> NotificationsScreen(repository = services.notifications)
+                AppRoute.Settings -> SettingsScreen(
+                    settingsService = services.settings,
+                    settings = settings,
+                    settingsLoaded = settingsLoaded,
+                    settingsError = settingsError,
+                    themeMode = themeMode,
+                    language = language,
+                    isSidebarCollapsed = isSidebarCollapsed,
+                    onSettingChanged = onSettingChanged,
+                    onSettingsRestored = onSettingsRestored,
+                )
+            }
         }
     }
 }

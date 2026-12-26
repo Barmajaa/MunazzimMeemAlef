@@ -1,5 +1,8 @@
 package com.barmajaa.munazzimmeemalef.presentation.navigation
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,11 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
@@ -32,7 +32,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.barmajaa.munazzimmeemalef.presentation.components.AppTooltip
+import com.barmajaa.munazzimmeemalef.presentation.components.AppVerticalScrollArea
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppDimensions
+import com.barmajaa.munazzimmeemalef.presentation.theme.AppMotion
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.AppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppColors
@@ -49,10 +51,15 @@ internal fun NavigationSidebar(
 ) {
     val appColors = LocalAppColors.current
     val isEnglish = LocalAppLanguage.current == AppLanguage.English
+    val animatedSidebarWidth = animateDpAsState(
+        targetValue = if (isCollapsed) AppDimensions.collapsedSidebarWidth else AppDimensions.sidebarWidth,
+        animationSpec = tween(AppMotion.layoutDurationMillis),
+        label = "navigation-sidebar-width",
+    ).value
     Row(
         modifier = Modifier
             .fillMaxHeight()
-            .width(if (isCollapsed) AppDimensions.collapsedSidebarWidth else AppDimensions.sidebarWidth)
+            .width(animatedSidebarWidth)
             .background(appColors.sidebar),
     ) {
         Column(
@@ -121,11 +128,9 @@ internal fun NavigationSidebar(
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+            AppVerticalScrollArea(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                fillViewport = true,
             ) {
                 if (!isCollapsed) {
                     NavigationGroupLabel(label = if (isEnglish) "Workspace" else "مساحة العمل")
@@ -241,13 +246,23 @@ private fun NavigationItem(
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
+    val animatedItemColor = animateColorAsState(
+        targetValue = itemColor,
+        animationSpec = tween(AppMotion.selectionDurationMillis),
+        label = "navigation-item-background",
+    ).value
+    val animatedContentColor = animateColorAsState(
+        targetValue = contentColor,
+        animationSpec = tween(AppMotion.selectionDurationMillis),
+        label = "navigation-item-content",
+    ).value
     val navigationItem: @Composable () -> Unit = {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = AppSpacing.sm, vertical = AppSpacing.xxs)
                 .height(AppDimensions.buttonHeight)
-                .background(itemColor, RoundedCornerShape(AppDimensions.controlCornerRadius))
+                .background(animatedItemColor, RoundedCornerShape(AppDimensions.controlCornerRadius))
                 .selectable(selected = selected, role = Role.Tab, onClick = onClick)
                 .semantics { contentDescription = title }
                 .padding(horizontal = if (isCollapsed) 0.dp else AppSpacing.md),
@@ -258,13 +273,13 @@ private fun NavigationItem(
                 imageVector = route.icon,
                 contentDescription = null,
                 modifier = Modifier.size(AppDimensions.iconSize),
-                tint = contentColor,
+                tint = animatedContentColor,
             )
             if (!isCollapsed) {
                 Text(
                     text = title,
                     modifier = Modifier.padding(start = AppSpacing.sm),
-                    color = contentColor,
+                    color = animatedContentColor,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                 )

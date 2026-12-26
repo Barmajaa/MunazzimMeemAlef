@@ -529,6 +529,8 @@ All interactive components should support appropriate UI states.
 
 - Use short transitions for hover and focus states.
 - Use smooth transitions for navigation.
+- Keep selection and layout transitions between 140 ms and 200 ms; use a subtle fade with a small vertical offset for screen changes.
+- Show a visible, draggable scrollbar whenever a region has vertical or horizontal overflow; provide at least a 24 dp interaction target, with a slim rounded thumb using theme-aware idle and hover colors.
 - Avoid excessive animations.
 - Respect reduced-motion preferences where supported.
 

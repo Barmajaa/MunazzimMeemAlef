@@ -9,6 +9,7 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 - Replace the default OS window chrome with a custom app-matched undecorated window frame featuring a themed title bar, app icon, active route indicator, Thmanyah typography, RTL/LTR mirrored caption buttons, rounded floating corners, active/inactive styling, drag/double-click/drag-to-unmaximize support, 8-way resizing, minimum size constraints, centered startup, and taskbar-aware maximized bounds.
 - Display Eastern Arabic digits in Arabic and Western digits in English, normalizing entered digits and existing saved text according to the active language.
 - Use only the Thmanyah Sans, Serif Display, and Serif Text families and their Light, Regular, Medium, Bold, and Black variants throughout the UI.
+- Add subtle animated transitions for screen navigation, selection, card sizing, and button loading; provide custom theme-aware scrollbars with larger drag targets and direction-aware horizontal movement for RTL content.
 - Generate the Linux DEB package icon from the existing Windows ICO during packaging.
 
 ### Added
