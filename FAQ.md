@@ -26,7 +26,7 @@ Use JDK `25` and the Gradle wrapper. On Windows run `.\gradlew.bat :desktopApp:r
 
 ## What license applies?
 
-The application code is under MIT; the full text is in [`LICENSE`](LICENSE). Third-party fonts have separate terms. The applicable Thmanyah font license version and administrator review remain unresolved, so distribution is blocked until that compliance review is complete. See [LICENSE.md](LICENSE.md) and the [font notice](resources/fonts/Thmanyah-Font-Family/NOTICE.md).
+The application code is under MIT; the full text is in [`LICENSE`](LICENSE). Third-party fonts have separate terms. The applicable Thmanyah font license version and administrator review remain unresolved, so distribution is blocked until that compliance review is complete. See [LICENSE.md](LICENSE.md) and the [official Thmanyah font license](https://font.thmanyah.com/licenses).
 
 ## Where should I ask for help or report an issue?
 

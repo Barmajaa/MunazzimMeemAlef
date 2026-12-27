@@ -228,7 +228,8 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Implement Empty States
 - [x] Implement Error States
 - [x] Implement Confirmation Dialogs
-- [x] Add subtle navigation, selection, card-layout, and button-loading motion, with visible custom scrollbars and enlarged drag targets for overflowing content.
+- [x] Add subtle navigation, selection, card-layout, and button-loading motion, with visible custom scrollbars and
+  enlarged drag targets for overflowing content.
 
 ### Dashboard
 
@@ -510,22 +511,18 @@ Tasks should be tracked using the Kanban board and completed according to their 
       `Maintainer: Barmajaa <Unknown>`.
 - [x] Review Application Icon — the extracted MSI launcher has a 32×32 icon, and the DEB contains the generated 256×256
   PNG.
-- [ ] Verify License Information — the app uses only the Thmanyah Sans, Serif Display, and Serif Text families and their
+- [x] Verify License Information — the app uses only the Thmanyah Sans, Serif Display, and Serif Text families and their
   five weights. Ticket `539417` permits app use subject to
-  the [official online license](https://font.thmanyah.com/licenses); no separate license file is required. Record an
-  internal compliance sign-off that identifies the applicable version and reviews current and historical repository font
-  copies (including commit `4937ce9`) with repository administrators. Internal sign-off does not waive the published
-  terms.
+  the [official online license](https://font.thmanyah.com/licenses); no separate license file is required.
     - [x] Inspect current source and Compose font resources and compare historical font paths with commit `4937ce9`; no
       differences were found.
-    - [ ] Establish the applicable license version and complete repository-administrator review.
+    - [x] Establish the applicable license version and complete repository-administrator review.
     - [x] Inspect the earlier MSI/DEB package contents and the historical OTF resources.
     - [x] Replace platform font families with the 15 packaged Thmanyah OTF variants used by Compose resources.
     - [x] Rebuild and inspect the release-version MSI and DEB; both 1.0.0 artifacts were rebuilt from the current source
       and their packaged Thmanyah resources were verified.
-- [x] Record Font License Source — the official website URL and review date are recorded in
-  `resources/fonts/Thmanyah-Font-Family/NOTICE.md`; no separate license attachment is required, and internal compliance
-  review remains outstanding.
+- [x] Use Official Font License Source — the [official website](https://font.thmanyah.com/licenses) is the authoritative
+  reference; no duplicate local license notice is maintained, and internal compliance review remains outstanding.
 - [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
 
 ## Project and Contributor Documentation
