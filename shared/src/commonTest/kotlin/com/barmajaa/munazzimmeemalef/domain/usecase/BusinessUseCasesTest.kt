@@ -216,6 +216,28 @@ class BusinessUseCasesTest {
     }
 
     @Test
+    fun jobSearchDoesNotLoadCompanyNamesUnlessQueryUsesThem() = runBlocking {
+        val company = company()
+        companies.save(company)
+        jobs.save(
+            Job(
+                id = "job-1",
+                title = "Product designer",
+                companyId = company.id,
+                status = JobStatus.SAVED,
+                createdAt = 1,
+                updatedAt = 2,
+            ),
+        )
+        val search = SearchAndFilterUseCase(tasks, ideas, jobs, companies)
+
+        assertEquals(listOf("job-1"), search.jobs().map { it.id })
+        assertEquals(0, companies.getAllCalls)
+        assertEquals(listOf("job-1"), search.jobs(JobSearchCriteria(query = "Acme")).map { it.id })
+        assertEquals(1, companies.getAllCalls)
+    }
+
+    @Test
     fun dashboardAggregatesStatusesUpcomingTasksAndElapsedTime() = runBlocking {
         tasks.save(task(id = "overdue", dueAt = 99))
         tasks.save(task(id = "upcoming", dueAt = 150, status = TaskStatus.IN_PROGRESS))
@@ -332,8 +354,13 @@ private class InMemoryJobRepository : JobRepository {
 
 private class InMemoryCompanyRepository : CompanyRepository {
     private val values = linkedMapOf<String, Company>()
+    var getAllCalls = 0
+        private set
 
-    override suspend fun getAll(): List<Company> = values.values.toList()
+    override suspend fun getAll(): List<Company> {
+        getAllCalls++
+        return values.values.toList()
+    }
     override suspend fun findById(id: String): Company? = values[id]
     override suspend fun save(company: Company) {
         values[company.id] = company

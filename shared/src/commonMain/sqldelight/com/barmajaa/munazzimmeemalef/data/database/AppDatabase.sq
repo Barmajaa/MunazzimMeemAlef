@@ -82,11 +82,17 @@ CREATE TABLE app_setting (
 CREATE INDEX task_status_due_at ON task(status, due_at);
 CREATE INDEX task_company_id ON task(company_id);
 CREATE INDEX task_task_project_id ON task(task_project_id);
+CREATE INDEX task_created_at ON task(created_at DESC);
 CREATE INDEX task_project_idea_id ON task_project(idea_id);
+CREATE INDEX task_project_name ON task_project(name COLLATE NOCASE);
+CREATE INDEX company_name ON company(name COLLATE NOCASE);
 CREATE INDEX idea_status_updated_at ON idea(status, updated_at);
+CREATE INDEX idea_updated_at ON idea(updated_at DESC);
 CREATE INDEX job_status_updated_at ON job(status, updated_at);
 CREATE INDEX job_company_id ON job(company_id);
+CREATE INDEX job_updated_at ON job(updated_at DESC);
 CREATE INDEX time_entry_task_started_at ON time_entry(task_id, started_at);
+CREATE INDEX time_entry_started_at ON time_entry(started_at DESC);
 CREATE INDEX notification_created_at ON notification(created_at);
 CREATE INDEX notification_read_at_created_at ON notification(read_at, created_at DESC);
 

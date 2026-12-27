@@ -142,7 +142,11 @@ class SearchAndFilterUseCase(
     }
 
     suspend fun jobs(criteria: JobSearchCriteria = JobSearchCriteria()): List<Job> {
-        val companyNames = companyRepository.getAll().associate { it.id to it.name }
+        val companyNames = if (criteria.query.isBlank()) {
+            emptyMap()
+        } else {
+            companyRepository.getAll().associate { it.id to it.name }
+        }
         val matchingJobs = jobRepository.getAll().filter { job ->
             matchesSearch(
                 criteria.query,

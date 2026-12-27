@@ -1134,6 +1134,9 @@ private fun TaskBoard(
 ) {
     val appColors = LocalAppColors.current
     val columns = remember(methodology, tasks) { taskBoardColumns(methodology, currentTimeMillis()) }
+    val tasksByColumn = remember(tasks, columns) {
+        columns.associate { column -> column.id to tasks.filter(column.contains) }
+    }
     var dropTargets by remember { mutableStateOf(emptyMap<String, Rect>()) }
 
     AppHorizontalScrollArea(
@@ -1142,7 +1145,7 @@ private fun TaskBoard(
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.md),
     ) {
         columns.forEach { column ->
-            val columnTasks = tasks.filter(column.contains)
+            val columnTasks = tasksByColumn.getValue(column.id)
             Card(
                 modifier = Modifier
                     .width(300.dp)

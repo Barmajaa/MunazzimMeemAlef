@@ -3,6 +3,7 @@ package com.barmajaa.munazzimmeemalef.presentation.screens
 import com.barmajaa.munazzimmeemalef.presentation.navigation.AppRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 class GlobalSearchOptionsTest {
     private val results = listOf(
@@ -52,7 +53,21 @@ class GlobalSearchOptionsTest {
 
     @Test
     fun blankQueryLeavesAllResultsVisibleForTheSelectedType() {
-        assertEquals(results, filterGlobalSearchResults(results, "   ", SearchResultType.All))
+        assertSame(results, filterGlobalSearchResults(results, "   ", SearchResultType.All))
         assertEquals(listOf("idea-1"), filterGlobalSearchResults(results, "", SearchResultType.Idea).map { it.id })
+    }
+
+    @Test
+    fun resultDisplayExpandsInPagesWithoutChangingOrder() {
+        val manyResults = List(GLOBAL_SEARCH_PAGE_SIZE + 7) { index ->
+            results[index % results.size].copy(id = "result-$index")
+        }
+
+        val firstPage = globalSearchResultsToDisplay(manyResults, pageIndex = 0)
+        val secondPage = globalSearchResultsToDisplay(manyResults, pageIndex = 1)
+
+        assertEquals(GLOBAL_SEARCH_PAGE_SIZE, firstPage.size)
+        assertEquals("result-0", firstPage.first().id)
+        assertEquals(manyResults, secondPage)
     }
 }

@@ -115,7 +115,7 @@ internal fun JobsScreen(
                 val company = if (normalizedCompanyName.isBlank()) {
                     null
                 } else {
-                    companyRepository.getAll().firstOrNull {
+                    companies.firstOrNull {
                         it.name.equals(normalizedCompanyName, ignoreCase = true)
                     } ?: run {
                         val now = currentTimeMillis()

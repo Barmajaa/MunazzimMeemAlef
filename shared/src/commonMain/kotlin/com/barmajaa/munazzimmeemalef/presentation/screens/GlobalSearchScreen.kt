@@ -44,7 +44,9 @@ import com.barmajaa.munazzimmeemalef.presentation.theme.AppSpacing
 import com.barmajaa.munazzimmeemalef.presentation.theme.LocalAppLanguage
 import com.barmajaa.munazzimmeemalef.presentation.components.AppText as Text
 import com.barmajaa.munazzimmeemalef.presentation.rethrowIfCancellation
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun GlobalSearchScreen(
@@ -64,21 +66,12 @@ internal fun GlobalSearchScreen(
             loadError = null
             try {
                 val companies = searchService.companies(CompanySearchCriteria())
-                val companyNames = companies.associate { it.id to it.name }
-                results = buildList {
-                    searchService.tasks(TaskSearchCriteria(sortBy = DomainTaskSortOrder.RecentlyUpdated)).forEach { task ->
-                        add(task.toSearchResult(task.companyId?.let(companyNames::get), isEnglish))
-                    }
-                    searchService.ideas(IdeaSearchCriteria()).forEach { idea ->
-                        add(idea.toSearchResult(isEnglish))
-                    }
-                    searchService.jobs(JobSearchCriteria()).forEach { job ->
-                        add(job.toSearchResult(job.companyId?.let(companyNames::get), isEnglish))
-                    }
-                    companies.forEach { company ->
-                        add(company.toSearchResult())
-                    }
-                }.sortedWith(compareByDescending<GlobalSearchResult> { it.updatedAt }.thenBy { it.title.lowercase() })
+                val tasks = searchService.tasks(TaskSearchCriteria(sortBy = DomainTaskSortOrder.RecentlyUpdated))
+                val ideas = searchService.ideas(IdeaSearchCriteria())
+                val jobs = searchService.jobs(JobSearchCriteria())
+                results = withContext(Dispatchers.Default) {
+                    buildGlobalSearchResults(companies, tasks, ideas, jobs, isEnglish)
+                }
             } catch (exception: Exception) {
                 exception.rethrowIfCancellation()
                 loadError = "تعذّر تحميل نتائج البحث. يُرجى المحاولة مجددًا."
@@ -94,6 +87,10 @@ internal fun GlobalSearchScreen(
 
     val visibleResults = remember(results, searchQuery, selectedType) {
         filterGlobalSearchResults(results, searchQuery, selectedType)
+    }
+    var displayedPage by remember(searchQuery, selectedType) { mutableStateOf(0) }
+    val displayedResults = remember(visibleResults, displayedPage) {
+        globalSearchResultsToDisplay(visibleResults, displayedPage)
     }
 
     Column(
@@ -142,16 +139,62 @@ internal fun GlobalSearchScreen(
             loadError?.let {
                 Text(text = it, color = MaterialTheme.colorScheme.error)
             }
-            Text(
-                text = "${visibleResults.size} نتيجة",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            GlobalSearchResultList(
+                visibleResults = visibleResults,
+                displayedResults = displayedResults,
+                isEnglish = isEnglish,
+                onNavigate = onNavigate,
+                onShowMore = { displayedPage++ },
             )
-            Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
-                visibleResults.forEach { result ->
-                    SearchResultCard(result = result, isEnglish = isEnglish, onNavigate = onNavigate)
-                }
-            }
+        }
+    }
+}
+
+internal fun buildGlobalSearchResults(
+    companies: List<Company>,
+    tasks: List<Task>,
+    ideas: List<Idea>,
+    jobs: List<Job>,
+    isEnglish: Boolean,
+): List<GlobalSearchResult> {
+    val companyNames = companies.associate { it.id to it.name }
+    return buildList {
+        tasks.forEach { task ->
+            add(task.toSearchResult(task.companyId?.let(companyNames::get), isEnglish))
+        }
+        ideas.forEach { idea ->
+            add(idea.toSearchResult(isEnglish))
+        }
+        jobs.forEach { job ->
+            add(job.toSearchResult(job.companyId?.let(companyNames::get), isEnglish))
+        }
+        companies.forEach { company ->
+            add(company.toSearchResult())
+        }
+    }.sortedWith(compareByDescending<GlobalSearchResult> { it.updatedAt }.thenBy { it.title.lowercase() })
+}
+
+@Composable
+internal fun GlobalSearchResultList(
+    visibleResults: List<GlobalSearchResult>,
+    displayedResults: List<GlobalSearchResult>,
+    isEnglish: Boolean,
+    onNavigate: (AppRoute) -> Unit,
+    onShowMore: () -> Unit,
+) {
+    Text(
+        text = "${visibleResults.size} نتيجة",
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.md)) {
+        displayedResults.forEach { result ->
+            SearchResultCard(result = result, isEnglish = isEnglish, onNavigate = onNavigate)
+        }
+    }
+    if (displayedResults.size < visibleResults.size) {
+        TextButton(onClick = onShowMore) {
+            Text(text = "عرض المزيد (${visibleResults.size - displayedResults.size})")
         }
     }
 }

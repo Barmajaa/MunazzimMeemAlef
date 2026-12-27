@@ -207,9 +207,13 @@ internal fun TimeManagementScreen(
 
     val selectedDateValue = gregorianDateTimeForTimestamp(selectedDate).date
     val range = calendarRange(selectedView, selectedDate)
-    val rangeEntries = entries.filter { entry -> isEntryInRange(entry, range, now) }
-    val totalDuration = timeEntryDurationInRange(rangeEntries, range.start, range.end, now)
-    val activeEntries = entries.filter { it.endedAt == null }
+    val rangeEntries = remember(entries, range, now) {
+        entries.filter { entry -> isEntryInRange(entry, range, now) }
+    }
+    val totalDuration = remember(rangeEntries, range, now) {
+        timeEntryDurationInRange(rangeEntries, range.start, range.end, now)
+    }
+    val activeEntries = remember(entries) { entries.filter { it.endedAt == null } }
 
     Column(
         modifier = Modifier

@@ -1,0 +1,6 @@
+CREATE INDEX task_created_at ON task(created_at DESC);
+CREATE INDEX task_project_name ON task_project(name COLLATE NOCASE);
+CREATE INDEX company_name ON company(name COLLATE NOCASE);
+CREATE INDEX idea_updated_at ON idea(updated_at DESC);
+CREATE INDEX job_updated_at ON job(updated_at DESC);
+CREATE INDEX time_entry_started_at ON time_entry(started_at DESC);

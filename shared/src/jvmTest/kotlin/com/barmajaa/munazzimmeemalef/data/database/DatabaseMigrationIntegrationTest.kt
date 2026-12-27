@@ -50,7 +50,15 @@ class DatabaseMigrationIntegrationTest {
             connection.createStatement().use { statement ->
                 statement.executeQuery("PRAGMA user_version").use { result ->
                     result.next()
-                    assertEquals(4, result.getInt(1))
+                    assertEquals(5, result.getInt(1))
+                }
+                statement.executeQuery(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' AND name IN " +
+                        "('task_created_at', 'task_project_name', 'company_name', 'idea_updated_at', " +
+                        "'job_updated_at', 'time_entry_started_at')",
+                ).use { result ->
+                    result.next()
+                    assertEquals(6, result.getInt(1))
                 }
                 statement.executeQuery(
                     "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' " +
@@ -119,7 +127,7 @@ class DatabaseMigrationIntegrationTest {
             connection.createStatement().use { statement ->
                 statement.executeQuery("PRAGMA user_version").use { result ->
                     result.next()
-                    assertEquals(4, result.getInt(1))
+                    assertEquals(5, result.getInt(1))
                 }
                 statement.executeQuery(
                     "SELECT COUNT(*) FROM app_setting WHERE key = 'task_management_methodology'",

@@ -28,6 +28,17 @@ This file tracks completed feature work, the requested GitHub documentation setu
 - [x] Keep lifecycle-task completion UI coverage aligned with the app and board scroll containers.
 - [x] Polish shared UI motion, card presentation, and button loading feedback; add theme-aware, custom draggable scrollbars with 24 dp hit targets and direction-aware horizontal movement in RTL layouts while retaining Thmanyah typography and theme tokens.
 
+## Completed performance work
+
+- [x] Add SQLite indexes for common list ordering and case-insensitive company/project name ordering, including a versioned migration.
+- [x] Avoid reloading every company when matching a company name while saving a job.
+- [x] Cache derived time-entry summaries and task-board column groups between unrelated recompositions.
+- [x] Move global-search result mapping and sorting off the UI dispatcher, render search cards in batches, and skip redundant company reads for unfiltered job searches.
+
+## Performance follow-up
+
+- [x] Profile global search with representative large datasets and define measurable loading and first-page rendering budgets; see [global-search profile](docs/performance/GLOBAL_SEARCH.md).
+
 ## Open release work
 
 These items remain open and are tracked in the [roadmap](ROADMAP.md) and [1.0.0 draft release notes](releases/v1.0.0/RELEASE_NOTES.md):
