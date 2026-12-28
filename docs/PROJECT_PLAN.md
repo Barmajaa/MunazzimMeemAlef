@@ -546,7 +546,6 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Test Application Upgrade — the v1-to-v2 migration test preserves existing notifications.
 - [x] Verify Data Persistence — tasks and settings remain available after closing and reopening a file-backed database.
 - [x] Verify Default Settings — a fresh profile opens in Arabic on the home page with the system theme selected.
-- [ ] Smoke-test Portable Application Startup — outstanding for the Windows 11 x64 image.
 - [x] Verify Core Features — the complete `:shared:jvmTest` suite passes, including repository, use-case, and UI tests.
 - [x] Verify Release Artifacts — the current Windows portable image was generated and inspected for its EXE launcher and bundled runtime; neither Windows nor Linux artifacts have been published. The MSI and DEB inspections are historical only.
 
@@ -557,7 +556,7 @@ and bundled runtime. Windows 10 and Linux release work remain deferred
 separately. The image was built and its structure checked; the following validation and publishing tasks remain outstanding:
 
 - [x] Run automated release checks and inspect the portable image — Gradle `check` and image generation passed, no public GitHub issues were found, and the EXE launcher is unsigned.
-- [ ] Smoke-test startup from the portable Windows application image.
+- [x] Smoke-test startup from the portable Windows application image.
 - [ ] Create Git release tag `v1.0.0`.
 - [ ] Prepare the GitHub release and upload an archive of the complete portable Windows image (not the EXE by itself).
 - [ ] Publish the release notes.
@@ -591,15 +590,6 @@ Features that are not part of the initial release but may be considered later.
 - [ ] Additional Languages
 - [ ] Additional Platform Support
 
-### Windows 10
-
-Windows 10 x64 support is outside the `1.0.0` release. Assess support separately and complete platform verification
-before making a Windows 10 support commitment.
-
-- [ ] Assess Windows 10 x64 compatibility and decide whether to support it.
-- [ ] Test the portable application image, launch, and upgrade behavior on Windows 10 x64.
-- [ ] Verify Windows 10-specific portable application-image and runtime behavior.
-
 ### Linux
 
 All further Linux packaging, installation, launch, upgrade, uninstall, and distribution work is deferred to future tasks.
@@ -614,6 +604,15 @@ The completed DEB build and inspection below are historical work only and do not
 - [ ] Test Application Launch — deferred to future Linux work.
 - [ ] Test Application Upgrade — deferred to future Linux work.
 - [ ] Test Application Uninstallation — deferred to future Linux work.
+
+### Windows 10
+
+Windows 10 x64 support is outside the `1.0.0` release. Assess support separately and complete platform verification
+before making a Windows 10 support commitment.
+
+- [ ] Assess Windows 10 x64 compatibility and decide whether to support it.
+- [ ] Test the portable application image, launch, and upgrade behavior on Windows 10 x64.
+- [ ] Verify Windows 10-specific portable application-image and runtime behavior.
 
 ---
 

@@ -29,7 +29,7 @@ The test asserts both budgets so a future regression fails the targeted profile 
 
 ## Reference run
 
-Recorded on 2026-12-27, Windows 11 x64, Java 25.0.5, 20 logical processors; 30 warm samples:
+Recorded on 1448-07-18, Windows 11 x64, Java 25.0.5, 20 logical processors; 30 warm samples:
 
 | Measure | First connection | Warm p50 | Warm p95 | Budget |
 | --- | ---: | ---: | ---: | ---: |

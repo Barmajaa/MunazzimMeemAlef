@@ -2,7 +2,7 @@
 
 An offline-first desktop workspace for organizing tasks, ideas, career opportunities, and time.
 
-> **Release status:** `1.0.0` is the version currently configured in Gradle. It is a release candidate target, not a published release. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
+> **Release status:** `1.0.0` is not yet a published GitHub release. The portable Windows image passed a startup smoke test, tag `v1.0.0` is pushed, and the complete-image archive is prepared locally; GitHub release publication and download verification remain pending. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Overview
 
@@ -22,7 +22,7 @@ Munazzim Meem Alef is a Kotlin desktop application built with Compose Multiplatf
 
 ## Release Scope
 
-The `1.0.0` candidate targets Windows 11 (x64) and is planned as a portable application-image directory with an EXE launcher and bundled runtime, not an installer or a standalone single-file EXE. Distribute and run the complete directory; Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks. Earlier MSI and Linux DEB work is historical and not part of this release. The project owner confirms that email approval for the packaged Thmanyah font use was received. Gradle checks and portable image generation passed, but the new launcher still needs a startup smoke test; the release remains unpublished. The generated launcher is unsigned. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
+The `1.0.0` candidate targets Windows 11 (x64) and is planned as a portable application-image directory with an EXE launcher and bundled runtime, not an installer or a standalone single-file EXE. Distribute and run the complete directory; Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks. Earlier MSI and Linux DEB work is historical and not part of this release. The project owner confirms that email approval for the packaged Thmanyah font use was received. Gradle checks, portable image generation, and a startup smoke test passed; tag `v1.0.0` was pushed and the complete-image archive is prepared locally. The GitHub release and archive upload remain pending, so the release is unpublished. The generated launcher is unsigned. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Technology
 
