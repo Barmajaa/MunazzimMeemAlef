@@ -22,7 +22,7 @@ Munazzim Meem Alef is a Kotlin desktop application built with Compose Multiplatf
 
 ## Release Scope
 
-The `1.0.0` candidate targets Windows 11 (x64) and is planned for distribution as a Windows MSI only. Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks; earlier Linux DEB work is historical and not part of this release. The project owner confirms that email approval for the packaged Thmanyah font use was received. Final release-readiness review and Windows publishing steps remain outstanding and are part of the current release scope; the release remains unpublished. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
+The `1.0.0` candidate targets Windows 11 (x64) and is planned as a portable application-image directory with an EXE launcher and bundled runtime, not an installer or a standalone single-file EXE. Distribute and run the complete directory; Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks. Earlier MSI and Linux DEB work is historical and not part of this release. The project owner confirms that email approval for the packaged Thmanyah font use was received. Gradle checks and portable image generation passed, but the new launcher still needs a startup smoke test; the release remains unpublished. The generated launcher is unsigned. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Technology
 
@@ -42,11 +42,14 @@ Use JDK `25` and the Gradle wrapper from the repository root.
 .\gradlew.bat :desktopApp:run
 ```
 
-Build the Windows MSI package with:
+Build the portable Windows application image with:
 
 ```powershell
-.\gradlew.bat :desktopApp:packageMsi
+.\gradlew.bat :desktopApp:createDistributable
 ```
+
+The image is written to `desktopApp/build/compose/binaries/main/app/MunazzimMeemAlef`. Keep the whole directory together
+and run `MunazzimMeemAlef.exe` inside it; the `app` and `runtime` folders are required.
 
 ### Linux (deferred)
 

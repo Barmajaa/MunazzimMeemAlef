@@ -12,7 +12,7 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 - Add subtle animated transitions for screen navigation, selection, card sizing, and button loading; provide custom theme-aware scrollbars with larger drag targets and direction-aware horizontal movement for RTL content.
 - Generate the Linux DEB package icon from the existing Windows ICO during packaging.
 - Require a valid Debian maintainer email before generating a DEB package.
-- Scope the `1.0.0` distribution to a Windows MSI for Windows 11 (x64); defer Windows 10 and Linux work.
+- Scope the `1.0.0` distribution to a portable Windows application image with an EXE launcher for Windows 11 (x64); defer Windows 10 and Linux work.
 
 ### Added
 
@@ -31,7 +31,7 @@ This is the proposed first desktop release scope. It is not a record of a publis
 - Dashboard summaries, global search, notifications, task and career calendars, and work-time tracking.
 - Arabic and English language options, light and dark themes, and configurable application preferences.
 - Offline SQLite persistence with database backup and restore.
-- Windows MSI and Linux DEB packaging configuration.
+- Windows portable application-image and Linux DEB packaging configuration.
 
 ## Versioning
 

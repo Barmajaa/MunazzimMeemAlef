@@ -6,7 +6,7 @@ It is an offline-first desktop workspace for organizing tasks, ideas, career opp
 
 ## Which operating systems are supported?
 
-The `1.0.0` release target is Windows 11 (x64), distributed as an MSI. Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks and are not part of this release. See [ROADMAP.md](ROADMAP.md) before treating a package as supported.
+The `1.0.0` release target is Windows 11 (x64), distributed as a portable application-image directory containing an EXE launcher, application files, and a bundled runtime. It is not an installer or a single-file EXE, so keep the full directory together. Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks and are not part of this release. See [ROADMAP.md](ROADMAP.md) before treating a package as supported.
 
 ## Is version 1.0.0 released?
 

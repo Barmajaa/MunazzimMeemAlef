@@ -123,7 +123,7 @@ compose.desktop {
         jvmArgs += listOf("--enable-native-access=ALL-UNNAMED")
 
         nativeDistributions {
-            targetFormats(TargetFormat.Msi, TargetFormat.Deb)
+            targetFormats(TargetFormat.Deb)
             modules("java.sql")
             packageName = "MunazzimMeemAlef"
             packageVersion = project.version.toString()

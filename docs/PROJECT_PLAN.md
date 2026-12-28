@@ -498,9 +498,9 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ## Release Preparation
 
 - [x] Finalize Release Scope — candidate scope documented for version 1.0.0.
-- [x] Define Release Requirements — the selected target is Windows 11 x64 MSI; Windows 11 package checks are recorded.
+- [x] Define Release Requirements — the selected target is a portable Windows 11 x64 application image with an EXE launcher and bundled runtime; Windows 11 image checks are recorded.
   Windows 10 and all Linux work are deferred; the project owner confirms email approval for the packaged font use.
-  Final Windows release-readiness verification remains outstanding under current release work below.
+  Gradle checks and portable image structure checks passed; a startup smoke test of the portable launcher remains outstanding below.
 - [x] Update Version Number — confirmed the configured target is already 1.0.0; no different target was supplied.
 - [x] Update CHANGELOG.md — added a clearly marked, unreleased 1.0.0 draft.
 - [x] Update README.md — replaced template text with verified project and setup information.
@@ -508,7 +508,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
     - [x] Configure the verified maintainer email for future DEB builds in `gradle.properties`; the earlier candidate
       DEB still reports `Maintainer: Barmajaa <Unknown>` and must be rebuilt before any Linux distribution.
-- [x] Review Application Icon — the extracted MSI launcher has a 32×32 icon, and the DEB contains the generated 256×256
+- [x] Review Application Icon — the previous MSI candidate's launcher has a 32×32 icon, and the DEB contains the generated 256×256
   PNG.
 - [x] Verify License Information — the app uses only the Thmanyah Sans, Serif Display, and Serif Text families and their five weights. Ticket `539417` permits app use subject to the [official online license](https://font.thmanyah.com/licenses); no separate license file is required.
     - [x] Inspect current source and Compose font resources and compare historical font paths with commit `4937ce9`; no
@@ -533,36 +533,33 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ### Windows
 
-- [x] Configure Windows Packaging — MSI target and Windows icon are configured.
-- [x] Generate Windows Distribution — Windows 1.0.0 MSI rebuilt and extracted for package-content review.
-- [x] Verify Application Installer — rebuilt MSI contains the app `LICENSE` and Thmanyah resources in its JAR, embeds
-  the Windows launcher icon, and includes the required `java.sql` runtime module.
-- [x] Test Installation — per-user MSI installed successfully in an isolated path; the existing user database remained
-  unchanged.
-- [x] Test Application Launch — the installed launcher initialized an isolated 102,400-byte database without
-  `DriverManager` errors.
-- [x] Test Application Uninstallation — MSI returned success, unregistered the product, and removed the launcher;
-  Windows Restart Manager/access errors left payload in the isolated test path, which was cleaned manually.
+- [x] Configure Windows Packaging — the portable app-image task and Windows icon are configured; no Windows installer target is selected.
+- [x] Generate Windows Distribution — the Windows 1.0.0 portable application image was generated.
+- [x] Verify Portable Application Image — the image contains the EXE launcher, application payload, and bundled `runtime` directory; the launcher is unsigned.
+- [x] Record Historical MSI Installation Check — the previous per-user MSI installed in an isolated path and the existing user database remained unchanged; this does not validate the current portable distribution.
+- [x] Record Historical MSI Launch Check — the previous installed launcher initialized an isolated 102,400-byte database without `DriverManager` errors; the current portable launcher has not been separately launch-tested.
+- [x] Record Historical MSI Uninstallation Check — the prior MSI test returned success and unregistered the product, but Windows Restart Manager/access errors left payload in the isolated path, which was cleaned manually; this is not a current release test.
 
 ## Release Verification
 
-- [x] Test Clean Installation
+- [x] Record Historical Clean Installation — the previous MSI candidate passed; this does not apply to the current portable distribution.
 - [x] Test Application Upgrade — the v1-to-v2 migration test preserves existing notifications.
 - [x] Verify Data Persistence — tasks and settings remain available after closing and reopening a file-backed database.
 - [x] Verify Default Settings — a fresh profile opens in Arabic on the home page with the system theme selected.
-- [x] Verify Application Startup
+- [ ] Smoke-test Portable Application Startup — outstanding for the Windows 11 x64 image.
 - [x] Verify Core Features — the complete `:shared:jvmTest` suite passes, including repository, use-case, and UI tests.
-- [x] Verify Release Artifacts — the rebuilt 1.0.0 MSI was extracted and inspected; neither Windows nor Linux artifacts
-  have been published. Earlier DEB inspection is historical only.
+- [x] Verify Release Artifacts — the current Windows portable image was generated and inspected for its EXE launcher and bundled runtime; neither Windows nor Linux artifacts have been published. The MSI and DEB inspections are historical only.
 
 ## Publishing
 
-The current release is Windows 11 x64 only, distributed as an MSI. Windows 10 and Linux release work remain deferred
-separately. The following Windows publishing and final readiness tasks are outstanding:
+The current release is Windows 11 x64 only, distributed as a portable application-image directory with an EXE launcher
+and bundled runtime. Windows 10 and Linux release work remain deferred
+separately. The image was built and its structure checked; the following validation and publishing tasks remain outstanding:
 
-- [ ] Complete final release-readiness review, including checking for known release-blocking bugs.
+- [x] Run automated release checks and inspect the portable image — Gradle `check` and image generation passed, no public GitHub issues were found, and the EXE launcher is unsigned.
+- [ ] Smoke-test startup from the portable Windows application image.
 - [ ] Create Git release tag `v1.0.0`.
-- [ ] Prepare the GitHub release and upload the Windows MSI.
+- [ ] Prepare the GitHub release and upload an archive of the complete portable Windows image (not the EXE by itself).
 - [ ] Publish the release notes.
 - [ ] Verify download links.
 - [ ] Announce the Windows release.
@@ -600,8 +597,8 @@ Windows 10 x64 support is outside the `1.0.0` release. Assess support separately
 before making a Windows 10 support commitment.
 
 - [ ] Assess Windows 10 x64 compatibility and decide whether to support it.
-- [ ] Test application installation, launch, upgrade, and uninstallation on Windows 10 x64.
-- [ ] Verify Windows 10-specific MSI packaging and runtime behavior.
+- [ ] Test the portable application image, launch, and upgrade behavior on Windows 10 x64.
+- [ ] Verify Windows 10-specific portable application-image and runtime behavior.
 
 ### Linux
 
@@ -610,7 +607,7 @@ The completed DEB build and inspection below are historical work only and do not
 
 - [x] Configure Linux Packaging — DEB target is configured.
 - [x] Generate Linux Distribution — Linux x64 release DEB built with `appVersion=1.0.0` and inspected.
-- [x] Select Supported Package Formats — MSI for the Windows 11 x64 `1.0.0` distribution; Windows 10 and Linux deferred.
+- [x] Select Supported Distribution — portable application image for the Windows 11 x64 `1.0.0` distribution; Windows 10 and Linux deferred. The DEB target remains historical and outside this release.
 - [x] Verify Application Package — release DEB metadata, MIT copyright notice, generated icon, and Thmanyah font
   resources verified.
 - [ ] Test Installation — deferred to future Linux work.
@@ -627,9 +624,9 @@ A release can be considered ready when:
 - [x] All planned release features are implemented.
 - [x] Critical and high-priority tests pass — forced `:shared:jvmTest` runs passed with JDK `25` on Windows; the earlier
   Ubuntu/WSL run is historical and Linux testing is not required for this Windows-only release.
-- [ ] No known release-blocking bugs remain — final readiness review is still required for the Windows release.
-- [x] Windows distribution is verified on Windows 11 x64 — MSI installation, launch, and uninstallation checks are recorded.
+- [ ] Complete final release-readiness review for the portable distribution — automated checks found no known release-blocking application bugs and the public issue tracker had no issues; startup smoke testing remains outstanding, and the EXE launcher is unsigned.
+- [x] Windows portable image generation and structure are verified on Windows 11 x64; prior MSI installation and uninstallation checks are historical and do not verify the current portable distribution.
 - [x] Windows 10 support and all Linux packaging and validation are outside `1.0.0`; Windows 10 testing remains future work.
 - [x] Documentation is updated.
 - [x] Release notes are prepared.
-- [ ] Release artifacts are published — the Windows MSI remains unpublished.
+- [ ] Release artifacts are published — the Windows portable application-image archive remains unpublished.

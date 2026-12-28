@@ -41,13 +41,14 @@ This file tracks completed feature work, the requested GitHub documentation setu
 
 ## Release status
 
-The project owner confirms email approval for the packaged Thmanyah font use. Windows 11 (x64) installation, launch, upgrade, and uninstall checks are recorded. The `1.0.0` Windows release remains unpublished; final readiness review and publishing are current, outstanding work, not deferred. See the [roadmap](ROADMAP.md) and [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
+The project owner confirms email approval for the packaged Thmanyah font use. The previous MSI candidate's installation, launch, upgrade, and uninstall checks are historical and do not validate the current portable distribution. Gradle `check` passed, the portable Windows application image was generated and inspected for its EXE launcher and bundled runtime, and the public GitHub issue tracker had no issues. The portable launcher still needs a startup smoke test and is unsigned. The `1.0.0` Windows release remains unpublished; its tag, GitHub release, portable archive upload, download verification, and announcement remain outstanding. See the [roadmap](ROADMAP.md) and [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Current Windows release work
 
-- [ ] Complete final release-readiness review, including checking for known release-blocking bugs.
+- [x] Complete automated release checks — `check` and portable application-image generation passed; its EXE launcher and bundled runtime are present, no public GitHub issues were found, and the launcher is unsigned.
+- [ ] Smoke-test startup from the portable Windows application image.
 - [ ] Create the Git release tag and prepare the GitHub release.
-- [ ] Upload the Windows MSI and publish the release notes.
+- [ ] Archive and upload the portable Windows application image and publish the release notes.
 - [ ] Verify download links and announce the release.
 
 ## Future Windows 10 work
@@ -55,8 +56,8 @@ The project owner confirms email approval for the packaged Thmanyah font use. Wi
 Windows 10 x64 is not part of `1.0.0`; decide on support separately and verify compatibility before making a support commitment.
 
 - [ ] Assess Windows 10 x64 compatibility and decide whether to support it.
-- [ ] Test application installation, launch, upgrade, and uninstallation on Windows 10 x64.
-- [ ] Verify Windows 10-specific MSI packaging and runtime behavior.
+- [ ] Test the portable application image, launch, and upgrade behavior on Windows 10 x64.
+- [ ] Verify Windows 10-specific portable application-image and runtime behavior.
 
 ## Deferred Linux work — future tasks
 
