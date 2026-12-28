@@ -22,14 +22,14 @@ Munazzim Meem Alef is a Kotlin desktop application built with Compose Multiplatf
 
 ## Release Scope
 
-The current `1.0.0` candidate covers the desktop workflows listed above. The Windows MSI and Linux x64 DEB have been rebuilt and inspected, but are unpublished. Minimum supported OS versions, Linux installation and interactive runtime checks, upgrade testing, a valid Debian maintainer contact, and Thmanyah font-license approval remain open. Do not distribute until the outstanding items in the [release notes](releases/v1.0.0/RELEASE_NOTES.md) are cleared.
+The `1.0.0` candidate targets Windows 11 (x64) and is planned for distribution as a Windows MSI only. Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks; earlier Linux DEB work is historical and not part of this release. The project owner confirms that email approval for the packaged Thmanyah font use was received. Final release-readiness review and Windows publishing steps remain outstanding and are part of the current release scope; the release remains unpublished. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Technology
 
 - Kotlin `2.4.21` and Kotlin Multiplatform
 - Compose Multiplatform `1.12.2` with Material 3
 - SQLDelight `2.4.1` and SQLite
-- Gradle Wrapper `9.5.1`
+- Gradle Wrapper `9.9.4`
 - JDK `25` toolchain for development and builds
 
 ## Build and Run
@@ -48,19 +48,9 @@ Build the Windows MSI package with:
 .\gradlew.bat :desktopApp:packageMsi
 ```
 
-### Linux
+### Linux (deferred)
 
-```shell
-./gradlew :desktopApp:run
-```
-
-Build the Debian package with:
-
-```shell
-./gradlew :desktopApp:packageDeb
-```
-
-The Windows 1.0.0 MSI and Linux x64 1.0.0 DEB were rebuilt from the current source and inspected with the Thmanyah font resources. The DEB launcher initialized an isolated database under Ubuntu 26.04/WSL2, but WSLg could not create a Linux GL context; package installation and interactive Linux behavior remain unverified.
+Linux build, package, and runtime guidance is deferred to future tasks. A Linux DEB was built and inspected during earlier candidate work, but Linux is not a supported or planned distribution target for `1.0.0`.
 
 ## Data and Privacy
 
@@ -85,4 +75,4 @@ The application uses a local SQLite database; there is no cloud account or synch
 
 ## License
 
-The application is licensed under the [MIT License](LICENSE); see [license details](LICENSE.md). The UI uses only the Thmanyah Sans, Serif Display, and Serif Text families in Light, Regular, Medium, Bold, and Black weights. Ticket `539417` permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); the applicable license version and repository-administrator review remain unresolved. Internal approval is required before distribution and must not imply Thmanyah's endorsement or affiliation.
+The application is licensed under the [MIT License](LICENSE); see [license details](LICENSE.md). The UI uses only the Thmanyah Sans, Serif Display, and Serif Text families in Light, Regular, Medium, Bold, and Black weights. The project owner confirms email approval for this packaged use; the [published online font license](https://font.thmanyah.com/licenses) remains applicable. Do not imply Thmanyah's endorsement or affiliation.

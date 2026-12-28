@@ -39,14 +39,28 @@ This file tracks completed feature work, the requested GitHub documentation setu
 
 - [x] Profile global search with representative large datasets and define measurable loading and first-page rendering budgets; see [global-search profile](docs/performance/GLOBAL_SEARCH.md).
 
-## Open release work
+## Release status
 
-These items remain open and are tracked in the [roadmap](ROADMAP.md) and [1.0.0 draft release notes](releases/v1.0.0/RELEASE_NOTES.md):
+The project owner confirms email approval for the packaged Thmanyah font use. Windows 11 (x64) installation, launch, upgrade, and uninstall checks are recorded. The `1.0.0` Windows release remains unpublished; final readiness review and publishing are current, outstanding work, not deferred. See the [roadmap](ROADMAP.md) and [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
-- [ ] Complete repository-administrator review of the applicable Thmanyah font license and current/historical font copies; record compliance approval before distribution.
-- [ ] Define supported operating-system versions and architectures; verify install, launch, upgrade, and uninstall on each supported target.
-- [ ] Set a valid Debian package maintainer contact and complete Linux interactive runtime verification.
-- [ ] Publish release artifacts and notes, and create a Git tag only after all release gates pass.
+## Current Windows release work
+
+- [ ] Complete final release-readiness review, including checking for known release-blocking bugs.
+- [ ] Create the Git release tag and prepare the GitHub release.
+- [ ] Upload the Windows MSI and publish the release notes.
+- [ ] Verify download links and announce the release.
+
+## Future Windows 10 work
+
+Windows 10 x64 is not part of `1.0.0`; decide on support separately and verify compatibility before making a support commitment.
+
+- [ ] Assess Windows 10 x64 compatibility and decide whether to support it.
+- [ ] Test application installation, launch, upgrade, and uninstallation on Windows 10 x64.
+- [ ] Verify Windows 10-specific MSI packaging and runtime behavior.
+
+## Deferred Linux work — future tasks
+
+All Linux support, packaging, release, and platform-validation work are deferred and are not part of `1.0.0`. Do not treat the earlier DEB build or inspection as a release commitment.
 
 ## Future candidates
 

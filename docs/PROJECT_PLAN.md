@@ -469,10 +469,9 @@ Tasks should be tracked using the Kanban board and completed according to their 
 
 ## Cross-Platform Testing
 
-- [x] Test Application on Windows for this release candidate
-- [ ] Test Application on Linux for this release candidate — `:shared:jvmTest` passed on Ubuntu 26.04 x86_64 under WSL2
-  and the DEB launcher initialized an isolated database, but WSLg reported `Cannot create Linux GL context`; interactive
-  Linux GUI verification remains incomplete.
+- [x] Test Application on Windows 11 x64 for this release candidate
+- [ ] Test Application on Linux — all Linux platform testing is deferred to a future task; it is not required for the
+  Windows-only `1.0.0` release. Earlier Ubuntu/WSL checks are historical results only.
 - [x] Verify Database Compatibility
 - [x] Verify File System Operations
 - [x] Verify Application Startup
@@ -499,31 +498,29 @@ Tasks should be tracked using the Kanban board and completed according to their 
 ## Release Preparation
 
 - [x] Finalize Release Scope — candidate scope documented for version 1.0.0.
-- [ ] Verify Release Requirements — Gradle checks pass and the UI uses only Thmanyah resources. The release-version MSI
-  and DEB have been rebuilt and inspected; supported targets, Linux installation and interactive runtime checks, upgrade
-  testing, font approval, and a valid Debian maintainer contact remain.
+- [x] Define Release Requirements — the selected target is Windows 11 x64 MSI; Windows 11 package checks are recorded.
+  Windows 10 and all Linux work are deferred; the project owner confirms email approval for the packaged font use.
+  Final Windows release-readiness verification remains outstanding under current release work below.
 - [x] Update Version Number — confirmed the configured target is already 1.0.0; no different target was supplied.
 - [x] Update CHANGELOG.md — added a clearly marked, unreleased 1.0.0 draft.
 - [x] Update README.md — replaced template text with verified project and setup information.
-- [x] Update ROADMAP.md — recorded release readiness and remaining blockers.
+- [x] Update ROADMAP.md — recorded release scope, email approval, and current Windows publishing work.
 - [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
-    - [ ] Provide a valid Debian maintainer contact; the rebuilt 1.0.0 DEB still reports
-      `Maintainer: Barmajaa <Unknown>`.
+    - [x] Configure the verified maintainer email for future DEB builds in `gradle.properties`; the earlier candidate
+      DEB still reports `Maintainer: Barmajaa <Unknown>` and must be rebuilt before any Linux distribution.
 - [x] Review Application Icon — the extracted MSI launcher has a 32×32 icon, and the DEB contains the generated 256×256
   PNG.
-- [x] Verify License Information — the app uses only the Thmanyah Sans, Serif Display, and Serif Text families and their
-  five weights. Ticket `539417` permits app use subject to
-  the [official online license](https://font.thmanyah.com/licenses); no separate license file is required.
+- [x] Verify License Information — the app uses only the Thmanyah Sans, Serif Display, and Serif Text families and their five weights. Ticket `539417` permits app use subject to the [official online license](https://font.thmanyah.com/licenses); no separate license file is required.
     - [x] Inspect current source and Compose font resources and compare historical font paths with commit `4937ce9`; no
       differences were found.
-    - [x] Establish the applicable license version and complete repository-administrator review.
     - [x] Inspect the earlier MSI/DEB package contents and the historical OTF resources.
     - [x] Replace platform font families with the 15 packaged Thmanyah OTF variants used by Compose resources.
     - [x] Rebuild and inspect the release-version MSI and DEB; both 1.0.0 artifacts were rebuilt from the current source
       and their packaged Thmanyah resources were verified.
 - [x] Use Official Font License Source — the [official website](https://font.thmanyah.com/licenses) is the authoritative
-  reference; no duplicate local license notice is maintained, and internal compliance review remains outstanding.
-- [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; do not publish yet.
+  reference; email approval for the packaged font use is confirmed by the project owner, and no duplicate local license
+  notice is maintained.
+- [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; publication remains pending as part of the current Windows release work.
 
 ## Project and Contributor Documentation
 
@@ -547,19 +544,6 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Test Application Uninstallation — MSI returned success, unregistered the product, and removed the launcher;
   Windows Restart Manager/access errors left payload in the isolated test path, which was cleaned manually.
 
-### Linux
-
-- [x] Configure Linux Packaging — DEB target is configured.
-- [x] Generate Linux Distribution — Linux x64 release DEB built with `appVersion=1.0.0` and inspected.
-- [x] Select Supported Package Formats — MSI for Windows and DEB for Linux.
-- [x] Verify Application Package — release DEB metadata, MIT copyright notice, generated icon, and Thmanyah font
-  resources verified.
-- [ ] Test Installation — system installation was not run because interactive `sudo` is unavailable; isolated `dpkg`
-  staging could not run the package's desktop-menu post-install action.
-- [ ] Test Application Launch — the launcher initialized an isolated database, but WSLg could not create a Linux GL
-  context.
-- [ ] Test Application Uninstallation — requires a completed installation test.
-
 ## Release Verification
 
 - [x] Test Clean Installation
@@ -568,19 +552,24 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Verify Default Settings — a fresh profile opens in Arabic on the home page with the system theme selected.
 - [x] Verify Application Startup
 - [x] Verify Core Features — the complete `:shared:jvmTest` suite passes, including repository, use-case, and UI tests.
-- [x] Verify Release Artifacts — rebuilt 1.0.0 MSI and DEB were extracted and inspected; neither has been published.
+- [x] Verify Release Artifacts — the rebuilt 1.0.0 MSI was extracted and inspected; neither Windows nor Linux artifacts
+  have been published. Earlier DEB inspection is historical only.
 
 ## Publishing
 
-- [ ] Create Git Release Tag
-- [ ] Prepare GitHub Release
-- [ ] Upload Windows Release Files
-- [ ] Upload Linux Release Files
-- [ ] Publish Release Notes
-- [ ] Verify Download Links
-- [ ] Announce the Release
+The current release is Windows 11 x64 only, distributed as an MSI. Windows 10 and Linux release work remain deferred
+separately. The following Windows publishing and final readiness tasks are outstanding:
 
-## Post-Release
+- [ ] Complete final release-readiness review, including checking for known release-blocking bugs.
+- [ ] Create Git release tag `v1.0.0`.
+- [ ] Prepare the GitHub release and upload the Windows MSI.
+- [ ] Publish the release notes.
+- [ ] Verify download links.
+- [ ] Announce the Windows release.
+
+## Post-Release — Future Tasks
+
+These tasks begin after a future publication; none has been performed for `1.0.0` yet.
 
 - [ ] Monitor Reported Issues
 - [ ] Review User Feedback
@@ -605,6 +594,30 @@ Features that are not part of the initial release but may be considered later.
 - [ ] Additional Languages
 - [ ] Additional Platform Support
 
+### Windows 10
+
+Windows 10 x64 support is outside the `1.0.0` release. Assess support separately and complete platform verification
+before making a Windows 10 support commitment.
+
+- [ ] Assess Windows 10 x64 compatibility and decide whether to support it.
+- [ ] Test application installation, launch, upgrade, and uninstallation on Windows 10 x64.
+- [ ] Verify Windows 10-specific MSI packaging and runtime behavior.
+
+### Linux
+
+All further Linux packaging, installation, launch, upgrade, uninstall, and distribution work is deferred to future tasks.
+The completed DEB build and inspection below are historical work only and do not make Linux part of `1.0.0`.
+
+- [x] Configure Linux Packaging — DEB target is configured.
+- [x] Generate Linux Distribution — Linux x64 release DEB built with `appVersion=1.0.0` and inspected.
+- [x] Select Supported Package Formats — MSI for the Windows 11 x64 `1.0.0` distribution; Windows 10 and Linux deferred.
+- [x] Verify Application Package — release DEB metadata, MIT copyright notice, generated icon, and Thmanyah font
+  resources verified.
+- [ ] Test Installation — deferred to future Linux work.
+- [ ] Test Application Launch — deferred to future Linux work.
+- [ ] Test Application Upgrade — deferred to future Linux work.
+- [ ] Test Application Uninstallation — deferred to future Linux work.
+
 ---
 
 # Project Completion Criteria
@@ -612,12 +625,11 @@ Features that are not part of the initial release but may be considered later.
 A release can be considered ready when:
 
 - [x] All planned release features are implemented.
-- [x] Critical and high-priority tests pass — forced `:shared:jvmTest` runs passed with JDK `25` on Windows and Ubuntu
-  26.04 x86_64 under WSL2.
-- [ ] No known release-blocking bugs remain.
-- [x] Windows distribution is verified — current 1.0.0 MSI rebuilt, extracted, and launched with an isolated valid
-  SQLite database.
-- [ ] Linux distribution is verified.
+- [x] Critical and high-priority tests pass — forced `:shared:jvmTest` runs passed with JDK `25` on Windows; the earlier
+  Ubuntu/WSL run is historical and Linux testing is not required for this Windows-only release.
+- [ ] No known release-blocking bugs remain — final readiness review is still required for the Windows release.
+- [x] Windows distribution is verified on Windows 11 x64 — MSI installation, launch, and uninstallation checks are recorded.
+- [x] Windows 10 support and all Linux packaging and validation are outside `1.0.0`; Windows 10 testing remains future work.
 - [x] Documentation is updated.
 - [x] Release notes are prepared.
-- [ ] Release artifacts are published.
+- [ ] Release artifacts are published — the Windows MSI remains unpublished.

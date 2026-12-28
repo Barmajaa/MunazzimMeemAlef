@@ -1,8 +1,8 @@
 # Munazzim Meem Alef 1.0.0 — Release Notes (Draft)
 
-**Status:** Draft; not approved or published.  
+**Status:** Draft; not published.
 **Release date:** TBD.  
-**Version source:** `appVersion=1.0.0` in `gradle.properties`. The current Windows MSI and Linux x64 DEB were rebuilt and inspected, but remain unpublished; no Git release tag was found.
+**Version source:** `appVersion=1.0.0` in `gradle.properties`. Only the Windows 11 x64 MSI is planned for `1.0.0`; Windows 10 and Linux support and release work are deferred to future tasks. No Git release tag was found.
 
 ## Overview
 
@@ -19,17 +19,21 @@ Munazzim Meem Alef is an offline-first desktop workspace for personal tasks, ide
 
 ## Planned Distribution
 
-- Windows installer: MSI.
-- Linux package: DEB.
+- Windows installer: MSI for Windows 11 (x64).
+- Windows 10 and Linux: support, packaging, and validation deferred to future tasks; not part of `1.0.0`.
 
-The Windows MSI and Linux x64 DEB were rebuilt with `appVersion=1.0.0` and inspected for the Thmanyah resources. The DEB launcher initialized an isolated database under Ubuntu 26.04/WSL2, but WSLg could not create a Linux GL context. Linux package installation and interactive behavior remain unverified.
+The Windows 11 MSI was rebuilt with `appVersion=1.0.0` and inspected for the Thmanyah resources. Windows 10 testing and all Linux packaging, installation, runtime, upgrade, and uninstall work are deferred to future tasks. Earlier Linux DEB and WSL checks are historical only. Final release-readiness review and Windows publication remain outstanding current release work; this candidate remains unpublished.
 
-## Release Blockers
+## Recorded Status and Pending Windows Release Work
 
-- Forced `:shared:jvmTest` runs pass with JDK `25` on Windows and Ubuntu 26.04 x86_64 under WSL2. The current 1.0.0 MSI and DEB build successfully and their packaged font resources were inspected.
-- The UI uses only the Thmanyah Sans, Serif Display, and Serif Text families in Light, Regular, Medium, Bold, and Black weights. The applicable license version and repository-administrator review remain unresolved. Ticket `539417` permits app use subject to the [official online font license](https://font.thmanyah.com/licenses); no separate license file is required. Internal review does not waive the published terms. Do not distribute until compliance review is complete or imply Thmanyah's endorsement or affiliation.
+- Forced `:shared:jvmTest` runs pass with JDK `25` on Windows. The previous Ubuntu/WSL test and Linux DEB inspection are historical only; Linux verification is deferred.
+- The project owner confirms email approval for the packaged Thmanyah font use. The published license terms continue to apply; do not imply Thmanyah's endorsement or affiliation.
 - The application MIT license is included.
-- The extracted MSI launcher contains a 32×32 icon, and the release DEB contains the generated 256×256 PNG. Minimum supported OS versions and architectures are undefined; Linux installation, interactive launch, upgrade, and uninstall checks remain outstanding. The DEB metadata needs a valid maintainer contact (`Maintainer: Barmajaa <Unknown>`).
-- Commit `4937ce9` containing Thmanyah font binaries is present in `origin/main`. Review current and historical font binaries with repository administrators before further repository or release distribution; do not rewrite history without that review.
+- The extracted MSI launcher contains a 32×32 icon. Windows 11 (x64) is the selected support target; Windows 10 and Linux work are deferred to future tasks.
 
-Do not publish these notes or tag `v1.0.0` until the blockers above are resolved and the release requirements are verified.
+The following Windows release work remains outstanding and is not deferred:
+
+- Complete final release-readiness review, including checking for known release-blocking bugs.
+- Create the Git release tag and prepare the GitHub release.
+- Upload the Windows MSI, publish these release notes, and verify download links.
+- Announce the release.

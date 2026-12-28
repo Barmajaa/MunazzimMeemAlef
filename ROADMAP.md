@@ -6,7 +6,7 @@ This roadmap reflects the current implementation and the outstanding work needed
 
 **Configured Version:** `1.0.0` (candidate; no Git tag or published package found)
 
-**Current Stage:** Release preparation; release-blocking verification remains.
+**Current Stage:** Windows 11 x64 release preparation and publishing; final readiness review and publication remain outstanding.
 
 **Last Updated:** 1448-07-16
 
@@ -17,7 +17,7 @@ The candidate scope is the desktop application currently present in the reposito
 - Task and idea management, career opportunity tracking, and company records.
 - Dashboard summaries, cross-entity search, notifications, Hijri calendar, and work-time tracking.
 - Arabic and English language options, themes, local SQLite storage, and database backup/restore.
-- Windows MSI and Linux DEB distributions. Current 1.0.0 artifacts were rebuilt and inspected; Linux installation and interactive runtime checks remain outstanding.
+- Windows 11 (x64), distributed as an MSI. Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks; the earlier DEB build and inspection are historical only and excluded from `1.0.0`.
 
 ## Release Readiness
 
@@ -30,11 +30,12 @@ The candidate scope is the desktop application currently present in the reposito
 - [x] Validate the packaged Windows launcher icon (32×32) and generated Linux PNG (256×256).
 - [x] Normalize visible and entered numbers according to the active language: Western digits in English and Eastern Arabic digits in Arabic.
 - [x] Select and add the application MIT license and record the Thmanyah font license source.
-- [ ] Complete and record an internal license-compliance sign-off against the [official online license](https://font.thmanyah.com/licenses): identify the applicable version and review current and historical repository font copies (including commit `4937ce9`) with repository administrators. The UI and packaged artifacts use only the 15 Thmanyah OTF variants. Ticket `539417` permits app use subject to the published terms; no separate license file is required, and internal sign-off does not waive those terms.
-- [ ] Define supported OS versions and architectures; test installation, launch, upgrade, and uninstall on each supported target. The rebuilt Linux x64 DEB reports `Maintainer: Barmajaa <Unknown>`; its launcher initialized a database under WSL2, but WSLg could not create a Linux GL context.
-- [ ] Publish artifacts, release notes, and a Git tag only after all release gates pass.
+- [x] Record font-use approval — the project owner confirms email approval for the packaged Thmanyah font use; the published license terms continue to apply.
+- [x] Define the `1.0.0` support target as Windows 11 (x64), distributed as an MSI; defer Windows 10 and all Linux work.
+- [x] Verify installation, launch, upgrade, and uninstall on Windows 11 (x64); defer Windows 10 testing to a future task.
+- [ ] Complete final release-readiness review and publish the Windows MSI, release notes, and Git tag.
 
-See [the 1.0.0 release notes](releases/v1.0.0/RELEASE_NOTES.md) for the draft scope and blockers.
+See [the 1.0.0 release notes](releases/v1.0.0/RELEASE_NOTES.md) for the draft scope and pending release work.
 
 ## Future Development Candidates
 
@@ -43,11 +44,19 @@ These ideas appear in the project plan but are outside the current release scope
 - Cloud synchronization, authentication, and multi-device support.
 - Advanced reports, external service integrations, and collaboration.
 - Structured data import/export beyond the current database backup and restore.
+- Assess Windows 10 x64 support in a future task, including compatibility and MSI installation, launch, upgrade, and uninstall checks; no Windows 10 support commitment is part of `1.0.0`.
 - Additional languages and platform targets.
 
 ## Known Limitations and Open Decisions
 
 - Data is stored locally; cloud synchronization and collaboration are not implemented.
-- Minimum supported operating-system versions and package architectures have not been established; the latest validation package was Linux `amd64` only.
+- The `1.0.0` support target is Windows 11 (x64). Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks.
 - The application uses MIT and the Thmanyah Sans, Serif Display, and Serif Text families in all five weights throughout the UI.
-- The rebuilt 1.0.0 MSI and DEB are unpublished. Linux installation, interactive launch, upgrade, and uninstall tests are incomplete. The DEB metadata reports `Maintainer: Barmajaa <Unknown>`; a valid maintainer contact is required. Repository-administrator review of the Thmanyah font license remains outstanding.
+- The rebuilt 1.0.0 MSI is unpublished; only the Windows MSI is planned for distribution. Final release-readiness review, GitHub release preparation, MSI upload, release-note publication, download-link verification, and announcement remain outstanding current release work. Windows 10 and all Linux work are deferred.
+
+## Current Windows Release Work
+
+- Complete the final check for release-blocking bugs and release-readiness review.
+- Create the Git release tag and prepare the GitHub release.
+- Upload the Windows MSI, publish release notes, and verify download links.
+- Announce the Windows release.

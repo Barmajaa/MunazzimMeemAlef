@@ -11,6 +11,8 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 - Use only the Thmanyah Sans, Serif Display, and Serif Text families and their Light, Regular, Medium, Bold, and Black variants throughout the UI.
 - Add subtle animated transitions for screen navigation, selection, card sizing, and button loading; provide custom theme-aware scrollbars with larger drag targets and direction-aware horizontal movement for RTL content.
 - Generate the Linux DEB package icon from the existing Windows ICO during packaging.
+- Require a valid Debian maintainer email before generating a DEB package.
+- Scope the `1.0.0` distribution to a Windows MSI for Windows 11 (x64); defer Windows 10 and Linux work.
 
 ### Added
 

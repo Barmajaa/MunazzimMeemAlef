@@ -123,7 +123,7 @@ language.
 - Bold: 700
 - Black: 900
 
-Thmanyah's email response (ticket `539417`) permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); no separate license attachment is required. The applicable version and repository-administrator review have not been established. The UI packages the 15 Thmanyah OTF resources. Do not distribute or imply Thmanyah's endorsement or affiliation until the internal compliance review is complete.
+Thmanyah's email response (ticket `539417`) permits app use subject to the [published online font license](https://font.thmanyah.com/licenses); no separate license attachment is required. The published terms continue to apply. The project owner confirms email approval for this packaged use. The UI packages 15 Thmanyah OTF resources; do not imply Thmanyah's endorsement or affiliation.
 
 ### 3.3 Typography Scale
 

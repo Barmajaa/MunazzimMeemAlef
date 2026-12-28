@@ -6,7 +6,7 @@ Thank you for considering a contribution to Munazzim Meem Alef. This guide descr
 
 - Check the [issue tracker](https://github.com/Barmajaa/MunazzimMeemAlef/issues) for existing reports or proposals. For a substantial change, open an issue first so the scope can be discussed.
 - Keep contributions focused and explain the user need or problem they address.
-- Do not add credentials, personal data, generated build output, or third-party assets unless their license and redistribution terms have been verified. In particular, review the open Thmanyah font-license compliance item in the [roadmap](ROADMAP.md) before changing or distributing font resources.
+- Do not add credentials, personal data, generated build output, or third-party assets unless their license and redistribution terms have been verified. Follow the published terms for Thmanyah font resources and the current release scope in the [roadmap](ROADMAP.md).
 
 ## Development setup
 

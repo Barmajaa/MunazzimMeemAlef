@@ -6,7 +6,7 @@ It is an offline-first desktop workspace for organizing tasks, ideas, career opp
 
 ## Which operating systems are supported?
 
-The project configures Windows MSI and Linux DEB packaging, but minimum supported operating-system versions and architectures have not been established. Linux installation and interactive behavior, as well as install/upgrade/uninstall coverage, remain open release checks. See [ROADMAP.md](ROADMAP.md) before treating a package as a supported release.
+The `1.0.0` release target is Windows 11 (x64), distributed as an MSI. Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks and are not part of this release. See [ROADMAP.md](ROADMAP.md) before treating a package as supported.
 
 ## Is version 1.0.0 released?
 
@@ -22,11 +22,11 @@ The application provides Arabic and English options, right-to-left support, and 
 
 ## How can I build and run it?
 
-Use JDK `25` and the Gradle wrapper. On Windows run `.\gradlew.bat :desktopApp:run`; on Linux run `./gradlew :desktopApp:run`. See the [README](README.md) for package commands and more detail.
+Use JDK `25` and the Gradle wrapper. For the current Windows release target, run `.\gradlew.bat :desktopApp:run` on Windows. Linux build and run guidance is deferred to future tasks. See the [README](README.md) for more detail.
 
 ## What license applies?
 
-The application code is under MIT; the full text is in [`LICENSE`](LICENSE). Third-party fonts have separate terms. The applicable Thmanyah font license version and administrator review remain unresolved, so distribution is blocked until that compliance review is complete. See [LICENSE.md](LICENSE.md) and the [official Thmanyah font license](https://font.thmanyah.com/licenses).
+The application code is under MIT; the full text is in [`LICENSE`](LICENSE). Third-party fonts have separate terms. The project owner confirms email approval for the packaged Thmanyah font use. See [LICENSE.md](LICENSE.md) and the [official Thmanyah font license](https://font.thmanyah.com/licenses).
 
 ## Where should I ask for help or report an issue?
 

@@ -2,7 +2,7 @@
 
 ## Current status
 
-No user-facing feature or public API has been announced as deprecated in the current repository. The `1.0.0` version remains an unpublished release candidate; see the [roadmap](ROADMAP.md) for release blockers. This policy does not announce a removal or support timeline.
+No user-facing feature or public API has been announced as deprecated in the current repository. The `1.0.0` Windows release remains unpublished; final readiness review and publishing are outstanding current release work as recorded in the [roadmap](ROADMAP.md). This policy does not announce a removal or support timeline.
 
 ## How deprecations will be handled
 

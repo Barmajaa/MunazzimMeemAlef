@@ -5,6 +5,8 @@ import java.nio.file.Files
 import javax.imageio.ImageIO
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
@@ -45,6 +47,19 @@ abstract class GenerateLinuxPackageIcon : DefaultTask() {
     }
 }
 
+abstract class ValidateDebMaintainerEmail : DefaultTask() {
+    @get:Input
+    abstract val maintainerEmail: Property<String>
+
+    @TaskAction
+    fun validate() {
+        val email = maintainerEmail.get().trim()
+        require(Regex("""^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$""").matches(email)) {
+            "Set a valid Debian maintainer email with -PdebMaintainerEmail=<email> before building the DEB package"
+        }
+    }
+}
+
 kotlin {
     jvmToolchain(25)
 }
@@ -65,6 +80,10 @@ tasks.processResources {
 }
 
 val linuxPackageIcon = layout.buildDirectory.file("generated/distribution/MunazzimMeemAlef.png")
+val debMaintainerEmail = providers.gradleProperty("debMaintainerEmail")
+val validateDebMaintainerEmail = tasks.register<ValidateDebMaintainerEmail>("validateDebMaintainerEmail") {
+    maintainerEmail.set(debMaintainerEmail.orElse(""))
+}
 val generateLinuxPackageIcon = tasks.register<GenerateLinuxPackageIcon>("generateLinuxPackageIcon") {
     sourceIcon.set(rootProject.layout.projectDirectory.file("designs/MunazzimMeemAlef.ico"))
     outputIcon.set(linuxPackageIcon)
@@ -72,6 +91,7 @@ val generateLinuxPackageIcon = tasks.register<GenerateLinuxPackageIcon>("generat
 
 tasks.matching { it.name == "packageDeb" }.configureEach {
     dependsOn(generateLinuxPackageIcon)
+    dependsOn(validateDebMaintainerEmail)
 }
 
 tasks.matching { it.name == "createRuntimeImage" }.configureEach {
@@ -124,6 +144,7 @@ compose.desktop {
 
             linux {
                 packageName = "munazzim-meem-alef"
+                debMaintainer = debMaintainerEmail.orNull?.trim() ?: "Unknown"
                 iconFile.set(linuxPackageIcon)
                 shortcut = true
                 appCategory = "Office"
