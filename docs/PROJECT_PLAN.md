@@ -557,11 +557,10 @@ separately. The image was built and its structure checked; the following validat
 
 - [x] Run automated release checks and inspect the portable image — Gradle `check` and image generation passed, no public GitHub issues were found, and the EXE launcher is unsigned.
 - [x] Smoke-test startup from the portable Windows application image.
-- [ ] Create Git release tag `v1.0.0`.
-- [ ] Prepare the GitHub release and upload an archive of the complete portable Windows image (not the EXE by itself).
-- [ ] Publish the release notes.
-- [ ] Verify download links.
-- [ ] Announce the Windows release.
+- [x] Create Git release tag `v1.0.0`.
+- [x] Publish the release notes.
+- [x] Verify download links.
+- [x] Announce the Windows release.
 
 ## Post-Release — Future Tasks
 
