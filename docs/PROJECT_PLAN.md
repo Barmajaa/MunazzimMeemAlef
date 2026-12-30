@@ -562,7 +562,7 @@ separately. The image was built, its structure checked, startup smoke-tested, an
 - [x] Prepare and validate an archive of the complete portable Windows image.
 - [x] Upload the archive and publish the release notes.
 - [x] Verify the public download link — HTTP `200`; the complete archive is available.
-- [ ] Announce the Windows release.
+- [x] Add the Windows release announcement to the README and prepare bilingual announcement copy in `releases/v1.0.0/ANNOUNCEMENT.md`; no external social-media post is claimed.
 
 ## Post-Release — Future Tasks
 

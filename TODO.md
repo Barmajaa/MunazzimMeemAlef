@@ -41,7 +41,7 @@ This file tracks completed feature work, the requested GitHub documentation setu
 
 ## Release status
 
-The project owner confirms email approval for the packaged Thmanyah font use. The previous MSI candidate's installation, launch, upgrade, and uninstall checks are historical and do not validate the current portable distribution. Gradle `check` passed, the portable Windows application image was generated and inspected for its EXE launcher and bundled runtime, and the public GitHub issue tracker had no issues. The unsigned portable launcher passed a startup smoke test, Git tag `v1.0.0` was pushed, and the complete-image archive and release notes are published on GitHub. The public download link was verified; a separate release announcement remains outstanding. See the [roadmap](ROADMAP.md) and [release notes](releases/v1.0.0/RELEASE_NOTES.md).
+The project owner confirms email approval for the packaged Thmanyah font use. The previous MSI candidate's installation, launch, upgrade, and uninstall checks are historical and do not validate the current portable distribution. Gradle `check` passed, the portable Windows application image was generated and inspected for its EXE launcher and bundled runtime, and the public GitHub issue tracker had no issues. The unsigned portable launcher passed a startup smoke test, Git tag `v1.0.0` was pushed, and the complete-image archive and release notes are published on GitHub. The public download link was verified; a bilingual release announcement is now included in the README and release documentation. No external social-media post is claimed. See the [roadmap](ROADMAP.md) and [release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Current Windows release work
 
@@ -52,7 +52,7 @@ The project owner confirms email approval for the packaged Thmanyah font use. Th
 - [x] Prepare and validate an archive containing the complete portable Windows application image.
 - [x] Upload the archive and publish the release notes.
 - [x] Verify the public download link — HTTP `200`; the complete archive is available.
-- [ ] Announce the release.
+- [x] Add the release announcement to the README and prepare bilingual announcement copy in `releases/v1.0.0/ANNOUNCEMENT.md`.
 
 ## Future Windows 10 work
 

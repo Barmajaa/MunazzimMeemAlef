@@ -6,7 +6,7 @@ This roadmap reflects the current implementation, the published Windows desktop 
 
 **Configured Version:** `1.0.0` (published as GitHub release [`v1.0.0`](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0))
 
-**Current Stage:** Windows 11 x64 portable release published; archive and public download link verified. A separate release announcement remains unconfirmed.
+**Current Stage:** Windows 11 x64 portable release published; archive and public download link verified. A bilingual release announcement is included in the README and release documentation; no external social-media post is claimed.
 
 **Last Updated:** 1448-07-21
 
@@ -40,7 +40,7 @@ The published release includes the desktop application currently present in the 
 - [x] Prepare and validate an archive of the complete portable Windows application image.
 - [x] Upload the archive and publish the release notes.
 - [x] Verify the public download link — HTTP `200`; the full archive is available.
-- [ ] Announce the Windows release.
+- [x] Add the Windows release announcement to the README and prepare bilingual announcement copy in `releases/v1.0.0/ANNOUNCEMENT.md`.
 
 See [the 1.0.0 release notes](releases/v1.0.0/RELEASE_NOTES.md) and the [published GitHub release](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0) for release details and the downloadable archive.
 
@@ -59,7 +59,7 @@ These ideas appear in the project plan but are outside the current release scope
 - Data is stored locally; cloud synchronization and collaboration are not implemented.
 - The `1.0.0` support target is Windows 11 (x64). Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks.
 - The application uses MIT and the Thmanyah Sans, Serif Display, and Serif Text families in all five weights throughout the UI.
-- The 1.0.0 portable Windows application image is published as a complete archive, and its EXE launcher is unsigned. Build, structure, and startup smoke checks passed; the `v1.0.0` GitHub release, archive upload, and release notes are public, and the download link was verified. A separate announcement remains outstanding. Windows 10 and all Linux work are deferred.
+- The 1.0.0 portable Windows application image is published as a complete archive, and its EXE launcher is unsigned. Build, structure, and startup smoke checks passed; the `v1.0.0` GitHub release, archive upload, and release notes are public, and the download link was verified. A bilingual announcement is included in the README and release documentation; external social-media publication is not claimed. Windows 10 and all Linux work are deferred.
 
 ## Current Windows Release Work
 
@@ -70,4 +70,4 @@ These ideas appear in the project plan but are outside the current release scope
 - [x] Prepare and validate an archive of the complete portable Windows application image.
 - [x] Upload the archive and publish release notes.
 - [x] Verify the public download link.
-- [ ] Announce the Windows release.
+- [x] Add the Windows release announcement to the README and prepare bilingual announcement copy in `releases/v1.0.0/ANNOUNCEMENT.md`.

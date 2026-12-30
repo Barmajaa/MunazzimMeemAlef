@@ -19,10 +19,10 @@ Munazzim Meem Alef is an offline-first desktop workspace for personal tasks, ide
 
 ## Distribution
 
-- Windows portable application image: a directory containing `MunazzimMeemAlef.exe`, application files, and a bundled runtime for Windows 11 (x64). This is not an installer or a standalone single-file EXE; keep and distribute the full directory together.
+- Windows portable application image: a directory containing `MunazzimMeemAlef.exe`, application files, and a bundled runtime for Windows 11 (x64). This is not an installer or a standalone single-file EXE; keep and distribute the full directory together. The EXE launcher is unsigned.
 - Windows 10 and Linux: support, packaging, and validation deferred to future tasks; not part of `1.0.0`.
 
-The portable Windows app image was generated with `appVersion=1.0.0` using `:desktopApp:createDistributable` and inspected: it contains the EXE launcher, application payload, and bundled runtime. Gradle `check` and image generation passed, and no public GitHub issues were found. The generated EXE launcher is unsigned. Startup was smoke-tested from the image: the Arabic main window appeared, remained responsive after 12 seconds, and closed normally. The complete portable image archive `MunazzimMeemAlef-1.0.0-windows-x64.zip` (SHA-256: `68A0EFE175D6E0FBCF38FAB0CA96F699931C483D880685A50AA1A95A1B3BD2DD`) is attached to the [published GitHub release](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0). The release notes and archive are public; the download link was verified (HTTP `200`, `119421879` bytes). Previous MSI packaging and installation checks are historical and do not validate this portable distribution. Windows 10 testing and all Linux packaging, installation, runtime, upgrade, and uninstall work are deferred to future tasks. Earlier Linux DEB and WSL checks are historical only. A separate release announcement remains outstanding.
+The portable Windows app image was generated with `appVersion=1.0.0` using `:desktopApp:createDistributable` and inspected: it contains the EXE launcher, application payload, and bundled runtime. Gradle `check` and image generation passed, and no public GitHub issues were found. Startup was smoke-tested from the image: the Arabic main window appeared, remained responsive after 12 seconds, and closed normally. The complete portable image archive `MunazzimMeemAlef-1.0.0-windows-x64.zip` (SHA-256: `68A0EFE175D6E0FBCF38FAB0CA96F699931C483D880685A50AA1A95A1B3BD2DD`) is attached to the [published GitHub release](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0). The release notes and archive are public; the download link was verified (HTTP `200`, `119421879` bytes). Previous MSI packaging and installation checks are historical and do not validate this portable distribution. Windows 10 testing and all Linux packaging, installation, runtime, upgrade, and uninstall work are deferred to future tasks. Earlier Linux DEB and WSL checks are historical only. A bilingual announcement has been added to the README and release documentation; no external social-media post is claimed.
 
 ## Recorded Validation and Release Status
 
@@ -31,7 +31,7 @@ The portable Windows app image was generated with `appVersion=1.0.0` using `:des
 - The application MIT license is included.
 - The previous MSI candidate's extracted launcher contained a 32×32 icon; the current portable image has a Windows EXE launcher and bundled runtime. Windows 11 (x64) is the selected support target; Windows 10 and Linux work are deferred to future tasks.
 
-The build, image-structure checks, portable launcher smoke test, and publication checks have passed. The separate Windows release announcement remains outstanding:
+The build, image-structure checks, portable launcher smoke test, and publication checks have passed. The README now links to a bilingual Windows release announcement:
 
 - [x] Build and structurally inspect the portable image; automated checks passed and no public GitHub issues were found. The launcher is unsigned.
 - [x] Smoke-test startup from the portable Windows application image; the application window appeared and closed normally.
@@ -40,4 +40,4 @@ The build, image-structure checks, portable launcher smoke test, and publication
 - [x] Prepare and validate an archive of the complete portable Windows image.
 - [x] Upload the archive and publish these release notes.
 - [x] Verify the public download link — HTTP `200`; the full archive is available.
-- [ ] Announce the release.
+- [x] Add the release announcement to the README and prepare bilingual announcement copy in `ANNOUNCEMENT.md`.

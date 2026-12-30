@@ -4,7 +4,7 @@ An offline-first desktop workspace for organizing tasks, ideas, career opportuni
 
 ![Munazzim Meem Alef application preview](assets/images/MunazzimMeemAlefPreview.png)
 
-> **Release status:** `1.0.0` is published for Windows 11 (x64) as a portable application image. Download the complete image archive from the [GitHub release](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0); the public download link was verified. See the [release notes](releases/v1.0.0/RELEASE_NOTES.md).
+> **Windows release — `1.0.0`:** Available for Windows 11 (x64) as a portable application image. Download the complete image archive from the [GitHub release](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0); the public download link was verified. Read the [bilingual release announcement](releases/v1.0.0/ANNOUNCEMENT.md) and [release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Overview
 
