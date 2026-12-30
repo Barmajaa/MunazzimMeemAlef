@@ -57,5 +57,5 @@ flowchart TD
     root --> designs["designs/ · application icons"]
     root --> resources["resources/fonts/ · Thmanyah font assets"]
     root --> localDatabase["munazzim.db · local database file"]
-    root --> releases["releases/v1.0.0/ · draft release notes; unpublished"]
+    root --> releases["releases/v1.0.0/ · release notes for the published Windows release"]
 ```

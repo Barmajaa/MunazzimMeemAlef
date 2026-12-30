@@ -1,18 +1,18 @@
 # Roadmap
 
-This roadmap reflects the current implementation and the outstanding work needed before a public desktop release. Priorities may change as release requirements are clarified.
+This roadmap reflects the current implementation, the published Windows desktop release, and future work. Priorities may change as requirements are clarified.
 
 ## Project Status
 
-**Configured Version:** `1.0.0` (candidate; no Git tag or published package found)
+**Configured Version:** `1.0.0` (published as GitHub release [`v1.0.0`](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0))
 
-**Current Stage:** Windows 11 x64 portable-image validation and release publishing; build and structure checks passed, while launcher smoke testing and publication remain outstanding.
+**Current Stage:** Windows 11 x64 portable release published; archive and public download link verified. A separate release announcement remains unconfirmed.
 
-**Last Updated:** 1448-07-16
+**Last Updated:** 1448-07-21
 
 ## Current Release Scope: 1.0.0
 
-The candidate scope is the desktop application currently present in the repository:
+The published release includes the desktop application currently present in the repository:
 
 - Task and idea management, career opportunity tracking, and company records.
 - Dashboard summaries, cross-entity search, notifications, Hijri calendar, and work-time tracking.
@@ -23,7 +23,7 @@ The candidate scope is the desktop application currently present in the reposito
 
 - [x] Confirm the candidate scope against the implemented screens and services.
 - [x] Confirm Gradle's configured version is `1.0.0`; no version bump was inferred without a different target.
-- [x] Update the README, changelog, roadmap, and draft release notes.
+- [x] Update the README, changelog, roadmap, and release notes.
 - [x] Review build metadata and existing Windows icon wiring.
 - [x] Run Gradle `check` with JDK `25`, forcing `:shared:jvmTest` to execute on Windows and Ubuntu 26.04 x86_64 under WSL2.
 - [x] Rebuild and inspect the previous release-version 1.0.0 Windows MSI and Linux x64 DEB; those artifacts are historical and not the current Windows distribution.
@@ -34,11 +34,15 @@ The candidate scope is the desktop application currently present in the reposito
 - [x] Define the `1.0.0` support target as a portable Windows 11 (x64) application image; defer Windows 10 and all Linux work.
 - [x] Record Windows 11 MSI installation, launch, upgrade, and uninstall checks as historical; these installer checks do not validate the current portable image.
 - [x] Verify portable image generation and structure — Gradle `check` passed, the EXE launcher and runtime are present, and no public GitHub issues were found; the launcher is unsigned.
-- [ ] Smoke-test startup from the portable Windows application image.
-- [ ] Create Git tag `v1.0.0` and prepare the GitHub release.
-- [ ] Archive and upload the portable Windows application image; publish the release notes, verify download links, and announce the Windows release.
+- [x] Smoke-test startup from the portable Windows application image.
+- [x] Create and push Git tag `v1.0.0`.
+- [x] Create the GitHub release.
+- [x] Prepare and validate an archive of the complete portable Windows application image.
+- [x] Upload the archive and publish the release notes.
+- [x] Verify the public download link — HTTP `200`; the full archive is available.
+- [ ] Announce the Windows release.
 
-See [the 1.0.0 release notes](releases/v1.0.0/RELEASE_NOTES.md) for the draft scope, completed build checks, pending launcher smoke test, and publication work.
+See [the 1.0.0 release notes](releases/v1.0.0/RELEASE_NOTES.md) and the [published GitHub release](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0) for release details and the downloadable archive.
 
 ## Future Development Candidates
 
@@ -55,12 +59,15 @@ These ideas appear in the project plan but are outside the current release scope
 - Data is stored locally; cloud synchronization and collaboration are not implemented.
 - The `1.0.0` support target is Windows 11 (x64). Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks.
 - The application uses MIT and the Thmanyah Sans, Serif Display, and Serif Text families in all five weights throughout the UI.
-- The 1.0.0 portable Windows application image is unpublished; only the full image directory (typically archived for download) is planned for distribution, and its EXE launcher is unsigned. Build and structure checks passed, but the portable launcher still needs a startup smoke test; GitHub release preparation, portable archive upload, release-note publication, download-link verification, and announcement also remain outstanding. Windows 10 and all Linux work are deferred.
+- The 1.0.0 portable Windows application image is published as a complete archive, and its EXE launcher is unsigned. Build, structure, and startup smoke checks passed; the `v1.0.0` GitHub release, archive upload, and release notes are public, and the download link was verified. A separate announcement remains outstanding. Windows 10 and all Linux work are deferred.
 
 ## Current Windows Release Work
 
 - [x] Complete automated checks and inspect the portable image — no public GitHub issues were found, and the EXE launcher is unsigned.
-- [ ] Smoke-test startup from the portable Windows application image.
-- [ ] Create the Git release tag and prepare the GitHub release.
-- [ ] Archive and upload the portable Windows application image, publish release notes, and verify download links.
+- [x] Smoke-test startup from the portable Windows application image.
+- [x] Create and push Git release tag `v1.0.0`.
+- [x] Create and publish the GitHub release.
+- [x] Prepare and validate an archive of the complete portable Windows application image.
+- [x] Upload the archive and publish release notes.
+- [x] Verify the public download link.
 - [ ] Announce the Windows release.

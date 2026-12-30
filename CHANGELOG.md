@@ -21,9 +21,9 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 - Add a persistent task-planning methodology preference with Kanban, Scrum, Timeboxing, GTD, MoSCoW, and Eisenhower Matrix options.
 - Add the application's MIT license.
 
-## [1.0.0] - Draft (not released; date TBD)
+## [1.0.0] - 1448-07-21
 
-This is the proposed first desktop release scope. It is not a record of a published release.
+First published desktop release: Windows 11 (x64), distributed as a portable application image with an EXE launcher and bundled runtime. Windows 10 and Linux are not supported by this release.
 
 ### Added
 
@@ -31,7 +31,7 @@ This is the proposed first desktop release scope. It is not a record of a publis
 - Dashboard summaries, global search, notifications, task and career calendars, and work-time tracking.
 - Arabic and English language options, light and dark themes, and configurable application preferences.
 - Offline SQLite persistence with database backup and restore.
-- Windows portable application-image and Linux DEB packaging configuration.
+- Portable Windows application-image distribution with the complete runtime bundled.
 
 ## Versioning
 

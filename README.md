@@ -2,7 +2,9 @@
 
 An offline-first desktop workspace for organizing tasks, ideas, career opportunities, and time.
 
-> **Release status:** `1.0.0` is not yet a published GitHub release. The portable Windows image passed a startup smoke test, tag `v1.0.0` is pushed, and the complete-image archive is prepared locally; GitHub release publication and download verification remain pending. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
+![Munazzim Meem Alef application preview](assets/images/MunazzimMeemAlefPreview.png)
+
+> **Release status:** `1.0.0` is published for Windows 11 (x64) as a portable application image. Download the complete image archive from the [GitHub release](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0); the public download link was verified. See the [release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Overview
 
@@ -22,7 +24,7 @@ Munazzim Meem Alef is a Kotlin desktop application built with Compose Multiplatf
 
 ## Release Scope
 
-The `1.0.0` candidate targets Windows 11 (x64) and is planned as a portable application-image directory with an EXE launcher and bundled runtime, not an installer or a standalone single-file EXE. Distribute and run the complete directory; Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks. Earlier MSI and Linux DEB work is historical and not part of this release. The project owner confirms that email approval for the packaged Thmanyah font use was received. Gradle checks, portable image generation, and a startup smoke test passed; tag `v1.0.0` was pushed and the complete-image archive is prepared locally. The GitHub release and archive upload remain pending, so the release is unpublished. The generated launcher is unsigned. See the [draft release notes](releases/v1.0.0/RELEASE_NOTES.md).
+The `1.0.0` release targets Windows 11 (x64) and is distributed as a portable application-image directory with an EXE launcher and bundled runtime, not an installer or a standalone single-file EXE. Download and run the complete directory; Windows 10 and all Linux support, packaging, and validation work are deferred to future tasks. Earlier MSI and Linux DEB work is historical and not part of this release. The project owner confirms that email approval for the packaged Thmanyah font use was received. Gradle checks, portable image generation, and a startup smoke test passed. The GitHub release and complete-image archive are published, and the download link was verified. The generated launcher is unsigned. See the [release notes](releases/v1.0.0/RELEASE_NOTES.md).
 
 ## Technology
 

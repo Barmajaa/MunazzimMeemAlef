@@ -500,9 +500,9 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Finalize Release Scope — candidate scope documented for version 1.0.0.
 - [x] Define Release Requirements — the selected target is a portable Windows 11 x64 application image with an EXE launcher and bundled runtime; Windows 11 image checks are recorded.
   Windows 10 and all Linux work are deferred; the project owner confirms email approval for the packaged font use.
-  Gradle checks and portable image structure checks passed; a startup smoke test of the portable launcher remains outstanding below.
+  Gradle checks, portable image structure checks, and the portable launcher startup smoke test passed; the published release is recorded below.
 - [x] Update Version Number — confirmed the configured target is already 1.0.0; no different target was supplied.
-- [x] Update CHANGELOG.md — added a clearly marked, unreleased 1.0.0 draft.
+- [x] Update CHANGELOG.md — recorded the published 1.0.0 release.
 - [x] Update README.md — replaced template text with verified project and setup information.
 - [x] Update ROADMAP.md — recorded release scope, email approval, and current Windows publishing work.
 - [x] Review Application Metadata — confirmed package names/vendor and updated the package description.
@@ -520,7 +520,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Use Official Font License Source — the [official website](https://font.thmanyah.com/licenses) is the authoritative
   reference; email approval for the packaged font use is confirmed by the project owner, and no duplicate local license
   notice is maintained.
-- [x] Prepare Release Notes — draft saved under `releases/v1.0.0/`; publication remains pending as part of the current Windows release work.
+- [x] Prepare and Publish Release Notes — release notes are published with the GitHub release and recorded under `releases/v1.0.0/`.
 
 ## Project and Contributor Documentation
 
@@ -537,7 +537,7 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Generate Windows Distribution — the Windows 1.0.0 portable application image was generated.
 - [x] Verify Portable Application Image — the image contains the EXE launcher, application payload, and bundled `runtime` directory; the launcher is unsigned.
 - [x] Record Historical MSI Installation Check — the previous per-user MSI installed in an isolated path and the existing user database remained unchanged; this does not validate the current portable distribution.
-- [x] Record Historical MSI Launch Check — the previous installed launcher initialized an isolated 102,400-byte database without `DriverManager` errors; the current portable launcher has not been separately launch-tested.
+- [x] Record Historical MSI Launch Check — the previous installed launcher initialized an isolated 102,400-byte database without `DriverManager` errors; the current portable launcher was separately smoke-tested during release validation.
 - [x] Record Historical MSI Uninstallation Check — the prior MSI test returned success and unregistered the product, but Windows Restart Manager/access errors left payload in the isolated path, which was cleaned manually; this is not a current release test.
 
 ## Release Verification
@@ -547,24 +547,26 @@ Tasks should be tracked using the Kanban board and completed according to their 
 - [x] Verify Data Persistence — tasks and settings remain available after closing and reopening a file-backed database.
 - [x] Verify Default Settings — a fresh profile opens in Arabic on the home page with the system theme selected.
 - [x] Verify Core Features — the complete `:shared:jvmTest` suite passes, including repository, use-case, and UI tests.
-- [x] Verify Release Artifacts — the current Windows portable image was generated and inspected for its EXE launcher and bundled runtime; neither Windows nor Linux artifacts have been published. The MSI and DEB inspections are historical only.
+- [x] Verify Release Artifacts — the Windows portable image was generated and inspected for its EXE launcher and bundled runtime, then published as a complete ZIP archive. The MSI and DEB inspections are historical only.
 
 ## Publishing
 
 The current release is Windows 11 x64 only, distributed as a portable application-image directory with an EXE launcher
 and bundled runtime. Windows 10 and Linux release work remain deferred
-separately. The image was built and its structure checked; the following validation and publishing tasks remain outstanding:
+separately. The image was built, its structure checked, startup smoke-tested, and published as a complete archive; the public download link was verified:
 
 - [x] Run automated release checks and inspect the portable image — Gradle `check` and image generation passed, no public GitHub issues were found, and the EXE launcher is unsigned.
 - [x] Smoke-test startup from the portable Windows application image.
-- [x] Create Git release tag `v1.0.0`.
-- [x] Publish the release notes.
-- [x] Verify download links.
-- [x] Announce the Windows release.
+- [x] Create and push Git release tag `v1.0.0`.
+- [x] Create and publish the GitHub release.
+- [x] Prepare and validate an archive of the complete portable Windows image.
+- [x] Upload the archive and publish the release notes.
+- [x] Verify the public download link — HTTP `200`; the complete archive is available.
+- [ ] Announce the Windows release.
 
 ## Post-Release — Future Tasks
 
-These tasks begin after a future publication; none has been performed for `1.0.0` yet.
+These post-release follow-up tasks have not yet been performed for `1.0.0`.
 
 - [ ] Monitor Reported Issues
 - [ ] Review User Feedback
@@ -622,9 +624,9 @@ A release can be considered ready when:
 - [x] All planned release features are implemented.
 - [x] Critical and high-priority tests pass — forced `:shared:jvmTest` runs passed with JDK `25` on Windows; the earlier
   Ubuntu/WSL run is historical and Linux testing is not required for this Windows-only release.
-- [ ] Complete final release-readiness review for the portable distribution — automated checks found no known release-blocking application bugs and the public issue tracker had no issues; startup smoke testing remains outstanding, and the EXE launcher is unsigned.
+- [x] Complete final release-readiness review for the portable distribution — automated checks and startup smoke testing passed, the GitHub release and complete archive are published, the public download link was verified, and the EXE launcher is unsigned.
 - [x] Windows portable image generation and structure are verified on Windows 11 x64; prior MSI installation and uninstallation checks are historical and do not verify the current portable distribution.
 - [x] Windows 10 support and all Linux packaging and validation are outside `1.0.0`; Windows 10 testing remains future work.
 - [x] Documentation is updated.
 - [x] Release notes are prepared.
-- [ ] Release artifacts are published — the Windows portable application-image archive remains unpublished.
+- [x] Release artifacts are published — the complete Windows portable application-image archive is attached to the [GitHub release](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0).

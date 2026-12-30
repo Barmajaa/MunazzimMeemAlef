@@ -10,7 +10,7 @@ The `1.0.0` release target is Windows 11 (x64), distributed as a portable applic
 
 ## Is version 1.0.0 released?
 
-No. `1.0.0` is the version configured in Gradle and a release candidate target; the release notes and packages are not published as an approved release. Do not infer publication from the configured version.
+Yes. The Windows 11 (x64) portable release is published on [GitHub](https://github.com/Barmajaa/MunazzimMeemAlef/releases/tag/v1.0.0). Download and extract the complete ZIP archive; the EXE is not distributed by itself. Windows 10 and Linux are not supported by this release.
 
 ## Where is my data stored? Is it sent to a cloud service?
 

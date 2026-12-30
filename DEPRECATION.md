@@ -2,7 +2,7 @@
 
 ## Current status
 
-No user-facing feature or public API has been announced as deprecated in the current repository. The `1.0.0` Windows release remains unpublished; automated checks and portable image generation passed, but a startup smoke test of the portable launcher and publishing remain outstanding as recorded in the [roadmap](ROADMAP.md). This policy does not announce a removal or support timeline.
+No user-facing feature or public API has been announced as deprecated in the current repository. The `1.0.0` Windows release is published; its portable launcher passed a startup smoke test and the public download link was verified, as recorded in the [roadmap](ROADMAP.md). This policy does not announce a removal or support timeline.
 
 ## How deprecations will be handled
 
