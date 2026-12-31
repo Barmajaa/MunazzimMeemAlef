@@ -186,8 +186,8 @@ Every Pull Request should:
 - Explain the purpose of the changes.
 - Reference related issues when applicable.
 - Include relevant testing information.
+- Pass the Windows GitHub Actions workflow, which runs Gradle checks and validates portable application-image generation.
 - Avoid unrelated modifications.
-- Pass the required checks before merging.
 
 ```text
 ## Summary

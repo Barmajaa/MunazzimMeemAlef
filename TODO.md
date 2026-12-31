@@ -39,6 +39,11 @@ This file tracks completed feature work, the requested GitHub documentation setu
 
 - [x] Profile global search with representative large datasets and define measurable loading and first-page rendering budgets; see [global-search profile](docs/performance/GLOBAL_SEARCH.md).
 
+## Repository setup
+
+- [x] Add Windows GitHub Actions validation for Gradle checks and portable application-image generation.
+- [x] Align the security policy with the published `1.0.0` Windows 11 (x64) release scope.
+
 ## Release status
 
 The project owner confirms email approval for the packaged Thmanyah font use. The previous MSI candidate's installation, launch, upgrade, and uninstall checks are historical and do not validate the current portable distribution. Gradle `check` passed, the portable Windows application image was generated and inspected for its EXE launcher and bundled runtime, and the public GitHub issue tracker had no issues. The unsigned portable launcher passed a startup smoke test, Git tag `v1.0.0` was pushed, and the complete-image archive and release notes are published on GitHub. The public download link was verified; a bilingual release announcement is now included in the README and release documentation. No external social-media post is claimed. See the [roadmap](ROADMAP.md) and [release notes](releases/v1.0.0/RELEASE_NOTES.md).

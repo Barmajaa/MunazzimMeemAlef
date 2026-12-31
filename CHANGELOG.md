@@ -16,6 +16,7 @@ Notable project changes are recorded here. The format follows [Keep a Changelog]
 
 ### Added
 
+- Add a Windows GitHub Actions workflow that runs Gradle checks and validates portable application-image generation on pushes and pull requests.
 - Add an optional bilingual project lifecycle template that creates categorized tasks for selected project phases.
 - Add GitHub contribution, conduct, security, support, funding, license, architecture, deprecation, and FAQ documentation, plus issue and pull request templates.
 - Add a persistent task-planning methodology preference with Kanban, Scrum, Timeboxing, GTD, MoSCoW, and Eisenhower Matrix options.

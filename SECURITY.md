@@ -2,7 +2,7 @@
 
 ## Scope and supported versions
 
-The repository currently has a configured `1.0.0` version, but the release is still a candidate and has not been published. No published release series is currently declared as supported. Please include the affected application version or commit and operating system in a report.
+Version `1.0.0` is published for Windows 11 (x64) as a portable application image. Please include the affected application version or commit and operating system in a report. Windows 10 and Linux are outside this release's support scope.
 
 ## Reporting a vulnerability
 
